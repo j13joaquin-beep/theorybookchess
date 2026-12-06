@@ -32,15 +32,13 @@
 
   /* ---------- preferences ---------- */
   const prefs = {
-    get theme() { let t = localStorage.getItem('tempo-theme'); if (t === 'paper') t = 'blossom'; return THEMES.some(x => x[0] === t) ? t : 'midnight'; },
-    get set() { const t = localStorage.getItem('tempo-pieces'); return SETS.some(x => x[0] === t) ? t : 'geo'; },
-    save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} applyPrefs(); }
+    get theme() { let t = Q.get('theme') || stored('tempo-theme'); if (t === 'paper') t = 'blossom'; return THEMES.some(x => x[0] === t) ? t : 'midnight'; },
+    get set() { const t = Q.get('pieces') || stored('tempo-pieces'); return SETS.some(x => x[0] === t) ? t : 'geo'; },
+    save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} Q.delete(k === 'tempo-theme' ? 'theme' : 'pieces'); applyPrefs(); }
   };
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.get('theme')) localStorage.setItem('tempo-theme', q.get('theme'));
-    if (q.get('pieces')) localStorage.setItem('tempo-pieces', q.get('pieces'));
-  } catch (e) {}
+  // A ?theme= or ?pieces= link previews that look for this page only; only the Theme picker saves a choice.
+  const Q = new URLSearchParams(location.search);
+  const stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const boards = [];
   function applyPrefs() {
     if (!applyPrefs.fx || applyPrefs.fx !== prefs.theme) { document.documentElement.dataset.theme = prefs.theme; applyPrefs.fx = prefs.theme; if (window.FX) window.FX.start(prefs.theme); }
