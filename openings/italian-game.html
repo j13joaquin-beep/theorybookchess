@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,19 +15,22 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the Italian Game", "description": "One of the oldest openings in chess. White develops quickly, aims a bishop at f7, and builds the center slowly with c3 and d3.", "educationalLevel": "Beginner", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/tempo-chess/openings/italian-game.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
+<script>try{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','paper'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the Italian Game", "description": "One of the oldest openings in chess. White develops quickly, aims a bishop at f7, and builds the center slowly with c3 and d3.", "educationalLevel": "Beginner (Under 1000 Elo)", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/tempo-chess/openings/italian-game.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="../">TEMPO</a>
-<nav aria-label="Main"><a href="../#openings">Openings</a><a class="hide-sm" href="../#how">How it works</a><a href="../#themes">Board themes</a></nav></header>
+<nav aria-label="Main"><a href="../openings/">Openings</a>
+<div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
+<div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
 <main id="main">
 <section class="trainer" data-trainer="italian-game">
   <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
   <div class="panel">
     <div>
       <h1>Italian Game</h1>
-      <p class="sub"><span class="lvl">Beginner</span><span>You play White</span><span>ECO C50</span></p>
+      <p class="sub"><span class="lvl">Beginner, Under 1000 Elo</span><span>You play White</span><span>ECO C50</span></p>
     </div>
     <div class="tabs" role="group" aria-label="Line"><button type="button" data-line="0" aria-pressed="true">Giuoco Piano</button><button type="button" data-line="1" aria-pressed="false">Two Knights, quiet line</button></div>
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
@@ -45,7 +48,6 @@
     <div class="progress"><span class="progress-text">Move 1</span><div class="progress-bar"><div class="progress-fill"></div></div></div>
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
-    <details class="board-settings"><summary>Board and pieces</summary><div class="settings" data-settings></div></details>
   </div>
 </section>
 <article class="guide">
@@ -56,7 +58,7 @@
     <ul><li>Point the c4 bishop at f7, the square only Black&#x27;s king defends.</li><li>Build the center patiently with c3 and d3, then castle.</li><li>Bring the rook to e1 and keep the bishop safe on b3 before Black can chase it.</li></ul>
     <h3>Common mistakes</h3><p class="mistake"><b>1.d4</b> instead of 1.e4. A fine first move, but that starts a queen&#x27;s pawn opening. The Italian begins with the king&#x27;s pawn.</p><p class="mistake"><b>2.Qh5</b> instead of 2.Nf3. Bringing the queen out this early lets Black develop with gain of time, for example ...Nc6 and ...Nf6 attacking it.</p><p class="mistake"><b>2.Bc4</b> instead of 2.Nf3. A good square for the bishop, but the knight comes first so it hits e5 and keeps Black busy.</p><p class="mistake"><b>3.Bb5</b> instead of 3.Bc4. That is the Ruy Lopez, a different opening. Here the bishop goes to c4 to target f7.</p><p class="mistake"><b>3.d4</b> instead of 3.Bc4. That is the Scotch Game. In the Italian the bishop comes out first.</p><p class="mistake"><b>4.d4</b> instead of 4.c3. Too soon: after ...exd4 you have no pawn ready to recapture. Prepare it with c3 first.</p><p class="mistake"><b>5.d4</b> instead of 5.d3. Playable, but it opens the center before you have castled. The quiet d3 plan is what this line teaches.</p><p class="mistake"><b>5.Ng5</b> instead of 5.d3. The knight attacks f7, but Black simply castles. Then ...h6 chases the knight and you have lost time.</p>
     <h3>More openings like this</h3>
-    <p class="more"><a href="ruy-lopez.html">Ruy Lopez</a><a href="scotch-game.html">Scotch Game</a><a href="queens-gambit-declined.html">Queen&#x27;s Gambit Declined</a><a href="london-system.html">London System</a><a href="english-opening.html">English Opening</a></p>
+    <p class="more"><a href="ruy-lopez.html">Ruy Lopez</a><a href="scotch-game.html">Scotch Game</a><a href="queens-gambit-declined.html">Queen&#x27;s Gambit Declined</a><a href="london-system.html">London System</a><a href="english-opening.html">English Opening</a><a href="caro-kann-defense.html">Caro-Kann Defense</a></p>
   </div>
   <div>
     <h2>Every move, explained</h2>
@@ -65,5 +67,5 @@
 </article>
 </main>
 <footer class="footer"><span>Tempo: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>
-<script src="../assets/engine.js"></script><script src="../assets/openings.js"></script><script src="../assets/app.js"></script>
+<script src="../assets/fx.js"></script><script src="../assets/engine.js"></script><script src="../assets/openings.js"></script><script src="../assets/app.js"></script>
 </body></html>

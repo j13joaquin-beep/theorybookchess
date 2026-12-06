@@ -10,6 +10,13 @@ ops = json.load(open(os.path.join(ROOT, "openings.json"), encoding="utf8"))
 by = {o["slug"]: o for o in ops}
 e = html.escape
 side_name = {"w": "White", "b": "Black"}
+LEVELS = [
+    ("Beginner", "Under 1000 Elo", "beginner", "New to openings. Simple plans: take the center, develop, castle."),
+    ("Intermediate", "1000 to 1500 Elo", "intermediate", "You know the basics. Lines with clearer pawn structures and a few tricks."),
+    ("Advanced", "1500 to 2000 Elo", "advanced", "Sharper lines where move order matters and plans run deeper."),
+    ("Master", "2000+ Elo", "master", "Concrete, theory-heavy systems played at the highest level."),
+]
+ELO = {l[0]: l[1] for l in LEVELS}
 GROUPS = [
     ("white", "Openings for White", "You make the first move and set the plan."),
     ("e4", "Defenses against 1.e4", "You play Black after White opens with the king's pawn."),
@@ -33,7 +40,7 @@ def num(i, san):
 def head(title, desc, path, prefix, extra=""):
     url = BASE + "/" + path
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,6 +56,7 @@ def head(title, desc, path, prefix, extra=""):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 {FONTS}
 <link rel="stylesheet" href="{prefix}assets/style.css">
+<script>try{{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','paper'].indexOf(t)>-1?t:'midnight'}}catch(e){{document.documentElement.dataset.theme='midnight'}}</script>
 {extra}
 </head>
 <body>
@@ -58,7 +66,9 @@ def head(title, desc, path, prefix, extra=""):
 
 def topbar(prefix, current=""):
     return f"""<header class="topbar"><a class="logo" href="{prefix or './'}">TEMPO</a>
-<nav aria-label="Main"><a href="{prefix}#openings"{' aria-current="page"' if current == 'openings' else ''}>Openings</a><a class="hide-sm" href="{prefix}#how">How it works</a><a href="{prefix}#themes">Board themes</a></nav></header>"""
+<nav aria-label="Main"><a href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>Openings</a>
+<div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
+<div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>"""
 
 
 def footer():
@@ -66,58 +76,52 @@ def footer():
 
 
 def scripts(prefix):
-    return f'<script src="{prefix}assets/engine.js"></script><script src="{prefix}assets/openings.js"></script><script src="{prefix}assets/app.js"></script>'
+    return f'<script src="{prefix}assets/fx.js"></script><script src="{prefix}assets/engine.js"></script><script src="{prefix}assets/openings.js"></script><script src="{prefix}assets/app.js"></script>'
 
 
 def card(o, prefix):
     return f"""<a class="op" href="{prefix}openings/{o['slug']}.html" data-slug="{o['slug']}">
 <div class="thumb" data-thumb="{o['slug']}"></div>
-<div><h4>{e(o['name'])}</h4><p class="moves">{e(moves_text(o['lines'][0]['moves'], 6))}</p>
-<p class="meta"><span class="lvl">{o['level']}</span><span>You play {side_name[o['side']]}</span><span>{o['eco']}</span></p></div></a>"""
+<div><h3>{e(o['name'])}</h3><p class="moves">{e(moves_text(o['lines'][0]['moves'], 6))}</p>
+<p class="meta"><span>You play {side_name[o['side']]}</span><span>ECO {o['eco']}</span></p></div></a>"""
 
 
 def build_home():
     title = f"{SITE}: Learn Chess Openings on an Interactive Board"
-    desc = f"Learn {len(ops)} chess openings move by move. Play them on an interactive board, get corrected when you leave the line, and see the reason behind every move. Free."
+    desc = f"Learn {len(ops)} chess openings move by move, from beginner to master. Play them on an interactive board, get corrected when you leave the line, and see the reason behind every move. Free."
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": BASE + "/", "description": desc}
-    groups = "".join(
-        f"""<div class="group"><h3>{t}<span>{s}</span></h3><div class="cards">{''.join(card(o, '') for o in ops if o['group'] == g)}</div></div>"""
-        for g, t, s in GROUPS)
-    page = head(title, desc, "", "", f'<script type="application/ld+json">{json.dumps(ld)}</script>') + f"""
-<main id="main">
-<section class="hero">
-  <div class="hero-board" data-hero role="img" aria-label="Chess board showing the Italian Game"></div>
+    page = head(title, desc, "", "", f'<script type="application/ld+json">{json.dumps(ld)}</script>').replace("<body>", '<body class="home">') + topbar("") + f"""
+<main id="main" class="hero">
+  <div class="hero-board"><div data-hero role="img" aria-label="Chess board playing through the Italian Game"></div></div>
   <div class="hero-text">
-    <a class="logo" href="./">TEMPO</a>
     <h1>Every opening, square by square.</h1>
     <p class="lede">Choose a line. Move the pieces. Get corrected the moment you leave the book, with the reason behind every move.</p>
-    <div class="actions"><a class="btn" href="#openings">Browse {len(ops)} openings</a><a class="btn ghost" href="openings/italian-game.html">Start with the Italian Game</a></div>
+    <div class="actions"><a class="btn" href="openings/">View openings</a><a class="btn ghost" href="openings/italian-game.html">Try the Italian Game</a></div>
     <p class="now"><span>Now showing: Italian Game</span><span data-hero-moves>Starting position</span></p>
   </div>
-</section>
-<section class="section" id="openings">
-  <div class="section-head"><h2>Openings</h2><p>Each one opens a guided board. You play your side; Tempo plays the other and explains every move.</p></div>
-  {groups}
-</section>
-<section class="section" id="how">
-  <div class="section-head"><h2>How it works</h2></div>
-  <ol class="steps">
-    <li><h3>Pick an opening</h3><p>Start with a Beginner line, or jump to the one you face most often.</p></li>
-    <li><h3>Play the moves</h3><p>Drag or tap your pieces. The other side answers instantly, and each move comes with a short reason.</p></li>
-    <li><h3>Get corrected</h3><p>Leave the line and the move is taken back with an explanation. Hints go from an idea, to the piece, to the exact move.</p></li>
-  </ol>
-</section>
-<section class="section" id="themes">
-  <div class="theme-demo">
-    <div><div class="section-head"><h2>Board themes</h2></div><p style="color:var(--muted);max-width:30em;margin-bottom:28px">Six boards and three piece sets. Your choice is saved and used on every opening.</p><div class="settings" data-settings></div></div>
-    <div class="thumb-lg" data-thumb="ruy-lopez" style="max-width:440px;width:100%"></div>
-  </div>
-</section>
 </main>
-{footer()}
 {scripts('')}
 </body></html>"""
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf8").write(page)
+
+
+def build_index():
+    title = f"All Chess Openings by Level, Beginner to Master | {SITE}"
+    desc = f"{len(ops)} interactive chess openings sorted by rating: Beginner (under 1000), Intermediate (1000 to 1500), Advanced (1500 to 2000) and Master (2000+)."
+    jump = "".join(f'<a href="#{k}">{n}<span>{elo}</span></a>' for n, elo, k, _ in LEVELS)
+    secs = "".join(
+        f"""<section class="level" id="{k}" aria-labelledby="h-{k}"><div class="level-head"><h2 id="h-{k}">{n}</h2><span class="elo">{elo}</span><p>{d}</p></div>
+<div class="cards">{''.join(card(o, '../').replace('../openings/', '') for o in ops if o['level'] == n)}</div></section>"""
+        for n, elo, k, d in LEVELS)
+    page = head(title, desc, "openings/", "../") + topbar("../", "openings") + f"""
+<main id="main">
+<div class="page-head"><h1>Openings</h1><p>Pick a level that matches your rating. Each opening opens a guided board: you play your side, Tempo plays the other and explains every move.</p><nav class="jump" aria-label="Levels">{jump}</nav></div>
+{secs}
+</main>
+{footer()}
+{scripts('../')}
+</body></html>"""
+    open(os.path.join(ROOT, "openings", "index.html"), "w", encoding="utf8").write(page)
 
 
 def build_opening(o):
@@ -126,7 +130,7 @@ def build_opening(o):
     title = f"{o['name']} ({o['eco']}): Learn It Move by Move | {SITE}"
     desc = f"Learn the {o['name']} interactively as {side}: {moves_text(first, 6)}. {o['summary']}"[:300]
     ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": f"Learn the {o['name']}",
-          "description": o["summary"], "educationalLevel": o["level"], "learningResourceType": "Interactive exercise",
+          "description": o["summary"], "educationalLevel": f"{o['level']} ({ELO[o['level']]})", "learningResourceType": "Interactive exercise",
           "url": f"{BASE}/openings/{o['slug']}.html", "isAccessibleForFree": True, "inLanguage": "en"}
     tabs = ""
     if len(o["lines"]) > 1:
@@ -144,7 +148,7 @@ def build_opening(o):
                     if key not in [(x[0], x[1]) for x in mistakes]:
                         mistakes.append((num(i, bad), why, num(i, m[0])))
     mist_html = "".join(f'<p class="mistake"><b>{e(b)}</b> instead of {e(g)}. {e(w)}</p>' for b, w, g in mistakes[:8])
-    related = [x for x in ops if x["slug"] != o["slug"] and (x["group"] == o["group"])][:5]
+    related = [x for x in ops if x["slug"] != o["slug"] and (x["level"] == o["level"] or x["group"] == o["group"])][:6]
     page = head(title, desc, f"openings/{o['slug']}.html", "../",
                 f'<script type="application/ld+json">{json.dumps(ld)}</script>') + topbar("../") + f"""
 <main id="main">
@@ -153,7 +157,7 @@ def build_opening(o):
   <div class="panel">
     <div>
       <h1>{e(o['name'])}</h1>
-      <p class="sub"><span class="lvl">{o['level']}</span><span>You play {side}</span><span>ECO {o['eco']}</span></p>
+      <p class="sub"><span class="lvl">{o['level']}, {ELO[o['level']]}</span><span>You play {side}</span><span>ECO {o['eco']}</span></p>
     </div>
     {tabs}
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
@@ -171,7 +175,6 @@ def build_opening(o):
     <div class="progress"><span class="progress-text">Move 1</span><div class="progress-bar"><div class="progress-fill"></div></div></div>
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
-    <details class="board-settings"><summary>Board and pieces</summary><div class="settings" data-settings></div></details>
   </div>
 </section>
 <article class="guide">
@@ -201,7 +204,7 @@ def build_misc():
     open(os.path.join(ROOT, "assets", "openings.js"), "w", encoding="utf8").write(
         "window.OPENINGS = " + json.dumps(ops, ensure_ascii=False) + ";\n")
     today = datetime.date.today().isoformat()
-    urls = [BASE + "/"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
+    urls = [BASE + "/", BASE + "/openings/"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -211,8 +214,10 @@ def build_misc():
     open(os.path.join(ROOT, "404.html"), "w", encoding="utf8").write(nf)
 
 
+os.makedirs(os.path.join(ROOT, "openings"), exist_ok=True)
 build_misc()
 build_home()
+build_index()
 for o in ops:
     build_opening(o)
 print("built", len(ops), "openings for", BASE)

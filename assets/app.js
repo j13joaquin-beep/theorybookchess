@@ -14,20 +14,36 @@
   };
   const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const THEMES = [
-    ['walnut', 'Walnut'], ['tournament', 'Tournament'], ['ink', 'Ink'],
-    ['midnight', 'Midnight'], ['cobalt', 'Cobalt'], ['paper', 'Paper']
+    ['midnight', 'Midnight'], ['walnut', 'Walnut'], ['tournament', 'Garden'],
+    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['paper', 'Paper']
   ];
-  const SETS = [['classic', 'Classic'], ['geo', 'Geometric'], ['letter', 'Letters']];
+  const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['flat', 'Flat'], ['line', 'Line']];
+  const COLLAR = y => `<path d="M35 ${y}h30a3 3 0 0 0 0-6H35a3 3 0 0 0 0 6Z"/>`;
+  const BASE = '<path d="M22 87a4 4 0 0 1-4-4v-1a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v1a4 4 0 0 1-4 4Z"/>';
+  const STAUNTON = {
+    p: BASE + '<path d="M40 50c0 10-4 18-10 27h40c-6-9-10-17-10-27Z"/>' + COLLAR(50) + '<circle cx="50" cy="31" r="12"/>',
+    r: BASE + '<path d="M33 77l3-36h28l3 36Z"/><path d="M31 44h38v-6H31Z"/><path d="M30 38V19h9v7h6v-7h10v7h6v-7h9v19Z"/>',
+    n: BASE + '<path d="M28 77c0-14 5-23 15-29l-6 1c-5 1-9 4-11 2-3-3-1-8 3-12 6-6 11-12 14-22l4 7c16 1 28 14 27 34-1 8-2 13-2 19Z"/><circle class="eye" cx="52" cy="31" r="3"/>',
+    b: BASE + '<path d="M41 50c0 10-4 18-10 27h38c-6-9-10-17-10-27Z"/>' + COLLAR(50) + '<path d="M50 18c-10 8-15 17-13 26h26c2-9-3-18-13-26Z"/><circle cx="50" cy="13" r="4.5"/><path class="cut" d="M54 26l-7 9"/>',
+    q: BASE + '<path d="M39 57c0 8-3 13-8 20h38c-5-7-8-12-8-20Z"/>' + COLLAR(57) + '<path d="M28 28l9 23h26l9-23-10 12-2-18-6 14-4-20-4 20-6-14-2 18Z"/><circle cx="28" cy="27" r="3.5"/><circle cx="40" cy="21" r="3.5"/><circle cx="50" cy="15" r="3.5"/><circle cx="60" cy="21" r="3.5"/><circle cx="72" cy="27" r="3.5"/>',
+    k: BASE + '<path d="M39 56c0 8-3 14-8 21h38c-5-7-8-13-8-21Z"/>' + COLLAR(56) + '<path d="M36 50c-6-10-2-24 14-24s20 14 14 24Z"/><path d="M47 5h6v6h6v6h-6v8h-6v-8h-6v-6h6Z"/>'
+  };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- preferences ---------- */
   const prefs = {
-    get theme() { return localStorage.getItem('tempo-theme') || 'walnut'; },
-    get set() { return localStorage.getItem('tempo-pieces') || 'classic'; },
+    get theme() { const t = localStorage.getItem('tempo-theme'); return THEMES.some(x => x[0] === t) ? t : 'midnight'; },
+    get set() { const t = localStorage.getItem('tempo-pieces'); return SETS.some(x => x[0] === t) ? t : 'geo'; },
     save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} applyPrefs(); }
   };
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('theme')) localStorage.setItem('tempo-theme', q.get('theme'));
+    if (q.get('pieces')) localStorage.setItem('tempo-pieces', q.get('pieces'));
+  } catch (e) {}
   const boards = [];
   function applyPrefs() {
+    if (!applyPrefs.fx || applyPrefs.fx !== prefs.theme) { document.documentElement.dataset.theme = prefs.theme; applyPrefs.fx = prefs.theme; if (window.FX) window.FX.start(prefs.theme); }
     boards.forEach(b => { b.el.dataset.theme = prefs.theme; if (b.pieceSet !== prefs.set) { b.pieceSet = prefs.set; b.redrawPieces(); } });
     document.querySelectorAll('[data-pick-theme]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pickTheme === prefs.theme));
     document.querySelectorAll('[data-pick-set]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pickSet === prefs.set));
@@ -35,7 +51,7 @@
 
   function pieceHTML(p, set) {
     if (set === 'geo') return `<svg viewBox="0 0 100 100" aria-hidden="true">${GEO[p.t]}</svg>`;
-    if (set === 'letter') return `<span class="lt-disc">${p.t.toUpperCase()}</span>`;
+    if (set === 'flat' || set === 'line') return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAUNTON[p.t]}</svg>`;
     return p.c === 'w'
       ? `<span class="g fill">${SOLID[p.t]}${VS}</span><span class="g">${HOLLOW[p.t]}${VS}</span>`
       : `<span class="g">${SOLID[p.t]}${VS}</span>`;
@@ -213,8 +229,8 @@
   function buildSettings(root) {
     if (!root) return;
     root.innerHTML = `
-      <div class="set-row"><span class="set-label" id="lbl-board">Board</span><div class="swatches" role="group" aria-labelledby="lbl-board">${THEMES.map(([k, n]) => `<button type="button" class="swatch sw-${k}" data-pick-theme="${k}" title="${n}" aria-label="${n} board"></button>`).join('')}</div></div>
-      <div class="set-row"><span class="set-label" id="lbl-pieces">Pieces</span><div class="seg" role="group" aria-labelledby="lbl-pieces">${SETS.map(([k, n]) => `<button type="button" data-pick-set="${k}">${n}</button>`).join('')}</div></div>`;
+      <div class="set-row"><span class="set-label" id="lbl-board">Theme</span><div class="swatches" role="group" aria-labelledby="lbl-board">${THEMES.map(([k, n]) => `<button type="button" class="theme-opt" data-pick-theme="${k}"><span class="swatch sw-${k}" aria-hidden="true"></span>${n}</button>`).join('')}</div></div>
+      <div class="set-row"><span class="set-label" id="lbl-pieces">Pieces</span><div class="piece-opts" role="group" aria-labelledby="lbl-pieces">${SETS.map(([k, n]) => `<button type="button" class="piece-opt" data-pick-set="${k}"><span class="pc w set-${k}" aria-hidden="true">${pieceHTML({ t: 'n', c: 'w' }, k)}</span>${n}</button>`).join('')}</div></div>`;
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-pick-theme]'), s = e.target.closest('[data-pick-set]');
       if (t) prefs.save('tempo-theme', t.dataset.pickTheme);
@@ -424,11 +440,12 @@
     if (h) hero(h);
     thumbs();
     applyPrefs();
-    const sb = document.querySelector('[data-settings-toggle]');
-    if (sb) sb.addEventListener('click', () => {
+    document.querySelectorAll('[data-settings-toggle]').forEach(sb => {
       const p = document.getElementById(sb.getAttribute('aria-controls'));
-      const open = sb.getAttribute('aria-expanded') !== 'true';
-      sb.setAttribute('aria-expanded', open); p.hidden = !open;
+      const set = open => { sb.setAttribute('aria-expanded', open); p.hidden = !open; };
+      sb.addEventListener('click', e => { e.stopPropagation(); set(sb.getAttribute('aria-expanded') !== 'true'); });
+      document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target)) set(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { set(false); sb.focus(); } });
     });
   });
 })();

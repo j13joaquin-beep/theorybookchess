@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,9 +15,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css">
+<script>try{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','paper'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="./">TEMPO</a>
-<nav aria-label="Main"><a href="./#openings">Openings</a><a class="hide-sm" href="./#how">How it works</a><a href="./#themes">Board themes</a></nav></header><main id="main" class="section"><h2 class="wide" style="font-size:44px">That square is empty.</h2><p style="color:var(--muted);margin:16px 0 28px">The page you asked for does not exist.</p><a class="btn" href="./">See all openings</a></main><footer class="footer"><span>Tempo: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer></body></html>
+<nav aria-label="Main"><a href="./openings/">Openings</a>
+<div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
+<div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header><main id="main" class="section"><h2 class="wide" style="font-size:44px">That square is empty.</h2><p style="color:var(--muted);margin:16px 0 28px">The page you asked for does not exist.</p><a class="btn" href="./">See all openings</a></main><footer class="footer"><span>Tempo: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer></body></html>

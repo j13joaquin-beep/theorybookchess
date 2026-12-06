@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/italian-game.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/ruy-lopez.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/scotch-game.html</loc><lastmod>2026-12-05</lastmod></url>
@@ -15,4 +16,8 @@
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/kings-indian-defense.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/slav-defense.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/nimzo-indian-defense.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/catalan-opening.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/grunfeld-defense.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/berlin-defense.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://j13joaquin-beep.github.io/tempo-chess/openings/sicilian-sveshnikov.html</loc><lastmod>2026-12-05</lastmod></url>
 </urlset>

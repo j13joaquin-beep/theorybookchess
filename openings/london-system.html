@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,19 +15,22 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the London System", "description": "A system more than a sequence: White builds the same sturdy setup almost every game, with the dark-squared bishop on f4.", "educationalLevel": "Beginner", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/tempo-chess/openings/london-system.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
+<script>try{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','paper'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the London System", "description": "A system more than a sequence: White builds the same sturdy setup almost every game, with the dark-squared bishop on f4.", "educationalLevel": "Beginner (Under 1000 Elo)", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/tempo-chess/openings/london-system.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="../">TEMPO</a>
-<nav aria-label="Main"><a href="../#openings">Openings</a><a class="hide-sm" href="../#how">How it works</a><a href="../#themes">Board themes</a></nav></header>
+<nav aria-label="Main"><a href="../openings/">Openings</a>
+<div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
+<div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
 <main id="main">
 <section class="trainer" data-trainer="london-system">
   <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
   <div class="panel">
     <div>
       <h1>London System</h1>
-      <p class="sub"><span class="lvl">Beginner</span><span>You play White</span><span>ECO D02</span></p>
+      <p class="sub"><span class="lvl">Beginner, Under 1000 Elo</span><span>You play White</span><span>ECO D02</span></p>
     </div>
     
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
@@ -45,7 +48,6 @@
     <div class="progress"><span class="progress-text">Move 1</span><div class="progress-bar"><div class="progress-fill"></div></div></div>
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
-    <details class="board-settings"><summary>Board and pieces</summary><div class="settings" data-settings></div></details>
   </div>
 </section>
 <article class="guide">
@@ -56,7 +58,7 @@
     <ul><li>Get the bishop to f4 before playing e3.</li><li>Build the pawn triangle c3, d4, e3.</li><li>Keep the f4 bishop: retreat to g3 rather than trade it.</li></ul>
     <h3>Common mistakes</h3><p class="mistake"><b>2.e3</b> instead of 2.Bf4. That locks your bishop behind the pawns. In the London, Bf4 comes first.</p><p class="mistake"><b>2.c4</b> instead of 2.Bf4. That is the Queen&#x27;s Gambit. The London keeps the c-pawn back.</p><p class="mistake"><b>5.dxc5</b> instead of 5.c3. Giving up the center hands Black free development. Keep the pawn on d4.</p><p class="mistake"><b>6.Na3</b> instead of 6.Nbd2. Possible but awkward. From d2 the knight stays central and supports e4 later.</p><p class="mistake"><b>7.Bxd6</b> instead of 7.Bg3. Trading helps Black: your best minor piece leaves and their queen lands on a good square.</p>
     <h3>More openings like this</h3>
-    <p class="more"><a href="italian-game.html">Italian Game</a><a href="ruy-lopez.html">Ruy Lopez</a><a href="scotch-game.html">Scotch Game</a><a href="queens-gambit-declined.html">Queen&#x27;s Gambit Declined</a><a href="english-opening.html">English Opening</a></p>
+    <p class="more"><a href="italian-game.html">Italian Game</a><a href="ruy-lopez.html">Ruy Lopez</a><a href="scotch-game.html">Scotch Game</a><a href="queens-gambit-declined.html">Queen&#x27;s Gambit Declined</a><a href="english-opening.html">English Opening</a><a href="caro-kann-defense.html">Caro-Kann Defense</a></p>
   </div>
   <div>
     <h2>Every move, explained</h2>
@@ -65,5 +67,5 @@
 </article>
 </main>
 <footer class="footer"><span>Tempo: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>
-<script src="../assets/engine.js"></script><script src="../assets/openings.js"></script><script src="../assets/app.js"></script>
+<script src="../assets/fx.js"></script><script src="../assets/engine.js"></script><script src="../assets/openings.js"></script><script src="../assets/app.js"></script>
 </body></html>
