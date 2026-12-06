@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://j13joaquin-beep.github.io/tempo-chess/sitemap.xml
