@@ -1,11 +1,11 @@
-"""Builds the TempoChess static site from openings.json.
+"""Builds the TheoryBookChess static site from openings.json.
 Usage: python build.py [BASE_URL]   e.g. python build.py https://name.github.io/tempo
 """
 import json, sys, html, datetime, os, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://example.com").rstrip("/")
-SITE = "TempoChess"
+SITE = "TheoryBookChess"
 ops = json.load(open(os.path.join(ROOT, "openings.json"), encoding="utf8"))
 by = {o["slug"]: o for o in ops}
 e = html.escape
@@ -67,7 +67,7 @@ def head(title, desc, path, prefix, extra=""):
 
 
 def topbar(prefix, current=""):
-    return f"""<header class="topbar"><a class="logo" href="{prefix or './'}" aria-label="TempoChess home">TempoChess</a>
+    return f"""<header class="topbar"><a class="logo" href="{prefix or './'}" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
 <nav aria-label="Main"><a href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>Openings</a>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>"""
@@ -95,8 +95,8 @@ def card(o, prefix):
 
 def build_home():
     title = f"{SITE}: Learn Chess Openings on an Interactive Board"
-    desc = f"TempoChess is a free chess opening trainer. Learn {len(ops)} chess openings move by move, from beginner to master. Play them on an interactive board, get corrected when you leave the line, and see the reason behind every move. Free."
-    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "alternateName": ["Tempo Chess", "TempoChess openings"], "url": BASE + "/", "description": desc}
+    desc = f"TheoryBookChess is a free chess opening trainer. Learn {len(ops)} chess openings move by move, from beginner to master. Play them on an interactive board, get corrected when you leave the line, and see the reason behind every move. Free."
+    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "alternateName": ["Theory Book Chess", "TheoryBook Chess"], "url": BASE + "/", "description": desc}
     page = head(title, desc, "", "", f'<script type="application/ld+json">{json.dumps(ld)}</script>').replace("<body>", '<body class="home">') + topbar("") + f"""
 <main id="main" class="hero">
   <div class="hero-board"><div data-hero role="img" aria-label="Chess board playing through the Italian Game"></div></div>
@@ -122,7 +122,7 @@ def build_index():
         for n, elo, k, d in LEVELS)
     page = head(title, desc, "openings/", "../") + topbar("../", "openings") + f"""
 <main id="main">
-<div class="page-head"><h1>Openings</h1><p>Pick a level that matches your rating. Each opening opens a guided board: you play your side, TempoChess plays the other and explains every move.</p><nav class="jump" aria-label="Levels">{jump}</nav></div>
+<div class="page-head"><h1>Openings</h1><p>Pick a level that matches your rating. Each opening opens a guided board: you play your side, TheoryBookChess plays the other and explains every move.</p><nav class="jump" aria-label="Levels">{jump}</nav></div>
 {secs}
 </main>
 {footer()}

@@ -1,4 +1,4 @@
-# TempoChess
+# TheoryBookChess
 
 A free, interactive chess opening trainer. Pick an opening, play it on the board, and get corrected the moment you leave the line, with the reason behind every move.
 
