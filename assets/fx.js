@@ -122,25 +122,40 @@
         ctx.globalAlpha = 1;
       };
     },
-    /* paper planes gliding with dashed trails */
-    paper() {
-      const make = init => ({ x: init ? rnd(-200, W) : rnd(-260, -80), y: rnd(H * .08, H * .92), v: rnd(40, 70), amp: rnd(14, 40), f: rnd(.25, .5), ph: rnd(0, TAU), s: rnd(.8, 1.4), trail: [] });
-      const pl = Array.from({ length: Math.max(3, Math.round(W / 420)) }, () => make(true));
+    /* cherry blossom: a branch in the corner and petals drifting down */
+    blossom() {
+      const pinks = ['#F7B6C8', '#F9C9D6', '#F29BB4', '#FCDDE6', '#FFFFFF'];
+      const make = init => ({ x: rnd(-60, W), y: init ? rnd(-20, H) : rnd(-60, -10), vy: rnd(16, 34), vx: rnd(8, 22), rot: rnd(0, TAU), vr: rnd(-1.2, 1.2), s: rnd(5, 10), ph: rnd(0, TAU), c: pinks[Math.random() * pinks.length | 0], a: rnd(.55, .9), flip: rnd(1, 2.4) });
+      const pet = Array.from({ length: Math.round(W * H / 26000) + 10 }, () => make(true));
+      const petal = (s) => { ctx.beginPath(); ctx.moveTo(0, s); ctx.bezierCurveTo(-s * 1.1, s * .2, -s * .7, -s * .9, -s * .18, -s); ctx.lineTo(0, -s * .72); ctx.lineTo(s * .18, -s); ctx.bezierCurveTo(s * .7, -s * .9, s * 1.1, s * .2, 0, s); ctx.fill(); };
+      const flower = (x, y, r, sway) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
+        for (let k = 0; k < 5; k++) { ctx.save(); ctx.rotate(k / 5 * TAU); ctx.translate(0, -r * .95); ctx.fillStyle = k % 2 ? '#F7B6C8' : '#F9C9D6'; petal(r * .62); ctx.restore(); }
+        ctx.fillStyle = '#D94F7C'; ctx.beginPath(); ctx.arc(0, 0, r * .28, 0, TAU); ctx.fill();
+        ctx.restore();
+      };
+      // branch, drawn from the top-right edge on wide screens and the bottom-right on phones
+      const narrow = W < 860 || !document.body.classList.contains('home');
+      const bx = W + 10, by = narrow ? H - 10 : 70, dir = narrow ? -1 : 1, L = Math.min(W * (W < 860 ? .5 : .32), 460);
+      const pts = [[bx, by], [bx - L * .35, by + dir * L * .08], [bx - L * .7, by + dir * L * .02], [bx - L, by + dir * L * .16]];
+      const twig = [[pts[1][0], pts[1][1]], [pts[1][0] - L * .12, by + dir * L * .3]];
+      const blooms = [[.33, .05, 1], [.52, .1, .8], [.72, .0, 1.1], [.95, .18, .9], [.47, .3, .85], [.2, .14, .7]].map(([u, v, k]) => [bx - L * u, by + dir * L * v, k]);
       return dt => {
-        for (const p of pl) {
-          p.x += p.v * dt;
-          const y = p.y + Math.sin(t * p.f + p.ph) * p.amp, dy = Math.cos(t * p.f + p.ph) * p.amp * p.f;
-          p.trail.push([p.x, y]); if (p.trail.length > 140) p.trail.shift();
-          if (p.x > W + 200) Object.assign(p, make(false));
-          ctx.setLineDash([4, 7]); ctx.strokeStyle = 'rgba(26,26,26,.16)'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); p.trail.forEach(([x, yy], i) => i % 2 || (i ? ctx.lineTo(x - 14, yy) : ctx.moveTo(x - 14, yy))); ctx.stroke(); ctx.setLineDash([]);
-          ctx.save(); ctx.translate(p.x, y); ctx.rotate(Math.atan2(dy, p.v)); ctx.scale(p.s, p.s);
-          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = 'rgba(26,26,26,.45)'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round';
-          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-14, -11); ctx.lineTo(-8, 0); ctx.lineTo(-14, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-8, 0); ctx.stroke();
-          ctx.fillStyle = 'rgba(26,26,26,.08)'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-8, 0); ctx.lineTo(-14, 9); ctx.closePath(); ctx.fill();
+        const sway = Math.sin(t * .6) * .015;
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(sway); ctx.translate(-bx, -by);
+        ctx.strokeStyle = '#6B3A48'; ctx.lineCap = 'round';
+        ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(...pts[0]); ctx.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); ctx.stroke();
+        ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(...twig[0]); ctx.quadraticCurveTo(twig[0][0] - L * .02, twig[0][1] + dir * L * .15, ...twig[1]); ctx.stroke();
+        blooms.forEach(([x, y, k], i) => flower(x, y, (W < 860 ? 9 : 13) * k, Math.sin(t * .8 + i) * .08));
+        ctx.restore();
+        for (const p of pet) {
+          p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * .9 + p.ph) * 20) * dt; p.rot += p.vr * dt;
+          if (p.y > H + 20 || p.x > W + 40) Object.assign(p, make(false));
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(Math.cos(t * p.flip + p.ph), 1);
+          ctx.globalAlpha = p.a; ctx.fillStyle = p.c; petal(p.s);
           ctx.restore();
         }
+        ctx.globalAlpha = 1;
       };
     }
   };

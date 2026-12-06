@@ -56,7 +56,7 @@ def head(title, desc, path, prefix, extra=""):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 {FONTS}
 <link rel="stylesheet" href="{prefix}assets/style.css">
-<script>try{{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','paper'].indexOf(t)>-1?t:'midnight'}}catch(e){{document.documentElement.dataset.theme='midnight'}}</script>
+<script>try{{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}}catch(e){{document.documentElement.dataset.theme='midnight'}}</script>
 {extra}
 </head>
 <body>

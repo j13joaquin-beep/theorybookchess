@@ -15,9 +15,9 @@
   const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const THEMES = [
     ['midnight', 'Midnight'], ['walnut', 'Walnut'], ['tournament', 'Garden'],
-    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['paper', 'Paper']
+    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['blossom', 'Blossom']
   ];
-  const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['flat', 'Flat'], ['line', 'Line']];
+  const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['line', 'Line']];
   const COLLAR = y => `<path d="M35 ${y}h30a3 3 0 0 0 0-6H35a3 3 0 0 0 0 6Z"/>`;
   const BASE = '<path d="M22 87a4 4 0 0 1-4-4v-1a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v1a4 4 0 0 1-4 4Z"/>';
   const STAUNTON = {
@@ -32,7 +32,7 @@
 
   /* ---------- preferences ---------- */
   const prefs = {
-    get theme() { const t = localStorage.getItem('tempo-theme'); return THEMES.some(x => x[0] === t) ? t : 'midnight'; },
+    get theme() { let t = localStorage.getItem('tempo-theme'); if (t === 'paper') t = 'blossom'; return THEMES.some(x => x[0] === t) ? t : 'midnight'; },
     get set() { const t = localStorage.getItem('tempo-pieces'); return SETS.some(x => x[0] === t) ? t : 'geo'; },
     save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} applyPrefs(); }
   };
@@ -51,7 +51,7 @@
 
   function pieceHTML(p, set) {
     if (set === 'geo') return `<svg viewBox="0 0 100 100" aria-hidden="true">${GEO[p.t]}</svg>`;
-    if (set === 'flat' || set === 'line') return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAUNTON[p.t]}</svg>`;
+    if (set === 'line') return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAUNTON[p.t]}</svg>`;
     return p.c === 'w'
       ? `<span class="g fill">${SOLID[p.t]}${VS}</span><span class="g">${HOLLOW[p.t]}${VS}</span>`
       : `<span class="g">${SOLID[p.t]}${VS}</span>`;

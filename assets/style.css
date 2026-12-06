@@ -8,7 +8,7 @@ html[data-theme=walnut] { --page: #1F1510; --panel: #281B14; --raise: #33241B; -
 html[data-theme=tournament] { --page: #EEF0E6; --panel: #E2E6D8; --raise: #D7DDCB; --line: rgba(30, 43, 31, .14); --rule: #1E2B1F; --ink: #1E2B1F; --muted: #56654F; --amber: #3F6B45; --amber-ink: #FFFFFF; --hint: #C98A1B; --good: #3F6B45; --bad: #B4472F; }
 html[data-theme=ink] { --page: #FAFAF7; --panel: #F0F0EB; --raise: #E6E6E0; --line: rgba(17, 17, 17, .14); --rule: #111111; --ink: #111111; --muted: #5E5E5A; --amber: #111111; --amber-ink: #FFFFFF; --hint: #D9A400; --good: #2F7D4A; --bad: #C0392B; }
 html[data-theme=cobalt] { --page: #F1EFEA; --panel: #E6E3DC; --raise: #DBD7CE; --line: rgba(17, 17, 17, .14); --rule: #111111; --ink: #111111; --muted: #55524C; --amber: #E23B2E; --amber-ink: #FFFFFF; --hint: #E23B2E; --good: #2747C9; --bad: #E23B2E; }
-html[data-theme=paper] { --page: #F4F4F1; --panel: #EAEAE6; --raise: #DFDFDA; --line: rgba(26, 26, 26, .13); --rule: #1A1A1A; --ink: #1A1A1A; --muted: #66665F; --amber: #1A1A1A; --amber-ink: #FFFFFF; --hint: #D9A400; --good: #2F7D4A; --bad: #C0392B; }
+html[data-theme=blossom] { --page: #FFF4F6; --panel: #FBE5EB; --raise: #F6D6DF; --line: rgba(120, 40, 70, .14); --rule: #5A2238; --ink: #3D1A28; --muted: #8A5A6B; --amber: #D94F7C; --amber-ink: #FFFFFF; --hint: #E08A1E; --good: #4F8A5B; --bad: #C0392B; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--page); transition: background-color .6s; }
@@ -52,10 +52,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc.w svg { fill: var(--pw); stroke: var(--pws); } .pc.b svg { fill: var(--pb); stroke: var(--pbs, var(--pb)); }
 .pc .cut { fill: none; stroke-width: 6; } .pc.w .cut { stroke: var(--pws); } .pc.b .cut { stroke: var(--pw); }
 .pc.w .eye { fill: var(--pws); stroke: none; } .pc.b .eye { fill: var(--pw); stroke: none; }
-.pc.set-flat svg, .pc.set-line svg { width: 98%; height: 98%; }
-.pc.set-flat svg { stroke-width: 2.4; filter: drop-shadow(0 1.5px 0 rgba(0,0,0,.28)); }
-.pc.set-flat.b svg { stroke: var(--pbs, var(--pb)); stroke-width: 1.2; }
-.pc.set-flat .cut { stroke-width: 3; }
+.pc.set-line svg { width: 98%; height: 98%; }
 .pc.set-line svg { stroke-width: 2; }
 .pc.set-line.b svg { stroke: var(--pline, #E9E4D8); }
 .pc.set-line.w svg { fill: var(--pw); }
@@ -71,13 +68,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme=ink], .sw-ink { --lt: #FFFFFF; --dk: repeating-linear-gradient(135deg, #000 0 1.2px, #fff 1.2px 7px); --pb: #000; --pw: #fff; --pws: #000; --coord-lt: #000; --coord-dk: #000; --last: rgba(255, 210, 63, .75); --dot: rgba(0,0,0,.45); }
 [data-theme=midnight], .sw-midnight { --lt: #2E3646; --dk: #1B212C; --pb: #0B0D12; --pbo: 1.3px #A9B4C7; --pbs: #A9B4C7; --pline: #A9B4C7; --pw: #E9EDF3; --pws: #0B0D12; --coord-lt: #8D98AB; --coord-dk: #6B7588; --last: rgba(242, 217, 138, .32); --sel: rgba(242, 217, 138, .45); --dot: rgba(233, 237, 243, .35); }
 [data-theme=cobalt], .sw-cobalt { --lt: #F1EFEA; --dk: #2747C9; --pb: #111; --pw: #fff; --pws: #111; --coord-lt: #2747C9; --coord-dk: #F1EFEA; --last: rgba(226, 59, 46, .5); --dot: rgba(17,17,17,.4); }
-[data-theme=paper], .sw-paper { --lt: #FFFFFF; --dk: #E2E2E2; --pb: #000; --pw: #fff; --pws: #000; --coord-lt: #777; --coord-dk: #555; --last: rgba(255, 210, 63, .8); }
+[data-theme=blossom], .sw-blossom { --lt: #FDF0F3; --dk: #E8A9BC; --pb: #3D1A28; --pw: #FFFFFF; --pws: #3D1A28; --pline: #F6D6DF; --coord-lt: #C07890; --coord-dk: #FDF0F3; --last: rgba(255, 205, 110, .6); --sel: rgba(255, 205, 110, .75); --dot: rgba(61, 26, 40, .32); }
 
 /* ---------- theme picker ---------- */
 .settings { display: grid; gap: 18px; }
 .set-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .swatches, .piece-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.piece-opts { grid-template-columns: repeat(4, 1fr); }
+.piece-opts { grid-template-columns: repeat(3, 1fr); }
 .theme-opt, .piece-opt { display: flex; align-items: center; gap: 10px; background: none; border: 1px solid var(--line); border-radius: 3px; padding: 7px 9px; font-size: 14px; color: var(--ink); text-align: left; }
 .piece-opt { flex-direction: column; gap: 4px; padding: 8px 4px 6px; font-size: 13px; text-align: center; }
 .piece-opt .pc { width: 34px; height: 34px; container-type: inline-size; }
@@ -130,7 +127,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .level-head { display: flex; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 2px solid var(--rule); }
 .level-head h2 { font-weight: 800; font-stretch: 125%; font-size: clamp(26px, 3vw, 38px); line-height: 1; }
 .elo { font-weight: 700; font-stretch: 110%; color: var(--amber); font-size: 17px; }
-html[data-theme=ink] .elo, html[data-theme=paper] .elo { color: var(--ink); }
+html[data-theme=ink] .elo { color: var(--ink); }
 .level-head p { flex-basis: 100%; color: var(--muted); font-size: 15px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); column-gap: 40px; }
 .op { display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
@@ -150,7 +147,7 @@ html[data-theme=ink] .elo, html[data-theme=paper] .elo { color: var(--ink); }
 .panel h1 { font-weight: 800; font-stretch: 125%; font-size: clamp(30px, 3vw, 46px); line-height: 1; letter-spacing: -0.01em; }
 .sub { color: var(--muted); font-size: 15px; margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; }
 .sub .lvl { color: var(--amber); font-weight: 600; }
-html[data-theme=ink] .sub .lvl, html[data-theme=paper] .sub .lvl { color: var(--ink); }
+html[data-theme=ink] .sub .lvl { color: var(--ink); }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .tabs button { background: none; border: 1px solid var(--line); padding: 7px 12px; font-size: 14px; border-radius: 2px; color: var(--muted); }
 .tabs button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); }
