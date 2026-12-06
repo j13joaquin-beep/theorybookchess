@@ -6,4 +6,4 @@ A free, interactive chess opening trainer. Pick an opening, play it on the board
 - Three-step hints, take back, test mode
 - Six themes with animated backgrounds and four piece sets
 
-Edit `openings.json`, then run `python build.py https://j13joaquin-beep.github.io/tempo-chess` to regenerate the pages.
+Edit `openings.json`, then run `python build.py https://j13joaquin-beep.github.io/theorybookchess` to regenerate the pages.
