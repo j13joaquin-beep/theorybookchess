@@ -1,7 +1,7 @@
 """Builds the Tempo static site from openings.json.
 Usage: python build.py [BASE_URL]   e.g. python build.py https://name.github.io/tempo
 """
-import json, sys, html, datetime, os
+import json, sys, html, datetime, os, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://example.com").rstrip("/")
@@ -55,7 +55,7 @@ def head(title, desc, path, prefix, extra=""):
 <meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 {FONTS}
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css?v={ver('style.css')}">
 <script>try{{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('tempo-theme',q);var t=localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}}catch(e){{document.documentElement.dataset.theme='midnight'}}</script>
 {extra}
 </head>
@@ -75,8 +75,13 @@ def footer():
     return f"""<footer class="footer"><span>{SITE}: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>"""
 
 
+def ver(name):
+    """Content hash so browsers fetch a fresh copy whenever a file changes."""
+    return hashlib.md5(open(os.path.join(ROOT, "assets", name), "rb").read()).hexdigest()[:8]
+
+
 def scripts(prefix):
-    return f'<script src="{prefix}assets/fx.js"></script><script src="{prefix}assets/engine.js"></script><script src="{prefix}assets/openings.js"></script><script src="{prefix}assets/app.js"></script>'
+    return f'<script src="{prefix}assets/fx.js?v={ver('fx.js')}"></script><script src="{prefix}assets/engine.js?v={ver('engine.js')}"></script><script src="{prefix}assets/openings.js?v={ver('openings.js')}"></script><script src="{prefix}assets/app.js?v={ver('app.js')}"></script>'
 
 
 def card(o, prefix):
