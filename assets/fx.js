@@ -27,7 +27,9 @@
           ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        const narrow = W < 860, mr = narrow ? 15 : Math.max(34, Math.min(W, H) * .055), mx = W * (narrow ? .82 : .86), my = (narrow ? H - 30 : Math.max(110, H * .2)) + Math.sin(t * .15) * 4;
+        const narrow = W < 860, home = document.body.classList.contains('home');
+        const mr = narrow ? 15 : home ? Math.max(34, Math.min(W, H) * .055) : 26;
+        const mx = W * (narrow ? .82 : home ? .86 : .94), my = (narrow ? H - 30 : home ? Math.max(110, H * .2) : H - 70) + Math.sin(t * .15) * 4;
         ctx.drawImage(glow, mx - 260, my - 260);
         ctx.fillStyle = '#F4E8C1';
         ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();

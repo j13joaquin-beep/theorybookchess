@@ -1,7 +1,7 @@
 """Builds the TheoryBookChess static site from openings.json.
 Usage: python build.py [BASE_URL]   e.g. python build.py https://name.github.io/tempo
 """
-import json, sys, html, datetime, os, hashlib
+import json, sys, html, datetime, os, hashlib, subprocess
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://example.com").rstrip("/")
@@ -68,7 +68,7 @@ def head(title, desc, path, prefix, extra=""):
 
 def topbar(prefix, current=""):
     return f"""<header class="topbar"><a class="logo" href="{prefix or './'}" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
-<nav aria-label="Main"><a href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>Openings</a>
+<nav aria-label="Main"><a href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>Openings</a><a href="{prefix}play.html"{' aria-current="page"' if current == 'play' else ''}>Practice</a>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>"""
 
@@ -82,8 +82,9 @@ def ver(name):
     return hashlib.md5(open(os.path.join(ROOT, "assets", name), "rb").read()).hexdigest()[:8]
 
 
-def scripts(prefix):
-    return f'<script src="{prefix}assets/fx.js?v={ver('fx.js')}"></script><script src="{prefix}assets/engine.js?v={ver('engine.js')}"></script><script src="{prefix}assets/openings.js?v={ver('openings.js')}"></script><script src="{prefix}assets/app.js?v={ver('app.js')}"></script>'
+def scripts(prefix, extra=()):
+    names = ["fx.js", "engine.js", "openings.js", *extra, "app.js"]
+    return "".join(f'<script src="{prefix}assets/{n}?v={ver(n)}"></script>' for n in names)
 
 
 def card(o, prefix):
@@ -103,7 +104,7 @@ def build_home():
   <div class="hero-text">
     <h1>Every opening, square by square.</h1>
     <p class="lede">Choose a line. Move the pieces. Get corrected the moment you leave the book, with the reason behind every move.</p>
-    <div class="actions"><a class="btn" href="openings/">View openings</a><a class="btn ghost" href="openings/italian-game.html">Try the Italian Game</a></div>
+    <div class="actions"><a class="btn" href="openings/">View openings</a><a class="btn ghost" href="play.html">Practice vs Stockfish</a></div>
     <p class="now"><span>Now showing: Italian Game</span><span data-hero-moves>Starting position</span></p>
   </div>
 </main>
@@ -178,10 +179,12 @@ def build_opening(o):
       <button type="button" class="btn" data-act="again">Practice again</button>
       <button type="button" class="btn ghost" data-act="test">Test mode</button>
       <button type="button" class="btn ghost" data-act="next">Next line</button>
+      <a class="btn ghost" href="../play.html?opening={o['slug']}&amp;mode=coach">Play it vs Stockfish</a>
     </div>
     <div class="progress"><span class="progress-text">Move 1</span><div class="progress-bar"><div class="progress-fill"></div></div></div>
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
+    <p class="practice-link"><a href="../play.html?opening={o['slug']}&amp;mode=coach">Practice the {e(o['name'])} against Stockfish</a>, with a coach that guides you through the line.</p>
   </div>
 </section>
 <article class="guide">
@@ -211,7 +214,7 @@ def build_misc():
     open(os.path.join(ROOT, "assets", "openings.js"), "w", encoding="utf8").write(
         "window.OPENINGS = " + json.dumps(ops, ensure_ascii=False) + ";\n")
     today = datetime.date.today().isoformat()
-    urls = [BASE + "/", BASE + "/openings/"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
+    urls = [BASE + "/", BASE + "/openings/", BASE + "/play.html"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -221,8 +224,64 @@ def build_misc():
     open(os.path.join(ROOT, "404.html"), "w", encoding="utf8").write(nf)
 
 
+def build_play():
+    title = f"Practice Chess Openings vs Stockfish, with a Coach | {SITE}"
+    desc = "Play Stockfish at any rating from 400 to 3000 Elo. Coach mode names your opening, guides you through it with hints and grades every move. Test mode checks your openings with no take-backs."
+    levels = "".join(f'<button type="button" data-elo="{v}">{n}</button>' for n, v in [("Beginner", 800), ("Intermediate", 1250), ("Advanced", 1750), ("Master", 2200)])
+    page = head(title, desc, "play.html", "") + topbar("", "play") + f"""
+<main id="main">
+<section class="trainer" data-play>
+  <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="setup">
+      <h1>Practice vs Stockfish</h1>
+      <p class="intro">Play a full game against the world’s strongest chess engine, turned down to your level.</p>
+      <div class="field"><span class="set-label" id="lbl-pmode">Mode</span>
+        <div class="seg seg-wide" role="group" aria-labelledby="lbl-pmode"><button type="button" data-mode="free" aria-pressed="false">Free play</button><button type="button" data-mode="coach" aria-pressed="true">Coach</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
+        <p class="mode-help" data-for="free" hidden>Just you and Stockfish. Take back moves whenever you want.</p>
+        <p class="mode-help" data-for="coach">The coach names your opening, gives hints, and explains how good each of your moves was and why.</p>
+        <p class="mode-help" data-for="test" hidden>No hints and no take-backs. You’re told if an opening move was incorrect or not the best, and how good each later move was. Restart to try again.</p>
+      </div>
+      <label class="field"><span class="set-label">Opening</span><select id="opening"></select><span class="opening-note"></span></label>
+      <div class="field color-row"><span class="set-label" id="lbl-color">You play</span>
+        <div class="seg" role="group" aria-labelledby="lbl-color"><button type="button" data-color="w" aria-pressed="true">White</button><button type="button" data-color="b" aria-pressed="false">Black</button><button type="button" data-color="random" aria-pressed="false">Random</button></div></div>
+      <div class="field"><label class="set-label" for="elo">Stockfish strength</label>
+        <div class="elo-row"><input type="range" id="elo" min="400" max="3000" step="50" value="1250"><output id="elo-out" for="elo"></output></div>
+        <div class="elo-chips" role="group" aria-label="Strength presets">{levels}</div></div>
+      <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
+      <button type="button" class="btn" data-act="start">Start game</button>
+    </div>
+    <div class="game" hidden>
+      <div><p class="vs-row"><span class="vs"></span><span class="mode-tag"></span></p>
+        <h1 class="op-name">Starting position</h1><p class="phase sub">Opening</p></div>
+      <div class="coach" aria-live="polite" data-tone="neutral"></div>
+      <div class="pause" hidden><button type="button" class="btn" data-act="back">Take back and try again</button><button type="button" class="btn ghost" data-act="resume">Play on with this move</button></div>
+      <div class="controls">
+        <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
+        <button type="button" data-act="back">Take back</button>
+        <button type="button" data-act="restart">Restart</button>
+        <button type="button" data-act="flip">Flip board</button>
+        <button type="button" data-act="setup">New game</button>
+      </div>
+      <div class="summary" hidden></div>
+      <ol class="game-list" aria-label="Moves played"></ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer"><span>Stockfish 19 runs in your browser (<a href="https://github.com/official-stockfish/Stockfish">source</a>, <a href="https://github.com/nmrugg/stockfish.js">web build</a>, <a href="assets/stockfish/Copying.txt">GPL-3 license</a>). Opening names from <a href="https://github.com/lichess-org/chess-openings">Lichess</a> (public domain).</span></footer>
+{scripts('', ('eco.js',))}<script src="assets/play.js?v={ver('play.js')}"></script>
+</body></html>"""
+    open(os.path.join(ROOT, "play.html"), "w", encoding="utf8").write(page)
+
+
 os.makedirs(os.path.join(ROOT, "openings"), exist_ok=True)
+try:
+    subprocess.run(["node", os.path.join(ROOT, "build-eco.js")], check=True)
+except Exception as err:
+    print("note: could not rebuild eco.js:", err)
 build_misc()
+build_play()
 build_home()
 build_index()
 for o in ops:

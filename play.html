@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Chess Openings vs Stockfish, with a Coach | TheoryBookChess</title>
+<meta name="description" content="Play Stockfish at any rating from 400 to 3000 Elo. Coach mode names your opening, guides you through it with hints and grades every move. Test mode checks your openings with no take-backs.">
+<link rel="canonical" href="https://j13joaquin-beep.github.io/tempo-chess/play.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TheoryBookChess">
+<meta name="application-name" content="TheoryBookChess">
+<meta property="og:title" content="Practice Chess Openings vs Stockfish, with a Coach | TheoryBookChess">
+<meta property="og:description" content="Play Stockfish at any rating from 400 to 3000 Elo. Coach mode names your opening, guides you through it with hints and grades every move. Test mode checks your openings with no take-backs.">
+<meta property="og:url" content="https://j13joaquin-beep.github.io/tempo-chess/play.html">
+<meta name="theme-color" content="#1F1510">
+<meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=98f3dae4">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a class="logo" href="./" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
+<nav aria-label="Main"><a href="openings/">Openings</a><a href="play.html" aria-current="page">Practice</a>
+<div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
+<div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
+<main id="main">
+<section class="trainer" data-play>
+  <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div class="setup">
+      <h1>Practice vs Stockfish</h1>
+      <p class="intro">Play a full game against the world’s strongest chess engine, turned down to your level.</p>
+      <div class="field"><span class="set-label" id="lbl-pmode">Mode</span>
+        <div class="seg seg-wide" role="group" aria-labelledby="lbl-pmode"><button type="button" data-mode="free" aria-pressed="false">Free play</button><button type="button" data-mode="coach" aria-pressed="true">Coach</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
+        <p class="mode-help" data-for="free" hidden>Just you and Stockfish. Take back moves whenever you want.</p>
+        <p class="mode-help" data-for="coach">The coach names your opening, gives hints, and explains how good each of your moves was and why.</p>
+        <p class="mode-help" data-for="test" hidden>No hints and no take-backs. You’re told if an opening move was incorrect or not the best, and how good each later move was. Restart to try again.</p>
+      </div>
+      <label class="field"><span class="set-label">Opening</span><select id="opening"></select><span class="opening-note"></span></label>
+      <div class="field color-row"><span class="set-label" id="lbl-color">You play</span>
+        <div class="seg" role="group" aria-labelledby="lbl-color"><button type="button" data-color="w" aria-pressed="true">White</button><button type="button" data-color="b" aria-pressed="false">Black</button><button type="button" data-color="random" aria-pressed="false">Random</button></div></div>
+      <div class="field"><label class="set-label" for="elo">Stockfish strength</label>
+        <div class="elo-row"><input type="range" id="elo" min="400" max="3000" step="50" value="1250"><output id="elo-out" for="elo"></output></div>
+        <div class="elo-chips" role="group" aria-label="Strength presets"><button type="button" data-elo="800">Beginner</button><button type="button" data-elo="1250">Intermediate</button><button type="button" data-elo="1750">Advanced</button><button type="button" data-elo="2200">Master</button></div></div>
+      <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
+      <button type="button" class="btn" data-act="start">Start game</button>
+    </div>
+    <div class="game" hidden>
+      <div><p class="vs-row"><span class="vs"></span><span class="mode-tag"></span></p>
+        <h1 class="op-name">Starting position</h1><p class="phase sub">Opening</p></div>
+      <div class="coach" aria-live="polite" data-tone="neutral"></div>
+      <div class="pause" hidden><button type="button" class="btn" data-act="back">Take back and try again</button><button type="button" class="btn ghost" data-act="resume">Play on with this move</button></div>
+      <div class="controls">
+        <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
+        <button type="button" data-act="back">Take back</button>
+        <button type="button" data-act="restart">Restart</button>
+        <button type="button" data-act="flip">Flip board</button>
+        <button type="button" data-act="setup">New game</button>
+      </div>
+      <div class="summary" hidden></div>
+      <ol class="game-list" aria-label="Moves played"></ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer"><span>Stockfish 19 runs in your browser (<a href="https://github.com/official-stockfish/Stockfish">source</a>, <a href="https://github.com/nmrugg/stockfish.js">web build</a>, <a href="assets/stockfish/Copying.txt">GPL-3 license</a>). Opening names from <a href="https://github.com/lichess-org/chess-openings">Lichess</a> (public domain).</span></footer>
+<script src="assets/fx.js?v=79340523"></script><script src="assets/engine.js?v=caa99110"></script><script src="assets/openings.js?v=549add93"></script><script src="assets/eco.js?v=dc66106a"></script><script src="assets/app.js?v=983e7956"></script><script src="assets/play.js?v=7aa73dfa"></script>
+</body></html>

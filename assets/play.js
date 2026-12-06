@@ -1,0 +1,513 @@
+/* TheoryBookChess practice: play Stockfish, with Coach and Test modes.
+   Needs engine.js, openings.js, eco.js and app.js (for TempoBoard). */
+(function () {
+  const C = window.Chess, E = window.ECO, OPS = window.OPENINGS;
+  const SF = document.currentScript.src.replace(/play\.js.*$/, 'stockfish/stockfish-19-lite-single.js');
+  const PN = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  const LEVELS = [['Beginner', 800, 'Under 1000'], ['Intermediate', 1250, '1000 to 1500'], ['Advanced', 1750, '1500 to 2000'], ['Master', 2200, '2000+']];
+  const levelOf = elo => elo < 1000 ? 'Beginner' : elo < 1500 ? 'Intermediate' : elo < 2000 ? 'Advanced' : 'Master';
+  const GRADES = {
+    Book: 'book', Best: 'best', Excellent: 'great', Good: 'good', Inaccuracy: 'inacc', Mistake: 'mistake', Blunder: 'blunder',
+    Correct: 'best', Incorrect: 'blunder', 'Not the best': 'inacc'
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const tidy = san => san.replace(/[+#]/g, '');
+  const num = (ply, san) => Math.floor(ply / 2) + 1 + (ply % 2 ? '…' : '.') + san;
+  const side = c => c === 'w' ? 'White' : 'Black';
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  /* ---------- Stockfish in a web worker ---------- */
+  class Engine {
+    constructor() {
+      this.w = new Worker(SF); this.listeners = []; this.queue = Promise.resolve();
+      this.w.onmessage = e => { const l = String(e.data); this.listeners.slice().forEach(f => f(l)); };
+      this.ready = this.wait('uci', 'uciok');
+    }
+    post(c) { this.w.postMessage(c); }
+    wait(cmd, token) {
+      return new Promise(res => {
+        const f = l => { if (l.startsWith(token)) { this.off(f); res(l); } };
+        this.listeners.push(f); this.post(cmd);
+      });
+    }
+    off(f) { this.listeners = this.listeners.filter(x => x !== f); }
+    /* Runs one search. Scores are from the side to move, in centipawns (mates become +-100000). */
+    search(fen, go, opts = {}) {
+      const job = async () => {
+        await this.ready;
+        for (const [k, v] of Object.entries(opts)) this.post(`setoption name ${k} value ${v}`);
+        await this.wait('isready', 'readyok');
+        return new Promise(res => {
+          const lines = {};
+          const f = l => {
+            if (l.startsWith('info') && l.includes(' pv ')) {
+              const mp = +((l.match(/ multipv (\d+)/) || [0, 1])[1]);
+              const sc = l.match(/score (cp|mate) (-?\d+)/);
+              if (sc) {
+                const n = +sc[2];
+                lines[mp] = { score: sc[1] === 'cp' ? n : (n > 0 ? 100000 - n : -100000 - n), mate: sc[1] === 'mate' ? n : null, pv: l.split(' pv ')[1].trim().split(' ') };
+              }
+            } else if (l.startsWith('bestmove')) { this.off(f); res({ best: l.split(' ')[1], lines }); }
+          };
+          this.listeners.push(f);
+          this.post('position fen ' + fen);
+          this.post('go ' + go);
+        });
+      };
+      const p = this.queue.then(job);
+      this.queue = p.catch(() => {});
+      return p;
+    }
+    newGame() { this.post('stop'); this.post('ucinewgame'); }
+  }
+  let bot = null, analyst = null;
+  const engines = () => { if (!bot) { bot = new Engine(); analyst = new Engine(); } };
+
+  /* ---------- helpers ---------- */
+  const wp = cp => 1 / (1 + Math.exp(-0.00368208 * Math.max(-2000, Math.min(2000, cp))));
+  function grade(lossPct, isBest) {
+    if (isBest || lossPct < 1) return 'Best';
+    if (lossPct < 3) return 'Excellent';
+    if (lossPct < 6) return 'Good';
+    if (lossPct < 12) return 'Inaccuracy';
+    if (lossPct < 22) return 'Mistake';
+    return 'Blunder';
+  }
+  const nextMoves = k => (E.next[k] || '').split(',').filter(Boolean).map(x => { const [s, w] = x.split(':'); return [s, +w]; });
+  function openingName(hist) {
+    for (let i = hist.length - 1; i >= 0; i--) {
+      const idx = E.fin[C.key(hist[i])];
+      if (idx !== undefined) return { eco: E.names[idx][0], name: E.names[idx][1] };
+    }
+    return null;
+  }
+  /* A short plain description of what a move does. */
+  function describe(s, m, ply) {
+    const p = s.b[m.from], cap = s.b[m.to] || (m.epc ? { t: 'p' } : null);
+    const after = C.play(s, m), check = C.inCheck(after);
+    const to = C.name(m.to), file = to[0];
+    let d;
+    if (m.castle) d = 'castles, tucking the king away and connecting the rooks';
+    else if (cap) d = `captures the ${PN[cap.t]} on ${to}`;
+    else if (m.promo) d = 'promotes the pawn';
+    else if (p.t === 'p') {
+      if ('de'.includes(file) && ply < 20) d = 'claims space in the center';
+      else if ('cf'.includes(file) && ply < 20) d = 'supports the center from the side';
+      else if ('bg'.includes(file) && Math.abs(m.to - m.from) === 8 && ply < 20) d = 'makes room for a fianchettoed bishop';
+      else d = 'advances a pawn and gains space';
+    } else if ((p.t === 'n' || p.t === 'b') && ((p.c === 'w' && m.from >= 56) || (p.c === 'b' && m.from < 8))) {
+      d = p.t === 'n' ? 'develops the knight toward the center' : 'develops the bishop to an active diagonal';
+    } else if (p.t === 'q' && ply < 12) d = 'brings the queen out early';
+    else if (p.t === 'r' && !s.b.some((q, i) => q && q.t === 'p' && (i & 7) === (m.to & 7))) d = 'puts the rook on an open file';
+    else if (p.t === 'k') d = 'moves the king';
+    else d = `moves the ${PN[p.t]} to ${to}`;
+    return d + (check ? ', with check' : '');
+  }
+
+  /* ---------- page ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.querySelector('[data-play]');
+    if (!root) return;
+    const $ = s => root.querySelector(s);
+    const q = new URLSearchParams(location.search);
+
+    /* setup controls */
+    const sel = $('#opening');
+    sel.innerHTML = '<option value="">Any opening: the coach names it as you play</option>' +
+      LEVELS.map(([lv, , elo]) => `<optgroup label="${lv} (${elo} Elo)">` +
+        OPS.filter(o => o.level === lv).map(o => `<option value="${o.slug}">${esc(o.name)}, you play ${side(o.side)}</option>`).join('') + '</optgroup>').join('');
+    const elo = $('#elo'), eloOut = $('#elo-out');
+    const chips = $('.elo-chips');
+    chips.innerHTML = LEVELS.map(([lv, v]) => `<button type="button" data-elo="${v}">${lv}</button>`).join('');
+    const showElo = () => {
+      eloOut.textContent = `${elo.value} Elo, ${levelOf(+elo.value)}`;
+      chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', levelOf(+b.dataset.elo) === levelOf(+elo.value)));
+    };
+    elo.addEventListener('input', showElo);
+    chips.addEventListener('click', e => { const b = e.target.closest('[data-elo]'); if (b) { elo.value = b.dataset.elo; showElo(); } });
+    let mode = 'coach', color = 'w';
+    const seg = (name, set) => root.querySelectorAll(`[data-${name}]`).forEach(b => b.addEventListener('click', () => {
+      root.querySelectorAll(`[data-${name}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); set(b.dataset[name]); syncSetup();
+    }));
+    seg('mode', v => mode = v);
+    seg('color', v => color = v);
+    function syncSetup() {
+      const op = OPS.find(o => o.slug === sel.value);
+      $('.color-row').hidden = !!op;
+      $('.follow-row').hidden = !op || mode === 'free';
+      $('.opening-note').textContent = op ? `You play ${side(op.side)} in the ${op.name}.` : '';
+      root.querySelectorAll('.mode-help').forEach(p => p.hidden = p.dataset.for !== mode);
+    }
+    sel.addEventListener('change', syncSetup);
+    if (q.get('opening') && OPS.some(o => o.slug === q.get('opening'))) sel.value = q.get('opening');
+    if (['free', 'coach', 'test'].includes(q.get('mode'))) mode = q.get('mode');
+    root.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
+    const opQ = OPS.find(o => o.slug === sel.value);
+    elo.value = q.get('elo') || (opQ ? LEVELS.find(l => l[0] === opQ.level)[1] : 1250);
+    showElo(); syncSetup();
+
+    /* board */
+    let G = null;
+    const board = new window.TempoBoard($('#board'), {
+      interactive: true, orient: 'w',
+      canPick: p => G && !G.over && !G.busy && !G.paused && p.c === G.me && cur().turn === G.me,
+      onMove: (f, t) => userMove(f, t)
+    });
+    board.set(C.start(), { instant: true });
+    const cur = () => G.hist[G.hist.length - 1];
+
+    let coach = function (tone, title, text, kicker) {
+      const box = $('.coach');
+      box.dataset.tone = tone;
+      box.innerHTML = (kicker ? `<p class="kicker">${kicker}</p>` : '') + `<p class="c-title">${title}</p>` + (text ? `<p class="c-text">${text}</p>` : '') + '<p class="c-next" hidden></p>';
+    }
+    /* A second line under your move's grade: Stockfish's reply and what to do next. */
+    function nextLine(html) { const n = $('.coach .c-next'); if (n) { n.innerHTML = html; n.hidden = false; } }
+    const badge = g => g ? `<span class="grade g-${GRADES[g] || 'good'}">${g}</span>` : '';
+
+    function renderMoves() {
+      const ol = $('.game-list');
+      const rows = [];
+      for (let i = 0; i < G.log.length; i += 2) {
+        const a = G.log[i], b = G.log[i + 1];
+        const cell = x => x ? `<span class="${x.by === 'me' ? 'mine' : 'theirs'}">${esc(x.san)}${x.by === 'me' ? badge(x.grade) : ''}</span>` : '<span></span>';
+        rows.push(`<li><b>${i / 2 + 1}.</b>${cell(a)}${cell(b)}</li>`);
+      }
+      ol.innerHTML = rows.join('') || '<li class="empty">Your moves and their grades appear here.</li>';
+      ol.scrollTop = ol.scrollHeight;
+      const n = openingName(G.hist);
+      $('.op-name').textContent = n ? `${n.name} (${n.eco})` : 'Starting position';
+      $('.phase').textContent = G.over ? 'Game over' : G.bookOver ? 'After the opening: every move is graded' : 'Opening';
+      $('.controls [data-act=back]').hidden = G.mode === 'test';
+      $('.controls [data-act=back]').disabled = G.busy || G.log.filter(x => x.by === 'me').length === 0;
+      $('[data-act=hint]').hidden = G.mode !== 'coach';
+      $('[data-act=hint]').disabled = G.busy || G.paused || G.over || cur().turn !== G.me;
+    }
+
+    /* ---------- opening line tracking ---------- */
+    function candidates() {
+      if (!G.op) return [];
+      const played = G.log.map(x => tidy(x.san));
+      return G.op.lines.filter(l => played.every((s, i) => l.moves[i] && tidy(l.moves[i][0]) === s));
+    }
+    function expected() {
+      if (!G.op || G.leftLine) return null;
+      const ply = G.log.length;
+      const l = candidates().find(l => l.moves.length > ply);
+      return l ? l.moves[ply] : null;
+    }
+
+    /* ---------- start / restart ---------- */
+    function start() {
+      engines();
+      const op = OPS.find(o => o.slug === sel.value) || null;
+      const me = op ? op.side : color === 'random' ? (Math.random() < .5 ? 'w' : 'b') : color;
+      G = { op, me, mode, elo: +elo.value, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
+        over: false, busy: false, paused: false, leftLine: false, bookOver: false, lineDone: false, hint: 0, pre: null, keys: [C.key(C.start())], half: [0] };
+      bot.newGame(); analyst.newGame();
+      if (board.orient !== me) board.flip();
+      board.clearMarks();
+      board.set(cur(), { instant: true });
+      $('.setup').hidden = true; $('.game').hidden = false; root.classList.add('in-game'); $('.pause').hidden = true; $('.summary').hidden = true;
+      $('.vs').textContent = `You (${side(me)}) vs Stockfish ${G.elo}`;
+      $('.mode-tag').textContent = { free: 'Free play', coach: 'Coach mode', test: 'Test mode' }[G.mode];
+      if (G.mode === 'test') coach('neutral', 'Test mode', op ? `Play the ${op.name}. You can't take moves back. Restart to begin again.` : 'Play any opening. You can’t take moves back. Restart to begin again.');
+      else if (G.mode === 'coach') coach('neutral', op ? `Coach: ${op.name}` : 'Coach', op ? `I’ll guide you through the ${op.lines[0].name}. Press Hint whenever you’re stuck.` : 'Play any opening you like. I’ll name it as you go and suggest how to continue.');
+      else coach('neutral', 'Free play', 'Just you and Stockfish. Take back moves whenever you want.');
+      renderMoves();
+      turn();
+    }
+
+    function turn() {
+      if (G.over) return;
+      if (cur().turn === G.me) {
+        G.hint = 0; G.busy = false;
+        G.pre = G.mode === 'free' ? null : analyst.search(C.fen(cur()), 'movetime 700', { MultiPV: 1 });
+        const lastBot = G.log.length && G.log[G.log.length - 1].by === 'bot' ? G.log[G.log.length - 1] : null;
+        if (G.mode === 'coach' && lastBot) coachPrompt();
+        else if (lastBot) nextLine(`Stockfish played ${num(G.log.length - 1, lastBot.san)}.`);
+        if (G.mode === 'coach' && !G.log.length) coachPrompt();
+        renderMoves();
+      } else botTurn();
+    }
+
+    /* What the coach says when it's your move. */
+    function coachPrompt() {
+      if (G.fbFresh) {
+        G.fbFresh = false;
+        const real = coach;
+        coach = (tone, title, text, kicker) => nextLine(`<b>${kicker}.</b> ${title !== 'Your move' ? esc(title) + '. ' : ''}${text}`);
+        try { coachPrompt(); } finally { coach = real; }
+        return;
+      }
+      const last = G.log[G.log.length - 1];
+      const kicker = last ? `Stockfish played ${num(G.log.length - 1, last.san)}` : `You play ${side(G.me)}`;
+      const exp = expected();
+      if (exp) {
+        const why = last && last.bookWhy ? last.bookWhy + ' ' : '';
+        coach('neutral', 'Your move', why + 'Stuck? Press Hint.', kicker);
+        return;
+      }
+      if (G.lineDone && !G.lineDoneSaid) {
+        G.lineDoneSaid = true;
+        coach('good', `${G.op.name}: line complete`, 'You played the whole line. From here every move gets a grade and a short reason.', kicker);
+        return;
+      }
+      const nx = nextMoves(C.key(cur()));
+      if (!G.bookOver && nx.length) {
+        const n = openingName(G.hist);
+        const top = nx.slice(0, 3).map(x => x[0]);
+        const m = C.find(cur(), top[0]);
+        const tip = m ? `The main move ${describe(cur(), m, G.log.length)}.` : '';
+        coach('neutral', n ? `You’re in the ${n.name}` : 'Your move', `Popular moves here: ${top.join(', ')}. ${tip}`, kicker);
+        return;
+      }
+      coach('neutral', 'Your move', 'Find the best move. Press Hint if you want help.', kicker);
+    }
+
+    /* ---------- the bot ---------- */
+    async function botTurn() {
+      const tok = G.token, s = cur(), t0 = performance.now();
+      G.busy = true; renderMoves();
+      let m = null, bookWhy = null;
+      const exp = expected();
+      if (exp && G.follow && G.mode !== 'free') { m = C.find(s, exp[0]); bookWhy = exp[1]; }
+      if (!m) {
+        let r;
+        if (G.elo >= 1320) r = await bot.search(C.fen(s), `movetime ${G.elo >= 2400 ? 800 : 450}`, { MultiPV: 1, 'Skill Level': 20, UCI_LimitStrength: 'true', UCI_Elo: G.elo });
+        else {
+          const depth = G.elo < 700 ? 1 : G.elo < 1000 ? 3 : 5;
+          r = await bot.search(C.fen(s), `depth ${depth}`, { MultiPV: 5, UCI_LimitStrength: 'false', 'Skill Level': 0 });
+          const choices = Object.values(r.lines).map(x => x.pv[0]);
+          const p = (1320 - G.elo) / 1320 * .6;
+          if (Math.random() < p / 3) { const all = C.moves(s); r.best = C.uci(all[Math.random() * all.length | 0]); }
+          else if (Math.random() < p && choices.length) r.best = choices[Math.random() * choices.length | 0];
+        }
+        if (tok !== G.token) return;
+        m = C.fromUci(s, r.best);
+      }
+      const wait = 450 + Math.random() * 400 - (performance.now() - t0);
+      if (wait > 0) await sleep(wait);
+      if (tok !== G.token || !m) return;
+      apply(m, 'bot', { bookWhy });
+      if (G.op && !G.leftLine && !G.lineDone && !expected() && candidates().length === 0) { G.leftLine = true; G.botLeft = true; }
+      if (G.op && !G.leftLine && candidates().length && !expected()) G.lineDone = true;
+      checkBook();
+      if (end()) return;
+      if (G.botLeft && G.mode === 'coach' && !G.botLeftSaid) {
+        G.botLeftSaid = true;
+        G.busy = false;
+        const n = openingName(G.hist);
+        coach('hint', 'Stockfish left the line', `It played ${num(G.log.length - 1, G.log[G.log.length - 1].san)} instead of the ${G.op.name} move${n ? `. We’re now in the ${n.name}` : ''}. I’ll keep giving you tips.`);
+        G.pre = analyst.search(C.fen(cur()), 'movetime 700', { MultiPV: 1 });
+        renderMoves();
+        return;
+      }
+      turn();
+    }
+
+    function apply(m, by, extra = {}) {
+      const s = cur(), san = C.san(s, m);
+      const n = C.play(s, m);
+      G.hist.push(n);
+      G.log.push(Object.assign({ san, by, m }, extra));
+      G.keys.push(C.key(n));
+      G.half.push(s.b[m.from].t === 'p' || s.b[m.to] || m.epc ? 0 : G.half[G.half.length - 1] + 1);
+      board.clearMarks();
+      board.set(n, { last: m });
+    }
+    function checkBook() {
+      if (G.bookOver) return;
+      if (G.op && !G.leftLine && !G.lineDone) return;
+      if (G.op && G.lineDone) { G.bookOver = true; return; }
+      if (!nextMoves(C.key(cur())).length) G.bookOver = true;
+    }
+
+    /* ---------- your move ---------- */
+    async function userMove(from, to) {
+      if (!G || G.busy || G.over || G.paused) return;
+      const s = cur(), ply = G.log.length;
+      const legal = C.moves(s).filter(x => x.from === from && x.to === to);
+      if (!legal.length) return;
+      const m = legal.find(x => !x.promo || x.promo === 'q') || legal[0];
+      const san = C.san(s, m), t = tidy(san);
+      const tok = G.token;
+
+      // where does this move stand in the opening?
+      let op = { phase: 'free' };
+      const exp = expected();
+      if (exp) op = { phase: 'line', ok: tidy(exp[0]) === t, exp };
+      else if (!G.bookOver) {
+        const nx = nextMoves(C.key(s));
+        if (nx.length) op = { phase: 'book', ok: nx.some(x => x[0] === t), main: nx[0][0], isMain: nx[0][0] === t, nx };
+      }
+      G.busy = true;
+      apply(m, 'me');
+      renderMoves();
+      if (end()) return;
+      if (G.mode === 'free') { G.busy = false; turn(); return; }
+
+      // grade it with the full-strength analyst
+      const pre = await G.pre;
+      const post = await analyst.search(C.fen(cur()), 'movetime 450', { MultiPV: 1 });
+      if (tok !== G.token) return;
+      const before = pre.lines[1] ? pre.lines[1].score : 0;
+      const after = post.lines[1] ? -post.lines[1].score : 0;
+      const loss = (wp(before) - wp(after)) * 100;
+      const isBest = pre.best === C.uci(m);
+      const g = grade(loss, isBest);
+      const bestM = C.fromUci(s, pre.best);
+      const bestSan = bestM ? C.san(s, bestM) : null;
+      const entry = G.log[G.log.length - 1];
+
+      if (op.phase === 'line') {
+        if (op.ok) {
+          entry.grade = G.mode === 'test' ? 'Correct' : 'Book';
+          if (G.mode === 'coach') coach('good', `Correct: ${num(ply, san)}`, op.exp[1]);
+          else coach('good', `Correct: ${num(ply, san)}`, '');
+          if (!expected() && candidates().length) G.lineDone = true;
+        } else {
+          G.leftLine = true;
+          entry.grade = G.mode === 'test' ? 'Incorrect' : g;
+          const note = op.exp[3] && (op.exp[3][t] || op.exp[3][san]);
+          if (G.mode === 'test') coach('bad', `Incorrect: not the ${G.op.name} move`, `Engine grade: ${g}.`);
+          else {
+            coach('bad', `Not the ${G.op.name} move`, `${note || `${san} is legal, but the line continues ${tidy(op.exp[0])}.`} <em>Stockfish rates your move: ${g}. Hint: ${op.exp[2] || ''}</em>`);
+            G.paused = true; $('.pause').hidden = false;
+          }
+        }
+      } else if (op.phase === 'book') {
+        if (op.ok) {
+          entry.grade = op.isMain || g === 'Best' ? 'Book' : (G.mode === 'test' ? 'Not the best' : 'Book');
+          if (G.mode === 'coach') {
+            const n = openingName(G.hist);
+            coach('good', op.isMain ? `Book move: ${num(ply, san)}` : `Book move, but not the main one`,
+              (n ? `This is the ${n.name}. ` : '') + (op.isMain ? `It ${describe(s, m, ply)}.` : `It ${describe(s, m, ply)}. The most popular move here is ${op.main}.`));
+          } else coach(op.isMain ? 'good' : 'hint', op.isMain ? 'Book move' : 'Book move, but not the best opening move', '');
+        } else {
+          G.bookOver = true;
+          entry.grade = G.mode === 'test' ? (g === 'Best' || g === 'Excellent' ? 'Not the best' : 'Incorrect') : g;
+          if (G.mode === 'coach') coach(g === 'Best' || g === 'Excellent' || g === 'Good' ? 'hint' : 'bad', 'You left opening theory',
+            `${san} isn’t a known opening move here. The main move was ${op.main}. Stockfish rates your move: ${g}. ${reason(s, m, g, bestSan, post, ply)}`);
+          else coach('bad', g === 'Best' || g === 'Excellent' ? 'Not a book move' : 'Incorrect opening move', `Grade: ${g}.`);
+        }
+      } else {
+        entry.grade = g;
+        const tone = ['Best', 'Excellent', 'Good'].includes(g) ? 'good' : g === 'Inaccuracy' ? 'hint' : 'bad';
+        if (G.mode === 'coach') coach(tone, `${g}: ${num(ply, san)}`, reason(s, m, g, bestSan, post, ply));
+        else coach(tone, `${g}: ${num(ply, san)}`, '');
+      }
+      checkBook();
+      G.fbFresh = true;
+      renderMoves();
+      if (G.paused) { G.busy = false; renderMoves(); return; }
+      G.busy = false;
+      turn();
+    }
+
+    /* Why a move got its grade: one or two short sentences. */
+    function reason(s, m, g, bestSan, post, ply) {
+      const did = `It ${describe(s, m, ply)}.`;
+      if (g === 'Best') return `Best move. ${did}`;
+      if (g === 'Excellent') return `${did} Almost as strong as ${bestSan}.`;
+      if (g === 'Good') return `${did} ${bestSan} was a little better.`;
+      const after = C.play(s, m), reply = post.lines[1] && post.lines[1].pv[0] ? C.fromUci(after, post.lines[1].pv[0]) : null;
+      if (post.lines[1] && post.lines[1].mate && post.lines[1].mate > 0) return `${did} It allows checkmate in ${post.lines[1].mate}. ${bestSan} was needed.`;
+      if (reply && after.b[reply.to] && VAL[after.b[reply.to].t] >= 1) {
+        const lost = after.b[reply.to];
+        return `It lets Stockfish play ${C.san(after, reply)}, winning your ${PN[lost.t]}. ${bestSan} was better.`;
+      }
+      const bm = C.find(s, bestSan || '');
+      if (bm && s.b[bm.to]) return `${did} You missed ${bestSan}, which wins the ${PN[s.b[bm.to].t]} on ${C.name(bm.to)}.`;
+      return `${did} ${bestSan} was stronger here.`;
+    }
+
+    /* ---------- hints (coach mode) ---------- */
+    async function hint() {
+      if (!G || G.mode !== 'coach' || G.busy || G.paused || G.over || cur().turn !== G.me) return;
+      const s = cur();
+      let m = null, text = '';
+      const exp = expected();
+      if (exp) { m = C.find(s, exp[0]); text = exp[2] || 'Follow the opening’s plan.'; }
+      else if (!G.bookOver && nextMoves(C.key(s)).length) {
+        const nx = nextMoves(C.key(s)); m = C.find(s, nx[0][0]);
+        text = `Popular moves here: ${nx.slice(0, 3).map(x => x[0]).join(', ')}. The main move ${describe(s, m, G.log.length)}.`;
+      } else {
+        const r = await G.pre; m = C.fromUci(s, r.best);
+        text = m ? `Look for a move that ${describe(s, m, G.log.length)}.` : 'Look for checks, captures and threats first.';
+      }
+      if (!m) return;
+      G.hint = Math.min(3, G.hint + 1);
+      board.extra = {}; board.arrow(null);
+      if (G.hint === 1) coach('hint', 'Hint', text);
+      if (G.hint === 2) { board.mark({ hint: m.from }); coach('hint', 'Move this piece', `${text} The highlighted ${PN[s.b[m.from].t]} is the one to move.`); }
+      if (G.hint === 3) { board.mark({ hint: m.from }); board.arrow(m); coach('hint', `Play ${num(G.log.length, C.san(s, m))}`, 'Follow the arrow.'); }
+    }
+
+    /* ---------- take back (coach and free play) ---------- */
+    function takeBack() {
+      if (!G || G.mode === 'test' || G.busy) return;
+      G.token++;
+      let removedMine = false;
+      while (G.log.length && (!removedMine || cur().turn !== G.me)) {
+        const x = G.log.pop(); G.hist.pop(); G.keys.pop(); G.half.pop();
+        if (x.by === 'me') removedMine = true;
+      }
+      G.over = false; G.paused = false; $('.pause').hidden = true; $('.summary').hidden = true;
+      // recompute where we are in the opening
+      G.leftLine = false; G.lineDone = false; G.bookOver = false; G.botLeft = false; G.botLeftSaid = false; G.lineDoneSaid = false;
+      if (G.op && !candidates().length) G.leftLine = true;
+      if (G.op && !G.leftLine && !expected()) G.lineDone = true;
+      if (!G.op || G.leftLine || G.lineDone) G.bookOver = !nextMoves(C.key(cur())).length || (G.op && G.lineDone);
+      const lastBot = [...G.log].reverse().find(x => x.by === 'bot');
+      board.clearMarks();
+      board.set(cur(), { last: lastBot ? lastBot.m : null });
+      coach('neutral', 'Took that back', 'Try again.');
+      G.busy = false;
+      turn();
+    }
+
+    /* ---------- game end ---------- */
+    function end() {
+      const s = cur(), legal = C.moves(s);
+      let result = null;
+      if (!legal.length) result = C.inCheck(s) ? (s.turn === G.me ? 'Stockfish wins by checkmate' : 'You win by checkmate') : 'Draw by stalemate';
+      else if (G.keys.filter(k => k === G.keys[G.keys.length - 1]).length >= 3) result = 'Draw by repetition';
+      else if (G.half[G.half.length - 1] >= 100) result = 'Draw by the 50-move rule';
+      else {
+        const pcs = s.b.filter(Boolean).filter(p => p.t !== 'k');
+        if (!pcs.length || (pcs.length === 1 && 'nb'.includes(pcs[0].t))) result = 'Draw: not enough material to checkmate';
+      }
+      if (!result) return false;
+      G.over = true; G.busy = false;
+      coach(result.startsWith('You') ? 'good' : result.startsWith('Draw') ? 'hint' : 'bad', result, '');
+      summary();
+      renderMoves();
+      return true;
+    }
+    function summary() {
+      if (G.mode === 'free') return;
+      const mine = G.log.filter(x => x.by === 'me' && x.grade);
+      const order = ['Book', 'Correct', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Not the best', 'Mistake', 'Incorrect', 'Blunder'];
+      const counts = order.map(g => [g, mine.filter(x => x.grade === g).length]).filter(x => x[1]);
+      const n = openingName(G.hist);
+      $('.summary').hidden = false;
+      $('.summary').innerHTML = `<h2>Game summary</h2><p>${n ? `Opening: ${esc(n.name)}.` : ''}</p><ul>${counts.map(([g, c]) => `<li>${badge(g)}<span>${c}</span></li>`).join('')}</ul>`;
+    }
+
+    /* ---------- buttons ---------- */
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'start') start();
+      if (a === 'restart') start();
+      if (a === 'setup') { if (G) G.token++; G = null; root.classList.remove('in-game'); $('.setup').hidden = false; $('.game').hidden = true; board.clearMarks(); board.set(C.start(), { instant: true }); }
+      if (a === 'hint') hint();
+      if (a === 'back') takeBack();
+      if (a === 'flip') board.flip();
+      if (a === 'resume') { G.paused = false; $('.pause').hidden = true; coach('neutral', 'Playing on', 'From here I’ll grade your moves.'); G.bookOver = true; turn(); }
+    });
+    document.addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.target.closest('input,select,textarea')) hint(); });
+  });
+})();

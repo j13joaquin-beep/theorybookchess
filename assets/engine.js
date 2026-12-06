@@ -152,6 +152,35 @@
     return moves(s).find(m => clean(san(s, m)) === want) || null;
   }
 
-  root.Chess = { start, moves, play, san, find, inCheck, name, index };
+  /* FEN for the engine, and a short position fingerprint for the opening book (board + side to move). */
+  function fen(s, halfmove = 0, fullmove = 1) {
+    const rows = [];
+    for (let r = 0; r < 8; r++) {
+      let row = '', empty = 0;
+      for (let c = 0; c < 8; c++) {
+        const p = s.b[r * 8 + c];
+        if (!p) { empty++; continue; }
+        if (empty) { row += empty; empty = 0; }
+        row += p.c === 'w' ? p.t.toUpperCase() : p.t;
+      }
+      rows.push(row + (empty || ''));
+    }
+    const cs = ['K', 'Q', 'k', 'q'].filter(k => s.cs[k]).join('') || '-';
+    return `${rows.join('/')} ${s.turn} ${cs} ${s.ep >= 0 ? name(s.ep) : '-'} ${halfmove} ${fullmove}`;
+  }
+  function key(s) {
+    const str = fen(s).split(' ').slice(0, 2).join(' ');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+  /* A UCI move like "e2e4" or "e7e8q" to one of our legal move objects. */
+  function fromUci(s, u) {
+    const from = index(u.slice(0, 2)), to = index(u.slice(2, 4)), promo = u[4];
+    return moves(s).find(m => m.from === from && m.to === to && (!m.promo || m.promo === (promo || 'q'))) || null;
+  }
+  const uci = m => name(m.from) + name(m.to) + (m.promo || '');
+
+  root.Chess = { start, moves, play, san, find, inCheck, name, index, fen, key, fromUci, uci, attacked };
   if (typeof module !== 'undefined') module.exports = root.Chess;
 })(typeof window !== 'undefined' ? window : globalThis);

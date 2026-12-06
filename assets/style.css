@@ -217,17 +217,80 @@ html[data-theme=ink] .sub .lvl { color: var(--ink); }
   .line-list { max-height: none; }
   .topbar nav { gap: 14px; }
 }
+@media (max-width: 520px) {
+  .logo { font-size: 16px; font-stretch: 105%; }
+  .topbar { gap: 10px; }
+  .topbar nav { gap: 12px; font-size: 14px; }
+  .theme-btn { padding: 6px 8px; }
+}
 @media (max-width: 420px) {
-  .logo { font-size: 17px; font-stretch: 112%; }
   .op { grid-template-columns: 84px 1fr; gap: 14px; }
   .op .thumb { width: 84px; }
   .theme-btn .lbl { display: none; }
   .swatches { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 360px) {
-  .logo { font-size: 15px; font-stretch: 100%; }
+  .logo { font-size: 13.5px; font-stretch: 100%; }
   .topbar { gap: 8px; }
   .topbar nav { gap: 10px; font-size: 14px; }
 }
 @media (max-height: 560px) { .home { height: auto; min-height: 100svh; overflow: visible; } }
 @media (prefers-reduced-motion: reduce) { .board .pc, .progress-fill { transition: none; } }
+
+/* ---------- practice vs Stockfish ---------- */
+.setup, .game { display: flex; flex-direction: column; gap: 22px; }
+.setup[hidden], .game[hidden] { display: none; }
+.setup .intro { color: var(--muted); margin-top: -10px; }
+.field { display: grid; gap: 8px; }
+.field[hidden] { display: none; }
+.field .set-label { margin: 0; }
+.mode-help { font-size: 14px; color: var(--muted); max-width: 34em; }
+.mode-help[hidden] { display: none; }
+.seg-wide { display: flex; } .seg-wide button { flex: 1; }
+select#opening { font: inherit; font-size: 15px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; width: 100%; max-width: 460px; }
+select#opening optgroup { font-style: normal; color: var(--muted); }
+select#opening option { color: var(--ink); background: var(--panel); }
+.opening-note { font-size: 14px; color: var(--muted); }
+.elo-row { display: flex; align-items: center; gap: 14px; max-width: 460px; }
+.elo-row input { flex: 1; accent-color: var(--amber); height: 28px; }
+.elo-row output { min-width: 150px; font-weight: 700; font-stretch: 110%; }
+.elo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.elo-chips button { background: none; border: 1px solid var(--line); border-radius: 3px; padding: 6px 11px; font-size: 13px; color: var(--muted); }
+.elo-chips button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--amber); }
+.setup .btn { align-self: flex-start; }
+.vs-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.mode-tag { color: var(--amber); font-weight: 600; }
+html[data-theme=ink] .mode-tag { color: var(--ink); }
+.op-name { font-weight: 800; font-stretch: 120%; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.08; }
+.pause { display: flex; gap: 10px; flex-wrap: wrap; }
+.pause[hidden] { display: none; }
+.game-list { list-style: none; max-height: 300px; overflow: auto; border-top: 1px solid var(--line); }
+.game-list li { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.game-list li b { color: var(--muted); font-weight: 500; }
+.game-list li span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; font-stretch: 90%; }
+.game-list li span.theirs { color: var(--muted); font-weight: 500; }
+.game-list li.empty { display: block; color: var(--muted); }
+.grade { font-size: 11px; font-weight: 700; font-stretch: 100%; padding: 2px 7px; border-radius: 99px; letter-spacing: .02em; color: #fff; }
+.g-book { background: #8B6F47; } .g-best { background: #2F8F5B; } .g-great { background: #3F9E73; } .g-good { background: #5B8C9E; }
+.g-inacc { background: #C9972B; } .g-mistake { background: #D9732B; } .g-blunder { background: #C0392B; }
+.summary { background: var(--panel); padding: 18px 20px; }
+.summary[hidden] { display: none; }
+.summary h2 { font-size: 18px; font-weight: 800; font-stretch: 115%; }
+.summary p { color: var(--muted); font-size: 15px; margin: 4px 0 10px; }
+.summary ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.summary li { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.practice-link { font-size: 15px; color: var(--muted); }
+.practice-link a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.footer a { color: inherit; }
+@media (max-width: 860px) {
+  [data-play]:not(.in-game) .board-col { display: none; }
+  [data-play]:not(.in-game) .panel { border-top: 0; }
+  .game .coach { order: -4; }
+  .game .pause { order: -3; }
+  .elo-row output { min-width: 0; }
+}
+.coach .c-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.coach .c-next b { color: var(--ink); font-weight: 600; }
+.coach .c-next[hidden] { display: none; }
