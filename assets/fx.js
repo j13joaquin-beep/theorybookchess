@@ -136,13 +136,13 @@
       };
       // branch, drawn from the top-right edge on wide screens and the bottom-right on phones
       const narrow = W < 860 || !document.body.classList.contains('home');
-      const bx = W + 10, by = narrow ? H - 10 : 70, dir = narrow ? -1 : 1, L = Math.min(W * (W < 860 ? .5 : .32), 460);
+      const bx = W + 10, by = narrow ? H - 10 : 70, dir = narrow ? -1 : 1, L = W < 860 ? Math.min(W * .4, 200) : Math.min(W * .32, 460);
       const pts = [[bx, by], [bx - L * .35, by + dir * L * .08], [bx - L * .7, by + dir * L * .02], [bx - L, by + dir * L * .16]];
       const twig = [[pts[1][0], pts[1][1]], [pts[1][0] - L * .12, by + dir * L * .3]];
       const blooms = [[.33, .05, 1], [.52, .1, .8], [.72, .0, 1.1], [.95, .18, .9], [.47, .3, .85], [.2, .14, .7]].map(([u, v, k]) => [bx - L * u, by + dir * L * v, k]);
       return dt => {
         const sway = Math.sin(t * .6) * .015;
-        ctx.save(); ctx.translate(bx, by); ctx.rotate(sway); ctx.translate(-bx, -by);
+        ctx.save(); ctx.globalAlpha = W < 860 ? .6 : 1; ctx.translate(bx, by); ctx.rotate(sway); ctx.translate(-bx, -by);
         ctx.strokeStyle = '#6B3A48'; ctx.lineCap = 'round';
         ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(...pts[0]); ctx.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); ctx.stroke();
         ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(...twig[0]); ctx.quadraticCurveTo(twig[0][0] - L * .02, twig[0][1] + dir * L * .15, ...twig[1]); ctx.stroke();
