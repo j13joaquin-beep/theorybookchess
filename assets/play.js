@@ -505,7 +505,6 @@
       if (a === 'setup') { if (G) G.token++; G = null; root.classList.remove('in-game'); $('.setup').hidden = false; $('.game').hidden = true; board.clearMarks(); board.set(C.start(), { instant: true }); }
       if (a === 'hint') hint();
       if (a === 'back') takeBack();
-      if (a === 'flip') board.flip();
       if (a === 'resume') { G.paused = false; $('.pause').hidden = true; coach('neutral', 'Playing on', 'From here I’ll grade your moves.'); G.bookOver = true; turn(); }
     });
     document.addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.target.closest('input,select,textarea')) hint(); });

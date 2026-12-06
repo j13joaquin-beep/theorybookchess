@@ -173,7 +173,6 @@ def build_opening(o):
       <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
       <button type="button" data-act="back">Take back</button>
       <button type="button" data-act="restart">Restart</button>
-      <button type="button" data-act="flip">Flip board</button>
     </div>
     <div class="after" hidden>
       <button type="button" class="btn" data-act="again">Practice again</button>
@@ -260,7 +259,6 @@ def build_play():
         <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
         <button type="button" data-act="back">Take back</button>
         <button type="button" data-act="restart">Restart</button>
-        <button type="button" data-act="flip">Flip board</button>
         <button type="button" data-act="setup">New game</button>
       </div>
       <div class="summary" hidden></div>

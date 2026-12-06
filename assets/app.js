@@ -381,7 +381,6 @@
       if (a === 'hint') giveHint();
       if (a === 'back') back();
       if (a === 'restart' || a === 'again') reset();
-      if (a === 'flip') board.flip();
       if (a === 'next') reset((line + 1) % op.lines.length);
       if (b.dataset.line !== undefined) reset(+b.dataset.line);
       if (b.dataset.mode) {
