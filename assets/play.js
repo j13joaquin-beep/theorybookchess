@@ -104,10 +104,13 @@
   const levelT = elo => Math.max(0, Math.min(1, (elo - 500) / 700));
   const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
   /* Game rating from accuracy and the opponent's rating, like Chess.com's: fitted to six Chess.com
-     game ratings (100 to 2100, opponents 264 to 2400). Rounded to 50 as Chess.com does. */
-  const ratingFromAcc = (acc, opp) => Math.max(100, Math.min(3200, Math.round((3911 - 1090 * Math.log(Math.max(.5, 100 - acc)) + .357 * opp) / 50) * 50));
-  function grade(loss, isBest) {
-    if (isBest || loss <= 0) return 'Best';
+     game ratings (100 to 2100, opponents 264 to 2400), refitted after the accuracy change. Rounded to 50 as Chess.com does. */
+  const ratingFromAcc = (acc, opp) => Math.max(100, Math.min(3200, Math.round((4394 - 1255 * Math.log(Math.max(.5, 100 - acc)) + .435 * opp) / 50) * 50));
+  /* Accuracy uses one fixed winning-chances curve for every level (grades use the level-aware one):
+     refitted on seven Chess.com reviews, 264 to 2950. */
+  const wpAcc = cp => 1 / (1 + Math.exp(-.0022 * Math.max(-2000, Math.min(2000, cp))));
+  function grade(loss, isBest, near = true) {
+    if (isBest || (loss <= 0 && near)) return 'Best';
     if (loss <= .025) return 'Excellent';
     if (loss <= .06) return 'Good';
     if (loss <= .08) return 'Inaccuracy';
@@ -309,9 +312,13 @@
       const wpL = wpAt(G.elo), t = levelT(G.elo);
       const e = G.log[i], before = wpL(a.score), after = 1 - wpL(b.score);
       const loss = Math.max(0, before - after), isBest = !!a.best && a.best === C.uci(e.m);
-      let g = grade(loss, isBest);
+      // In a decided game every move keeps ~100% winning chances, so Best also needs the move to be as
+      // strong as Stockfish's in its own units: within 10 centipawns, or a mate that is no slower.
+      const aft = -b.score, decided = Math.abs(a.score) >= 90000 && Math.abs(aft) >= 90000 && Math.sign(a.score) === Math.sign(aft);
+      const near = decided ? aft > a.score : clampCp(a.score) - clampCp(aft) <= 10;
+      let g = grade(loss, isBest, near);
       // several equally good moves: whichever Stockfish reports is chance, so any of them counts as Best
-      if (g !== 'Best' && a.second !== null && Math.abs(a.score - a.second) <= 10 && loss <= .006 * t) g = 'Best';
+      if (g !== 'Best' && near && a.second !== null && Math.abs(a.score - a.second) <= 10 && loss <= .006 * t) g = 'Best';
       const prev = G.log[i - 1];
       const capture = !!G.hist[i].b[e.m.to] || !!e.m.epc;   // taking material is rarely a 'great' find
       // Great: the only good move, in a position that isn't already decided
@@ -319,13 +326,13 @@
       // Miss: the opponent just erred and this move didn't take advantage
       if (g !== 'Best' && g !== 'Great' && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .25) g = 'Miss';
       if (e.book && loss <= .06) g = 'Book';
-      return { g, loss, isBest, cpl: Math.max(0, clampCp(a.score) - clampCp(-b.score)) };
+      return { g, loss, isBest, accLoss: Math.max(0, wpAcc(a.score) - wpAcc(aft)), cpl: Math.max(0, clampCp(a.score) - clampCp(-b.score)) };
     }
     async function gradeMove(i) {
       const tok = G.token, a = await evalAt(i), b = await evalAt(i + 1);
       if (tok !== G.token || !G.log[i]) return null;
       const e = G.log[i], s0 = G.hist[i], r = classify(i, a, b);
-      e.wpl = r.loss * 100; e.cpl = r.cpl; e.rgrade = r.g; e.best = a.best;
+      e.wpl = r.loss * 100; e.awpl = r.accLoss * 100; e.cpl = r.cpl; e.rgrade = r.g; e.best = a.best;
       const bm = a.best ? C.fromUci(s0, a.best) : null, bestSan = bm ? C.san(s0, bm) : '';
       if (e.by === 'me') e.reasonText = reason(s0, e.m, r.g, bestSan, b, i);
       return { g: r.g, bestSan, b };
@@ -654,10 +661,10 @@
       const ms = G.log.filter(x => x.by === by && x.cpl !== undefined);
       if (ms.length < 5) return null;
       // per-move accuracy, then half plain average and half harmonic mean, so big mistakes weigh more
-      const as = 2 - levelT(G.elo);
-      const per = ms.map(x => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * as * Math.max(0, x.wpl - .8)) - 3.1669)));
+      const as = 2 + levelT(G.elo);   // stronger levels are judged more strictly
+      const per = ms.map(x => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * as * Math.max(0, (x.awpl === undefined ? x.wpl : x.awpl) - .8)) - 3.1669)));
       const mean = per.reduce((a, v) => a + v, 0) / per.length;
-      const harm = per.length / per.reduce((a, v) => a + 1 / Math.max(v, 10), 0);
+      const harm = per.length / per.reduce((a, v) => a + 1 / Math.max(v, 20), 0);
       const acc = (mean + harm) / 2;
       return { acc: Math.round(acc * 10) / 10, rawAcc: acc, n: ms.length };
     }
