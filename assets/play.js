@@ -92,15 +92,16 @@
   }
 
   /* ---------- helpers ---------- */
-  const wp = cp => 1 / (1 + Math.exp(-0.00368208 * Math.max(-2000, Math.min(2000, cp))));
-  /* Grades follow the expected-points thresholds Chess.com publishes:
-     Best = engine's move, Excellent <= 0.02, Good <= 0.05, Inaccuracy <= 0.10, Mistake <= 0.20, Blunder above. */
+  /* Winning chances from an evaluation. The steepness, the grade cutoffs below and the accuracy
+     penalty were calibrated against a Chess.com review of the same game. */
+  const wp = cp => 1 / (1 + Math.exp(-0.0055 * Math.max(-2000, Math.min(2000, cp))));
+  /* Best = Stockfish's own top move; the rest by lost winning chances. */
   function grade(loss, isBest) {
-    if (isBest || loss < .002) return 'Best';
-    if (loss <= .02) return 'Excellent';
+    if (isBest) return 'Best';
+    if (loss <= .015) return 'Excellent';
     if (loss <= .05) return 'Good';
-    if (loss <= .10) return 'Inaccuracy';
-    if (loss <= .20) return 'Mistake';
+    if (loss <= .08) return 'Inaccuracy';
+    if (loss <= .25) return 'Mistake';
     return 'Blunder';
   }
   const nextMoves = k => (E.next[k] || '').split(',').filter(Boolean).map(x => { const [s, w] = x.split(':'); return [s, +w]; });
@@ -303,7 +304,7 @@
       // Great: the only good move, in a position that isn't already decided
       if (isBest && a.second !== null && before - wp(a.second) >= .10 && after >= .25 && after <= .97 && !capture) g = 'Great';
       // Miss: the opponent just erred and this move didn't take advantage
-      if (!isBest && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .40) g = 'Miss';
+      if (!isBest && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .25) g = 'Miss';
       if (e.book && loss <= .05) g = 'Book';
       return { g, loss, isBest, cpl: Math.max(0, clampCp(a.score) - clampCp(-b.score)) };
     }
@@ -440,7 +441,7 @@
       const s = cur(), san = C.san(s, m);
       const n = C.play(s, m);
       const exp0 = expected();
-      const book = !!extra.bookWhy || (!G.bookOver && nextMoves(C.key(s)).some(x => x[0] === tidy(san))) || (!!exp0 && tidy(exp0[0]) === tidy(san));
+      const book = !!extra.bookWhy || (!!exp0 && tidy(exp0[0]) === tidy(san)) || (G.log.length < 30 && (nextMoves(C.key(s)).some(x => x[0] === tidy(san)) || E.fin[C.key(n)] !== undefined));   // also counts transpositions into known openings
       G.hist.push(n);
       G.log.push(Object.assign({ san, by, m, book }, extra));
       evalAt(G.hist.length - 1);
@@ -621,7 +622,7 @@
       const ms = G.log.filter(x => x.by === by && x.cpl !== undefined);
       if (ms.length < 5) return null;
       const acpl = ms.reduce((a, x) => a + Math.min(x.cpl, 600), 0) / ms.length;
-      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * x.wpl) - 3.1669)), 0) / ms.length;
+      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * 2 * x.wpl) - 3.1669)), 0) / ms.length;
       const rating = Math.max(100, Math.min(3200, Math.round(3100 * Math.exp(-0.01 * acpl) / 10) * 10));
       return { acc: Math.round(acc), rating, n: ms.length };
     }
