@@ -264,6 +264,7 @@ def build_play():
         <div class="elo-chips" role="group" aria-label="Strength presets">{levels}</div></div>
       <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
       <label class="field eval-row check"><input type="checkbox" id="show-eval" checked> <span>Show the evaluation bar</span></label>
+      <div class="field hq-row"><label class="check"><input type="checkbox" id="hq"> <span>High accuracy analysis</span></label><span class="hq-note">Uses the full Stockfish engine for grading and game review. Downloads about 99 MB once; best on a computer.</span><span class="hq-status" aria-live="polite"></span></div>
       <button type="button" class="btn" data-act="start">Start game</button>
     </div>
     <div class="game" hidden>

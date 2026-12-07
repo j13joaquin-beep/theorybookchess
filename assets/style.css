@@ -366,3 +366,18 @@ html[data-theme=ink] .mode-tag { color: var(--ink); }
 .pz-item:hover { border-color: var(--muted); }
 .pz-item.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .pz-item.solved::before { content: '\2713'; color: var(--good); font-weight: 700; margin-right: 6px; }
+
+/* ---------- analysis accuracy ---------- */
+.g-gr8 { background: #2C8FBF; } .g-miss { background: #D2475E; }
+.hq-row { gap: 4px; }
+.hq-note { font-size: 13px; color: var(--muted); padding-left: 28px; max-width: 34em; }
+.hq-status { font-size: 13px; color: var(--amber); padding-left: 28px; }
+html[data-theme=ink] .hq-status { color: var(--ink); }
+.hq-status:empty { display: none; }
+.deep { margin: 4px 0 8px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+.deep-bar { height: 3px; background: var(--raise); }
+.deep-bar i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .3s; }
+.grades { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.grades th { font-weight: 500; color: var(--muted); text-align: right; padding: 4px 8px; font-size: 13px; }
+.grades td { padding: 5px 8px; border-top: 1px solid var(--line); text-align: right; font-weight: 700; }
+.grades td:first-child, .grades th:first-child { text-align: left; padding-left: 0; }
