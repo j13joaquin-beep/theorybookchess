@@ -384,3 +384,25 @@ html[data-theme=ink] .hq-status { color: var(--ink); }
 .deep-note { font-size: 13px !important; color: var(--good) !important; margin: 2px 0 8px !important; }
 .deep-note.bad { color: var(--bad) !important; }
 .game-list .chg { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+
+/* ---------- puzzles: rating, timer and range ---------- */
+.pz-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pz-badge { font-size: 14px; color: var(--muted); }
+.pz-badge b { color: var(--ink); font-size: 22px; font-weight: 800; font-stretch: 115%; margin-left: 6px; vertical-align: -2px; }
+.pz-clock { display: inline-flex; align-items: center; gap: 6px; background: var(--raise); padding: 7px 12px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.pz-clock b { font-weight: 700; font-size: 16px; min-width: 3.2ch; text-align: right; }
+.pz-range { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; }
+.pz-range-head, .pz-range-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pz-range-head .set-label { margin: 0; }
+.range-out { font-weight: 700; font-stretch: 110%; }
+.pz-range-foot { font-size: 13px; color: var(--muted); }
+.dual { position: relative; height: 32px; }
+.dual-track { position: absolute; left: 0; right: 0; top: 14px; height: 4px; background: var(--raise); border-radius: 2px; }
+.range-fill { position: absolute; top: 0; height: 100%; background: var(--amber); border-radius: 2px; }
+.dual input[type=range] { position: absolute; inset: 0; width: 100%; height: 32px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.dual input[type=range]::-webkit-slider-runnable-track { background: none; height: 32px; }
+.dual input[type=range]::-moz-range-track { background: none; }
+.dual input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 22px; height: 22px; margin-top: 5px; border-radius: 50%; background: var(--ink); border: 3px solid var(--page); box-shadow: 0 0 0 1px var(--line); cursor: grab; }
+.dual input[type=range]::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 3px solid var(--page); cursor: grab; }
+.dual input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 860px) { .panel .pz-meta { order: -4; } }

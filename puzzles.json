@@ -1,5 +1,308 @@
 [
  {
+  "id": "fools-mate",
+  "name": "Fool's Mate",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "f3",
+   "e5",
+   "g4"
+  ],
+  "solution": [
+   "Qh4#"
+  ],
+  "goal": "Black to play and checkmate in one.",
+  "explain": "White pushed both the f- and g-pawns, opening the diagonal to the king. The fastest checkmate in chess: never weaken e1-h4 this early.",
+  "rating": 400
+ },
+ {
+  "id": "zuj9u0w",
+  "name": "King's Indian Defense: Fianchetto Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nf3",
+   "Bg7",
+   "g3",
+   "c5",
+   "Bh6"
+  ],
+  "solution": [
+   "Bxh6"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 5.Bh6, the bishop on h6 hangs. Bxh6 picks it up for free.",
+  "rating": 400,
+  "gen": 1
+ },
+ {
+  "id": "z1rar0o8",
+  "name": "French Defense: Advance Variation, Steinitz Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d4",
+   "d5",
+   "e5",
+   "c5",
+   "dxc5",
+   "Nf6"
+  ],
+  "solution": [
+   "exf6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "4...Nf6 put the knight on f6, where your pawn can take it. Even if Black recaptures, exf6 wins material.",
+  "rating": 410,
+  "gen": 1
+ },
+ {
+  "id": "z1nxmnfb",
+  "name": "Polish Opening: King's Indian Variation, Sokolsky Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "b4",
+   "Nf6",
+   "Bb2",
+   "g6",
+   "c4",
+   "Bg7",
+   "e3",
+   "d6",
+   "Nf3",
+   "O-O",
+   "d4",
+   "Bh3"
+  ],
+  "solution": [
+   "gxh3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 6...Bh3, the bishop on h3 hangs. gxh3 picks it up for free.",
+  "rating": 410,
+  "gen": 1
+ },
+ {
+  "id": "z1w8ox14",
+  "name": "Grob Opening: Grob Gambit, Richter-Grob Gambit",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "g4",
+   "d5",
+   "Bg2",
+   "c6",
+   "c4",
+   "dxc4",
+   "b3",
+   "Bf5"
+  ],
+  "solution": [
+   "gxf5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "4...Bf5 put the bishop on f5, where nothing protects it. gxf5 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 420,
+  "gen": 1
+ },
+ {
+  "id": "z1mqkvj",
+  "name": "English Opening: Caro-Kann Defensive System",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "c4",
+   "c6",
+   "Nf3",
+   "d5",
+   "g3",
+   "Bh3"
+  ],
+  "solution": [
+   "Bxh3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 3...Bh3 walks the bishop into a capture: nothing defends h3. Take it with Bxh3.",
+  "rating": 430,
+  "gen": 1
+ },
+ {
+  "id": "zhubf1p",
+  "name": "English Orangutan",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "c4",
+   "Nf6",
+   "Nf3",
+   "g6",
+   "b4",
+   "Nd5"
+  ],
+  "solution": [
+   "cxd5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 3...Nd5 walks the knight into a capture: nothing defends d5. Take it with cxd5.",
+  "rating": 440,
+  "gen": 1
+ },
+ {
+  "id": "zwtx4j",
+  "name": "King's Indian Defense: Fianchetto Variation, Classical Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "Nf3",
+   "d6",
+   "g3",
+   "O-O",
+   "Bg2",
+   "Nbd7",
+   "O-O",
+   "e5",
+   "e4",
+   "Re8",
+   "Nxe5"
+  ],
+  "solution": [
+   "dxe5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "9.Nxe5 put the knight on e5, where your pawn can take it. Even if White recaptures, dxe5 wins material.",
+  "rating": 440,
+  "gen": 1
+ },
+ {
+  "id": "z8rze0n",
+  "name": "Ruy Lopez: Exchange Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Bxc6",
+   "dxc6",
+   "d4",
+   "exd4",
+   "Nh4"
+  ],
+  "solution": [
+   "Qxh4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "6.Nh4 put the knight on h4, where nothing protects it. Qxh4 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 460,
+  "gen": 1
+ },
+ {
+  "id": "z1o5xwff",
+  "name": "Scandinavian Defense: Panov Transfer",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "d5",
+   "exd5",
+   "Nf6",
+   "c4",
+   "c6",
+   "Qh5"
+  ],
+  "solution": [
+   "Nxh5"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "4.Qh5 put the queen on h5, where nothing protects it. Nxh5 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 460,
+  "gen": 1
+ },
+ {
+  "id": "zybmkly",
+  "name": "Rubinstein Opening",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "Nf3",
+   "e6",
+   "e3",
+   "c5",
+   "Bd3",
+   "d5",
+   "b3",
+   "Nc6",
+   "Bc4"
+  ],
+  "solution": [
+   "dxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "6.Bc4 put the bishop on c4, where your pawn can take it. Even if White recaptures, dxc4 wins material.",
+  "rating": 470,
+  "gen": 1
+ },
+ {
+  "id": "z1ko1xl",
+  "name": "Nimzo-Larsen Attack: Classical Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "d5",
+   "b3",
+   "Bh3"
+  ],
+  "solution": [
+   "gxh3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "2...Bh3 put the bishop on h3, where nothing protects it. gxh3 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 480,
+  "gen": 1
+ },
+ {
+  "id": "zdj44a2",
+  "name": "Van't Kruijs Opening",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e3",
+   "e5",
+   "c4",
+   "d6",
+   "Nc3",
+   "Nc6",
+   "Qg4"
+  ],
+  "solution": [
+   "Bxg4"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "White's 4.Qg4 walks the queen into a capture: nothing defends g4. Take it with Bxg4.",
+  "rating": 490,
+  "gen": 1
+ },
+ {
   "id": "scholars-mate",
   "name": "Scholar's Mate",
   "level": "Beginner",
@@ -16,23 +319,897 @@
    "Qxf7#"
   ],
   "goal": "White to play and checkmate in one.",
-  "explain": "Queen and bishop both hit f7, a square only the king defends. 3...Nf6 attacks the queen but forgets f7. Black needed 3...g6 or 3...Qe7."
+  "explain": "Queen and bishop both hit f7, a square only the king defends. 3...Nf6 attacks the queen but forgets f7. Black needed 3...g6 or 3...Qe7.",
+  "rating": 500
  },
  {
-  "id": "fools-mate",
-  "name": "Fool's Mate",
+  "id": "z1aw03yz",
+  "name": "King's Gambit Accepted: Bishop's Gambit, Lopez Variation",
   "level": "Beginner",
   "opening": null,
   "setup": [
-   "f3",
+   "e4",
    "e5",
-   "g4"
+   "f4",
+   "exf4",
+   "Bc4",
+   "Qh4",
+   "Kf1",
+   "g5",
+   "Nc3",
+   "Bg7",
+   "Qg4"
   ],
   "solution": [
-   "Qh4#"
+   "Qxg4"
   ],
-  "goal": "Black to play and checkmate in one.",
-  "explain": "White pushed both the f- and g-pawns, opening the diagonal to the king. The fastest checkmate in chess: never weaken e1-h4 this early."
+  "goal": "Black to play and win the queen.",
+  "explain": "White's 6.Qg4 walks the queen into a capture: nothing defends g4. Take it with Qxg4.",
+  "rating": 500,
+  "gen": 1
+ },
+ {
+  "id": "z1mlrjpc",
+  "name": "Bird Opening: Williams Gambit",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "f4",
+   "d5",
+   "e4",
+   "dxe4",
+   "Nc3",
+   "Bg4"
+  ],
+  "solution": [
+   "Qxg4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 3...Bg4 walks the bishop into a capture: nothing defends g4. Take it with Qxg4.",
+  "rating": 500,
+  "gen": 1
+ },
+ {
+  "id": "z1pnqale",
+  "name": "French Defense: King's Indian Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d3",
+   "d5",
+   "Nd2",
+   "Nf6",
+   "Nc4"
+  ],
+  "solution": [
+   "dxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "4.Nc4 put the knight on c4, where your pawn can take it. Even if White recaptures, dxc4 wins material.",
+  "rating": 510,
+  "gen": 1
+ },
+ {
+  "id": "z138y98l",
+  "name": "Bird Opening: Dutch Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "f4",
+   "d5",
+   "b3",
+   "Nf6",
+   "Bb2",
+   "d4",
+   "Nf3",
+   "c5",
+   "Nxd4"
+  ],
+  "solution": [
+   "cxd4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "5.Nxd4 put the knight on d4, where your pawn can take it. Even if White recaptures, cxd4 wins material.",
+  "rating": 520,
+  "gen": 1
+ },
+ {
+  "id": "z1a9fhll",
+  "name": "Modern Defense",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "f4",
+   "Be5"
+  ],
+  "solution": [
+   "fxe5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "3...Be5 put the bishop on e5, where nothing protects it. fxe5 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 530,
+  "gen": 1
+ },
+ {
+  "id": "zgjt4ko",
+  "name": "Bishop's Opening: Vienna Hybrid",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Bc4",
+   "Nf6",
+   "d3",
+   "Nc6",
+   "Nc3",
+   "Nxe4"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 4...Nxe4, the knight on e4 hangs. dxe4 picks it up for free.",
+  "rating": 540,
+  "gen": 1
+ },
+ {
+  "id": "zmeyay5",
+  "name": "Petrov's Defense: Classical Attack, Tarrasch Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nxe5",
+   "d6",
+   "Nf3",
+   "Nxe4",
+   "d4",
+   "d5",
+   "Bd3",
+   "Bd6",
+   "O-O",
+   "O-O",
+   "c4",
+   "Bg4",
+   "Bxe4"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 9.Bxe4, the bishop on e4 hangs. dxe4 picks it up for free.",
+  "rating": 550,
+  "gen": 1
+ },
+ {
+  "id": "z1le5vey",
+  "name": "Caro-Kann Defense: Panov Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c6",
+   "d4",
+   "d5",
+   "exd5",
+   "cxd5",
+   "c4",
+   "Nf6",
+   "Nc3",
+   "Nc6",
+   "Nf3",
+   "e6",
+   "c5",
+   "Bxc5"
+  ],
+  "solution": [
+   "dxc5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 7...Bxc5 walks the bishop into a capture: nothing defends c5. Take it with dxc5.",
+  "rating": 570,
+  "gen": 1
+ },
+ {
+  "id": "zij1oqk",
+  "name": "Queen's Indian Defense: Classical Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "b6",
+   "g3",
+   "Bb7",
+   "Bg2",
+   "Be7",
+   "O-O",
+   "O-O",
+   "Bh6"
+  ],
+  "solution": [
+   "gxh6"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 7.Bh6, the bishop on h6 hangs. gxh6 picks it up for free.",
+  "rating": 570,
+  "gen": 1
+ },
+ {
+  "id": "z1y5jjef",
+  "name": "Queen's Pawn Game: London System, with e6",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "Nf3",
+   "e6",
+   "Bf4",
+   "Nf6",
+   "Bxc7"
+  ],
+  "solution": [
+   "Qxc7"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "White's 4.Bxc7 walks the bishop into a capture: nothing defends c7. Take it with Qxc7.",
+  "rating": 590,
+  "gen": 1
+ },
+ {
+  "id": "z1btf4oh",
+  "name": "Four Knights Game: Spanish Variation, Svenonius Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Nc3",
+   "Nf6",
+   "Bb5",
+   "Bb4",
+   "O-O",
+   "O-O",
+   "d3",
+   "Bxc3",
+   "bxc3",
+   "d5",
+   "Nxe5"
+  ],
+  "solution": [
+   "Nxe5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "8.Nxe5 put the knight on e5, where nothing protects it. Nxe5 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 590,
+  "gen": 1
+ },
+ {
+  "id": "z5o31ez",
+  "name": "King's Indian Attack: Sicilian Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "d5",
+   "g3",
+   "c5",
+   "Bg2",
+   "Nf6",
+   "O-O",
+   "e6",
+   "d3",
+   "Ne4"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "5...Ne4 put the knight on e4, where your pawn can take it. Even if Black recaptures, dxe4 wins material.",
+  "rating": 600,
+  "gen": 1
+ },
+ {
+  "id": "z111q6k4",
+  "name": "Vienna Game: Mengarini Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "a3",
+   "Nxe4"
+  ],
+  "solution": [
+   "Nxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 3...Nxe4 walks the knight into a capture: nothing defends e4. Take it with Nxe4.",
+  "rating": 610,
+  "gen": 1
+ },
+ {
+  "id": "z1i3wjd3",
+  "name": "Semi-Slav Defense: Accelerated Move Order",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "e6",
+   "Nc3",
+   "c6",
+   "Nf3",
+   "Ba3"
+  ],
+  "solution": [
+   "bxa3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 4...Ba3 walks the bishop into a capture: nothing defends a3. Take it with bxa3.",
+  "rating": 620,
+  "gen": 1
+ },
+ {
+  "id": "zye7jqz",
+  "name": "Caro-Kann Defense: Panov Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c6",
+   "d4",
+   "d5",
+   "exd5",
+   "cxd5",
+   "c4",
+   "Bg4"
+  ],
+  "solution": [
+   "Qxg4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 4...Bg4, the bishop on g4 hangs. Qxg4 picks it up for free.",
+  "rating": 630,
+  "gen": 1
+ },
+ {
+  "id": "z12onw41",
+  "name": "Nimzo-Indian Defense: Three Knights Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "Bb4",
+   "Nf3",
+   "c5",
+   "g3",
+   "cxd4",
+   "Nxd4",
+   "Nd5"
+  ],
+  "solution": [
+   "cxd5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "6...Nd5 put the knight on d5, where your pawn can take it. Even if Black recaptures, cxd5 wins material.",
+  "rating": 630,
+  "gen": 1
+ },
+ {
+  "id": "z12266zb",
+  "name": "Ponziani Opening: Romanishin Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "c3",
+   "Be7",
+   "Nxe5"
+  ],
+  "solution": [
+   "Nxe5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "4.Nxe5 put the knight on e5, where nothing protects it. Nxe5 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 650,
+  "gen": 1
+ },
+ {
+  "id": "zp9677c",
+  "name": "Grob Opening",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "g4",
+   "d5",
+   "h3",
+   "Bxg4"
+  ],
+  "solution": [
+   "hxg4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "2...Bxg4 put the bishop on g4, where nothing protects it. hxg4 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 650,
+  "gen": 1
+ },
+ {
+  "id": "ztkos2h",
+  "name": "Sicilian Defense: Kopec System",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "d6",
+   "Bd3",
+   "Bh3"
+  ],
+  "solution": [
+   "gxh3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black's 3...Bh3 walks the bishop into a capture: nothing defends h3. Take it with gxh3.",
+  "rating": 660,
+  "gen": 1
+ },
+ {
+  "id": "z16kfs4w",
+  "name": "Queen's Gambit Declined: Marshall Defense",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "Nf6",
+   "Bh6"
+  ],
+  "solution": [
+   "gxh6"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "3.Bh6 put the bishop on h6, where nothing protects it. gxh6 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 670,
+  "gen": 1
+ },
+ {
+  "id": "z1a0q4b",
+  "name": "Scandinavian Defense: Classical Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "d5",
+   "exd5",
+   "Qxd5",
+   "Nc3",
+   "Qa5",
+   "d4",
+   "Nf6",
+   "Nf3",
+   "Bf5",
+   "Ne5",
+   "c6",
+   "Nxf7"
+  ],
+  "solution": [
+   "Kxf7"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 7.Nxf7, the knight on f7 hangs. Kxf7 picks it up for free.",
+  "rating": 680,
+  "gen": 1
+ },
+ {
+  "id": "z1onak9k",
+  "name": "English Opening: Agincourt Defense, Tarrasch Defense",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "g3",
+   "Nf6",
+   "Bg2",
+   "c5",
+   "b3",
+   "Nc6",
+   "O-O",
+   "Be7",
+   "Ne5"
+  ],
+  "solution": [
+   "Nxe5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "White's 7.Ne5 walks the knight into a capture: nothing defends e5. Take it with Nxe5.",
+  "rating": 690,
+  "gen": 1
+ },
+ {
+  "id": "zdxrrtp",
+  "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "Nc6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "g6",
+   "c4",
+   "Bg7",
+   "Nc2",
+   "d6",
+   "Be2",
+   "d5"
+  ],
+  "solution": [
+   "cxd5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "7...d5 put the pawn on d5, where your pawn can take it. Even if Black recaptures, cxd5 wins material.",
+  "rating": 700,
+  "gen": 1
+ },
+ {
+  "id": "zuk8s6v",
+  "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "f4",
+   "d5",
+   "fxe5",
+   "Nxe4",
+   "Qf3",
+   "Nd6"
+  ],
+  "solution": [
+   "exd6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "5...Nd6 put the knight on d6, where your pawn can take it. Even if Black recaptures, exd6 wins material.",
+  "rating": 710,
+  "gen": 1
+ },
+ {
+  "id": "z1ctspqw",
+  "name": "Queen's Pawn Game: Symmetrical Variation, Pseudo-Catalan",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "g3",
+   "c6",
+   "Bh6"
+  ],
+  "solution": [
+   "gxh6"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "White's 4.Bh6 walks the bishop into a capture: nothing defends h6. Take it with gxh6.",
+  "rating": 710,
+  "gen": 1
+ },
+ {
+  "id": "z1x7u786",
+  "name": "Catalan Opening",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "g3",
+   "Be7",
+   "Bh6"
+  ],
+  "solution": [
+   "gxh6"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 4.Bh6, the bishop on h6 hangs. gxh6 picks it up for free.",
+  "rating": 720,
+  "gen": 1
+ },
+ {
+  "id": "z1o15sx8",
+  "name": "Philidor Defense: Exchange Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "d6",
+   "d4",
+   "exd4",
+   "Nxd4",
+   "Nf6",
+   "Nc3",
+   "Be7",
+   "Be2",
+   "Nxe4"
+  ],
+  "solution": [
+   "Nxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "6...Nxe4 put the knight on e4, where nothing protects it. Nxe4 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 730,
+  "gen": 1
+ },
+ {
+  "id": "z1el6uks",
+  "name": "Mieses Opening",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d3",
+   "c5",
+   "Nc3",
+   "Nc6",
+   "d4"
+  ],
+  "solution": [
+   "cxd4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "3.d4 put the pawn on d4, where your pawn can take it. Even if White recaptures, cxd4 wins material.",
+  "rating": 740,
+  "gen": 1
+ },
+ {
+  "id": "caro-smothered-mate",
+  "name": "Caro-Kann Smothered Mate",
+  "level": "Beginner",
+  "opening": "caro-kann-defense",
+  "setup": [
+   "e4",
+   "c6",
+   "d4",
+   "d5",
+   "Nc3",
+   "dxe4",
+   "Nxe4",
+   "Nd7",
+   "Qe2",
+   "Ngf6"
+  ],
+  "solution": [
+   "Nd6#"
+  ],
+  "goal": "White to play and checkmate in one.",
+  "explain": "The queen pins the e7 pawn, so it can't capture on d6, and the king is boxed in by its own pieces. A famous trap: in the Caro-Kann, play ...Bf5 or ...Ngf6 only when e7 is not pinned.",
+  "rating": 750
+ },
+ {
+  "id": "z1m1mjwk",
+  "name": "Petrov's Defense: Classical Attack",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nxe5",
+   "d6",
+   "Nf3",
+   "Nxe4",
+   "d4",
+   "d5",
+   "Bd3",
+   "Nxf2"
+  ],
+  "solution": [
+   "Kxf2"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "6...Nxf2 put the knight on f2, where nothing protects it. Kxf2 wins it. Before every move, ask what your opponent's last move left loose.",
+  "rating": 750,
+  "gen": 1
+ },
+ {
+  "id": "zy0erva",
+  "name": "King's Indian Attack: Yugoslav Variation",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "Nf6",
+   "g3",
+   "d5",
+   "Bg2",
+   "c6",
+   "O-O",
+   "Bg4",
+   "e4"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "White's 5.e4 walks the pawn into a capture: nothing defends e4. Take it with dxe4.",
+  "rating": 760,
+  "gen": 1
+ },
+ {
+  "id": "z1omaouf",
+  "name": "Rubinstein Opening: Semi-Slav Defense",
+  "level": "Beginner",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "e3",
+   "e6",
+   "Bd3",
+   "Bd6",
+   "O-O",
+   "O-O",
+   "b3",
+   "Nbd7",
+   "Bb2",
+   "e5"
+  ],
+  "solution": [
+   "dxe5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "7...e5 put the pawn on e5, where your pawn can take it. Even if Black recaptures, dxe5 wins material.",
+  "rating": 770,
+  "gen": 1
+ },
+ {
+  "id": "z40gpsh",
+  "name": "Modern Defense: Standard Line",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "g6",
+   "d4",
+   "Bg7",
+   "Nc3",
+   "c6",
+   "Nf3",
+   "e5"
+  ],
+  "solution": [
+   "dxe5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "4...e5 put the pawn on e5, where your pawn can take it. Even if Black recaptures, dxe5 wins material.",
+  "rating": 820,
+  "gen": 1
+ },
+ {
+  "id": "ztp88bu",
+  "name": "Ruy Lopez: Closed, Center Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Ba4",
+   "Nf6",
+   "O-O",
+   "Be7",
+   "d4",
+   "exd4",
+   "e5",
+   "O-O"
+  ],
+  "solution": [
+   "exf6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "7...O-O left the knight on f6 where your pawn can take it. Even if Black recaptures, exf6 wins material.",
+  "rating": 870,
+  "gen": 1
+ },
+ {
+  "id": "z1uem42z",
+  "name": "Ruy Lopez: Classical Variation, Spanish Wing Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "Bc5",
+   "b4",
+   "Qe7"
+  ],
+  "solution": [
+   "bxc5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 4...Qe7, the bishop on c5 is worth more than the pawn attacking it. bxc5 cashes in.",
+  "rating": 890,
+  "gen": 1
+ },
+ {
+  "id": "zek6y8i",
+  "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind, Breyer Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "Nc6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "g6",
+   "c4",
+   "Bg7",
+   "Be3",
+   "Nf6",
+   "Nc3",
+   "Ng4",
+   "Nd5"
+  ],
+  "solution": [
+   "Nxe3"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 8.Nd5, the bishop on e3 is worth more than the knight attacking it. Nxe3 cashes in.",
+  "rating": 890,
+  "gen": 1
  },
  {
   "id": "damiano-defense",
@@ -60,13 +1237,429 @@
    "4": [
     "Qd5+"
    ]
-  }
+  },
+  "rating": 900
  },
  {
-  "id": "caro-smothered-mate",
-  "name": "Caro-Kann Smothered Mate",
-  "level": "Beginner",
-  "opening": "caro-kann-defense",
+  "id": "z1bfvq3x",
+  "name": "Vienna Gambit, with Max Lange Defense: Hamppe-Muzio Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nc6",
+   "f4",
+   "exf4",
+   "Nf3",
+   "g5",
+   "Bc4",
+   "g4",
+   "O-O",
+   "gxf3",
+   "Qxf3",
+   "Ne5",
+   "d4"
+  ],
+  "solution": [
+   "Nxf3+"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "8.d4 left the queen on f3 where your knight can take it. Even if White recaptures, Nxf3+ wins material.",
+  "rating": 910,
+  "gen": 1
+ },
+ {
+  "id": "zsqyl8q",
+  "name": "Sicilian Defense: Taimanov Variation, Bastrikov Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "e6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "Nc6",
+   "Nc3",
+   "Qc7",
+   "Ndb5",
+   "Qb8",
+   "Be3",
+   "a6",
+   "f4"
+  ],
+  "solution": [
+   "axb5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 8.f4, the knight on b5 is worth more than the pawn attacking it. axb5 cashes in.",
+  "rating": 910,
+  "gen": 1
+ },
+ {
+  "id": "z1khpeor",
+  "name": "Polish Opening: King's Indian Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "b4",
+   "Nf6",
+   "Bb2",
+   "g6",
+   "c4",
+   "Bg7",
+   "e3",
+   "Ne4"
+  ],
+  "solution": [
+   "Bxg7"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black played 4...Ne4 and forgot about the bishop on g7. Bxg7 wins it for free.",
+  "rating": 920,
+  "gen": 1
+ },
+ {
+  "id": "z7si8z5",
+  "name": "Grünfeld Defense: Stockholm Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "d5",
+   "Bg5",
+   "Ne4",
+   "Nxe4",
+   "dxe4",
+   "Qd2",
+   "e5"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "After 6...e5, the queen on d8 is worth more than the bishop attacking it. Bxd8 cashes in.",
+  "rating": 930,
+  "gen": 1
+ },
+ {
+  "id": "zt2hzua",
+  "name": "Ruy Lopez: Morphy Defense, Steinitz Deferred",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Ba4",
+   "Nf6",
+   "O-O",
+   "d6",
+   "Bxc6",
+   "bxc6",
+   "d4",
+   "Nxe4",
+   "Re1",
+   "Be7"
+  ],
+  "solution": [
+   "Rxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black played 8...Be7 and forgot about the knight on e4. Rxe4 wins it for free.",
+  "rating": 940,
+  "gen": 1
+ },
+ {
+  "id": "zdw7r7x",
+  "name": "Italian Game: Scotch Gambit, Max Lange Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Nf6",
+   "d4",
+   "exd4",
+   "e5",
+   "d5",
+   "Bb5",
+   "Ne4",
+   "Nxd4",
+   "Qe7"
+  ],
+  "solution": [
+   "Nxc6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "7...Qe7 left the knight on c6 where your knight can take it. Even if Black recaptures, Nxc6 wins material.",
+  "rating": 950,
+  "gen": 1
+ },
+ {
+  "id": "zqqolcx",
+  "name": "Benoni Defense: King's Pawn Line, with Bg5",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "e4",
+   "d6",
+   "f3",
+   "O-O",
+   "Bg5",
+   "c5",
+   "d5",
+   "e6",
+   "Qd2",
+   "Nh5"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "After 8...Nh5, the queen on d8 is worth more than the bishop attacking it. Bxd8 cashes in.",
+  "rating": 950,
+  "gen": 1
+ },
+ {
+  "id": "z1vwhroa",
+  "name": "Blackmar-Diemer Gambit: von Popiel Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "e4",
+   "dxe4",
+   "Nc3",
+   "Nf6",
+   "Bg5",
+   "Bf5",
+   "Bxf6",
+   "exf6",
+   "g4",
+   "Qd7"
+  ],
+  "solution": [
+   "gxf5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 6...Qd7, the bishop on f5 is worth more than the pawn attacking it. gxf5 cashes in.",
+  "rating": 970,
+  "gen": 1
+ },
+ {
+  "id": "z1hv7z1t",
+  "name": "Vienna Gambit, with Max Lange Defense: Knight Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nc6",
+   "f4",
+   "exf4",
+   "Nf3",
+   "g5",
+   "h4",
+   "g4",
+   "d3"
+  ],
+  "solution": [
+   "gxf3"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "6.d3 left the knight on f3 where your pawn can take it. Even if White recaptures, gxf3 wins material.",
+  "rating": 980,
+  "gen": 1
+ },
+ {
+  "id": "z1lguv4t",
+  "name": "Vienna Game: Vienna Gambit, Modern Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "f4",
+   "d5",
+   "fxe5",
+   "Nxe4",
+   "d3",
+   "Qh4+",
+   "g3",
+   "Nxg3",
+   "Nf3",
+   "Qh5",
+   "Ng5"
+  ],
+  "solution": [
+   "Qxd1+"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "8.Ng5 left the queen on d1 where your queen can take it. Even if White recaptures, Qxd1+ wins material.",
+  "rating": 990,
+  "gen": 1
+ },
+ {
+  "id": "z1bl0kjv",
+  "name": "Bishop's Opening: Urusov Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Bc4",
+   "Nf6",
+   "d4",
+   "exd4",
+   "Nf3",
+   "d5",
+   "exd5",
+   "Bb4",
+   "c3",
+   "O-O"
+  ],
+  "solution": [
+   "cxb4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Black played 6...O-O and forgot about the bishop on b4. cxb4 wins it for free.",
+  "rating": 990,
+  "gen": 1
+ },
+ {
+  "id": "z1qo0qu3",
+  "name": "Nimzo-Indian Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "Bb4",
+   "e3",
+   "O-O",
+   "Nf3",
+   "Nd5"
+  ],
+  "solution": [
+   "cxd5",
+   "Bxc3+",
+   "bxc3"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "5...Nd5 put the knight on d5, where your pawn can take it. Even if Black recaptures, cxd5 wins material. After Bxc3+, bxc3 collects the bishop and you are a piece up.",
+  "rating": 1000,
+  "gen": 1
+ },
+ {
+  "id": "z1jn1do1",
+  "name": "Nimzo-Indian Defense: Rubinstein System, Rubinstein Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "Bb4",
+   "e3",
+   "c5",
+   "Ne2",
+   "cxd4",
+   "Bd2"
+  ],
+  "solution": [
+   "dxc3"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 6.Bd2, the knight on c3 is worth more than the pawn attacking it. dxc3 cashes in.",
+  "rating": 1010,
+  "gen": 1
+ },
+ {
+  "id": "z1nrrluo",
+  "name": "Ruy Lopez: Closed, Worrall Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Ba4",
+   "Nf6",
+   "O-O",
+   "Be7",
+   "Qe2",
+   "b5",
+   "Nc3"
+  ],
+  "solution": [
+   "bxa4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "7.Nc3 left the bishop on a4 where your pawn can take it. Even if White recaptures, bxa4 wins material.",
+  "rating": 1020,
+  "gen": 1
+ },
+ {
+  "id": "z1q337gj",
+  "name": "French Defense: Tarrasch Variation, Closed Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d4",
+   "d5",
+   "Nd2",
+   "Nf6",
+   "e5",
+   "c5"
+  ],
+  "solution": [
+   "exf6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 4...c5, the knight on f6 is worth more than the pawn attacking it. exf6 cashes in.",
+  "rating": 1040,
+  "gen": 1
+ },
+ {
+  "id": "z9ub26e",
+  "name": "Caro-Kann Defense: Karpov Variation",
+  "level": "Intermediate",
+  "opening": null,
   "setup": [
    "e4",
    "c6",
@@ -76,14 +1669,180 @@
    "dxe4",
    "Nxe4",
    "Nd7",
-   "Qe2",
-   "Ngf6"
+   "Nf3",
+   "Ngf6",
+   "Bf4"
   ],
   "solution": [
-   "Nd6#"
+   "Nxe4"
   ],
-  "goal": "White to play and checkmate in one.",
-  "explain": "The queen pins the e7 pawn, so it can't capture on d6, and the king is boxed in by its own pieces. A famous trap: in the Caro-Kann, play ...Bf5 or ...Ngf6 only when e7 is not pinned."
+  "goal": "Black to play and win a piece.",
+  "explain": "6.Bf4 left the knight on e4 without protection. Nxe4 takes it for free.",
+  "rating": 1040,
+  "gen": 1
+ },
+ {
+  "id": "z1s1yswz",
+  "name": "Four Knights Game: Spanish Variation, Rubinstein Variation, Marshall Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Nc3",
+   "Nf6",
+   "Bb5",
+   "Nd4",
+   "Nxe5",
+   "Bc5",
+   "O-O",
+   "O-O",
+   "f4"
+  ],
+  "solution": [
+   "Nxb5+"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "After 7.f4, the bishop on b5 is worth more than the knight attacking it. Nxb5+ cashes in.",
+  "rating": 1050,
+  "gen": 1
+ },
+ {
+  "id": "z1g7x1vi",
+  "name": "English Opening: Symmetrical Variation, Hedgehog Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "c4",
+   "e6",
+   "Nf3",
+   "Nf6",
+   "Nc3",
+   "c5",
+   "g3",
+   "b6",
+   "Bg2",
+   "Bb7",
+   "O-O",
+   "Be7",
+   "Nd4"
+  ],
+  "solution": [
+   "Bxg2"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "7.Nd4 left the bishop on g2 where your bishop can take it. Even if White recaptures, Bxg2 wins material.",
+  "rating": 1060,
+  "gen": 1
+ },
+ {
+  "id": "zebrn2",
+  "name": "English Opening: Anglo-Indian Defense, King's Indian Formation, Double Fianchetto",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "c4",
+   "Nf6",
+   "Nf3",
+   "g6",
+   "g3",
+   "b6",
+   "Bg2",
+   "Bb7",
+   "Ng5"
+  ],
+  "solution": [
+   "Bxg2"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "5.Ng5 left the bishop on g2 without protection. Bxg2 takes it for free.",
+  "rating": 1060,
+  "gen": 1
+ },
+ {
+  "id": "z1ha40qz",
+  "name": "Queen's Gambit Declined: Baltic Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "Bf5",
+   "cxd5",
+   "Bxb1",
+   "Qa4",
+   "c6",
+   "dxc6",
+   "bxc6"
+  ],
+  "solution": [
+   "Rxb1"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "5...bxc6 left the bishop on b1 without protection. Rxb1 takes it for free.",
+  "rating": 1070,
+  "gen": 1
+ },
+ {
+  "id": "zsvpyqh",
+  "name": "Queen's Gambit Declined: Capablanca Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "Nf3",
+   "e6",
+   "c4",
+   "d5",
+   "Bg5",
+   "c6",
+   "Nbd2",
+   "Nbd7",
+   "e3",
+   "Ne4"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "6...Ne4 left the queen on d8 where your bishop can take it. Even if Black recaptures, Bxd8 wins material.",
+  "rating": 1080,
+  "gen": 1
+ },
+ {
+  "id": "z1vdaisc",
+  "name": "Vienna Game: Frankenstein-Dracula Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "Bc4",
+   "Nxe4",
+   "Qh5",
+   "Nd6",
+   "Bb3",
+   "Nc6",
+   "Nb5",
+   "g6",
+   "Qf3",
+   "f5",
+   "Qd5",
+   "Bg7"
+  ],
+  "solution": [
+   "Nxd6+"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "8...Bg7 left the knight on d6 where your knight can take it. Even if Black recaptures, Nxd6+ wins material.",
+  "rating": 1090,
+  "gen": 1
  },
  {
   "id": "petrov-trap",
@@ -106,32 +1865,447 @@
    "Nxd8"
   ],
   "goal": "White to play and win the queen.",
-  "explain": "Moving the knight uncovers a check from your queen on e2. Whatever Black does about the check, the knight on c6 then takes the queen on d8. This is why Black plays 3...d6 before taking on e4."
+  "explain": "Moving the knight uncovers a check from your queen on e2. Whatever Black does about the check, the knight on c6 then takes the queen on d8. This is why Black plays 3...d6 before taking on e4.",
+  "rating": 1100
  },
  {
-  "id": "legals-mate",
-  "name": "Légal's Mate",
+  "id": "z5zimz3",
+  "name": "Bogo-Indian Defense: Grünfeld Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "Bb4+",
+   "Nbd2",
+   "b6",
+   "a3",
+   "Na6"
+  ],
+  "solution": [
+   "axb4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 5...Na6, the bishop on b4 is worth more than the pawn attacking it. axb4 cashes in.",
+  "rating": 1100,
+  "gen": 1
+ },
+ {
+  "id": "z1j5bven",
+  "name": "Semi-Slav Defense: Anti-Moscow Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "c6",
+   "Nf3",
+   "Nf6",
+   "Nc3",
+   "e6",
+   "Bg5",
+   "h6",
+   "Bh4",
+   "Ne4"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "6...Ne4 left the queen on d8 where your bishop can take it. Even if Black recaptures, Bxd8 wins material.",
+  "rating": 1110,
+  "gen": 1
+ },
+ {
+  "id": "z1fwrxh0",
+  "name": "Queen's Gambit Declined: Traditional Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "Bg5",
+   "dxc4",
+   "Qa4",
+   "Nfd7"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "After 5...Nfd7, the queen on d8 is worth more than the bishop attacking it. Bxd8 cashes in.",
+  "rating": 1120,
+  "gen": 1
+ },
+ {
+  "id": "zch2tli",
+  "name": "Petrov's Defense: Modern Attack, Steinitz Variation",
   "level": "Intermediate",
   "opening": null,
   "setup": [
    "e4",
    "e5",
    "Nf3",
-   "d6",
-   "Bc4",
-   "Bg4",
-   "Nc3",
-   "g6"
+   "Nf6",
+   "d4",
+   "exd4",
+   "e5",
+   "Ne4",
+   "Qe2",
+   "Nc6"
   ],
   "solution": [
-   "Nxe5",
-   "Bxd1",
-   "Bxf7+",
-   "Ke7",
-   "Nd5#"
+   "Qxe4"
   ],
-  "goal": "White to play. Give up the queen and checkmate.",
-  "explain": "The pin on the f3 knight is fake: if Black grabs the queen, three minor pieces deliver mate. If Black doesn't take, White simply stays a pawn up."
+  "goal": "White to play and win a piece.",
+  "explain": "Black played 5...Nc6 and forgot about the knight on e4. Qxe4 wins it for free.",
+  "rating": 1120,
+  "gen": 1
+ },
+ {
+  "id": "z1qk5m5h",
+  "name": "Queen's Gambit Declined: Traditional Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "Bg5",
+   "Ne4"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "After 4...Ne4, the queen on d8 is worth more than the bishop attacking it. Bxd8 cashes in.",
+  "rating": 1130,
+  "gen": 1
+ },
+ {
+  "id": "z1tf8wbm",
+  "name": "Grünfeld Defense: Russian Variation, Byrne Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "d5",
+   "Nf3",
+   "Bg7",
+   "Qb3",
+   "dxc4",
+   "Qxc4",
+   "O-O",
+   "e4",
+   "Nc6",
+   "Ng5"
+  ],
+  "solution": [
+   "Nxd4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "8.Ng5 left the pawn on d4 where your knight can take it. Even if White recaptures, Nxd4 wins material.",
+  "rating": 1140,
+  "gen": 1
+ },
+ {
+  "id": "zhnpuu5",
+  "name": "Four Knights Game: Spanish Variation, Double Spanish",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nc3",
+   "Nc6",
+   "Bb5",
+   "Bb4",
+   "O-O",
+   "O-O",
+   "Nd5",
+   "Nxd5",
+   "exd5",
+   "Bd6"
+  ],
+  "solution": [
+   "dxc6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "7...Bd6 left the knight on c6 where your pawn can take it. Even if Black recaptures, dxc6 wins material.",
+  "rating": 1150,
+  "gen": 1
+ },
+ {
+  "id": "zq1x8n4",
+  "name": "Vienna Game: Paulsen Variation, Pollock Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "g3",
+   "Bc5",
+   "Bg2",
+   "Nc6",
+   "Nge2",
+   "d5",
+   "exd5",
+   "O-O"
+  ],
+  "solution": [
+   "dxc6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "After 6...O-O, the knight on c6 is worth more than the pawn attacking it. dxc6 cashes in.",
+  "rating": 1160,
+  "gen": 1
+ },
+ {
+  "id": "z154qvps",
+  "name": "King's Pawn Game: Tayler Opening",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Be2",
+   "Nf6",
+   "d3",
+   "d5",
+   "Bf1"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "After 5.Bf1, the pawn on e4 is worth more than the pawn attacking it. dxe4 cashes in.",
+  "rating": 1170,
+  "gen": 1
+ },
+ {
+  "id": "z14klopn",
+  "name": "Queen's Pawn Game: Torre Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "Bg5",
+   "e6",
+   "Nbd2",
+   "Ne4"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "4...Ne4 left the queen on d8 where your bishop can take it. Even if Black recaptures, Bxd8 wins material.",
+  "rating": 1180,
+  "gen": 1
+ },
+ {
+  "id": "z13sou8k",
+  "name": "Ruy Lopez: Open",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Ba4",
+   "Nf6",
+   "O-O",
+   "Nxe4",
+   "d4",
+   "Be7",
+   "Re1",
+   "Nf6"
+  ],
+  "solution": [
+   "dxe5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "After 7...Nf6, the pawn on e5 is worth more than the pawn attacking it. dxe5 cashes in.",
+  "rating": 1180,
+  "gen": 1
+ },
+ {
+  "id": "z15j76n6",
+  "name": "Queen's Gambit Declined: Barmen Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "Nc3",
+   "Nbd7",
+   "Bg5",
+   "h6",
+   "e4"
+  ],
+  "solution": [
+   "hxg5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "6.e4 left the bishop on g5 where your pawn can take it. Even if White recaptures, hxg5 wins material.",
+  "rating": 1190,
+  "gen": 1
+ },
+ {
+  "id": "zbrthyg",
+  "name": "King's Indian Defense: Averbakh Variation, Modern Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "e4",
+   "d6",
+   "Be2",
+   "O-O",
+   "Bg5",
+   "Na6",
+   "Nb5"
+  ],
+  "solution": [
+   "Nxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "White played 7.Nb5 and forgot about the pawn on e4. Nxe4 wins it for free.",
+  "rating": 1200,
+  "gen": 1
+ },
+ {
+  "id": "z1r17lyw",
+  "name": "Zukertort Opening: Kingside Fianchetto",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "g6",
+   "d4",
+   "Bg7",
+   "e4",
+   "d6",
+   "c4",
+   "c5",
+   "Qc2"
+  ],
+  "solution": [
+   "cxd4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "5.Qc2 left the pawn on d4 where your pawn can take it. Even if White recaptures, cxd4 wins material.",
+  "rating": 1220,
+  "gen": 1
+ },
+ {
+  "id": "z1s3kf25",
+  "name": "Nimzo-Larsen Attack: Norfolk Gambit",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "d5",
+   "b3",
+   "c5",
+   "e4",
+   "c4"
+  ],
+  "solution": [
+   "exd5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "3...c4 left the pawn on d5 where your pawn can take it. Even if Black recaptures, exd5 wins material.",
+  "rating": 1220,
+  "gen": 1
+ },
+ {
+  "id": "zdhjzmh",
+  "name": "Italian Game: Two Knights Defense, Max Lange Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Bc5",
+   "O-O",
+   "Nf6",
+   "d4",
+   "exd4",
+   "e5",
+   "d5",
+   "exf6",
+   "dxc4",
+   "Re1+",
+   "Be6",
+   "Bg5"
+  ],
+  "solution": [
+   "gxf6"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "9.Bg5 left the pawn on f6 where your pawn can take it. Even if White recaptures, gxf6 wins material.",
+  "rating": 1230,
+  "gen": 1
+ },
+ {
+  "id": "z1bid49l",
+  "name": "Queen's Gambit Declined: Chigorin Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "Nc6",
+   "Nc3",
+   "Na5"
+  ],
+  "solution": [
+   "cxd5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "3...Na5 left the pawn on d5 where your pawn can take it. Even if Black recaptures, cxd5 wins material.",
+  "rating": 1240,
+  "gen": 1
  },
  {
   "id": "blackburne-shilling",
@@ -157,7 +2331,201 @@
    "Nf3#"
   ],
   "goal": "Black to play and punish the greedy knight.",
-  "explain": "White grabbed e5, but ...Qg5 attacks both the knight and g2. White's attack on f7 is too slow, and the queen and knight finish with a smothered mate."
+  "explain": "White grabbed e5, but ...Qg5 attacks both the knight and g2. White's attack on f7 is too slow, and the queen and knight finish with a smothered mate.",
+  "rating": 1250
+ },
+ {
+  "id": "z1djlobv",
+  "name": "Réti Opening: Advance Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "Nf3",
+   "d5",
+   "c4",
+   "d4",
+   "e3",
+   "Be6"
+  ],
+  "solution": [
+   "Nxd4"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "After 3...Be6, the pawn on d4 is worth more than the knight attacking it. Nxd4 cashes in.",
+  "rating": 1250,
+  "gen": 1
+ },
+ {
+  "id": "z1lj1dnm",
+  "name": "Latvian Gambit: Mayet Attack, Morgado Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "f5",
+   "Bc4",
+   "Nf6",
+   "Bd3"
+  ],
+  "solution": [
+   "fxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "4.Bd3 left the pawn on e4 where your pawn can take it. Even if White recaptures, fxe4 wins material.",
+  "rating": 1260,
+  "gen": 1
+ },
+ {
+  "id": "legals-mate",
+  "name": "Légal's Mate",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "d6",
+   "Bc4",
+   "Bg4",
+   "Nc3",
+   "g6"
+  ],
+  "solution": [
+   "Nxe5",
+   "Bxd1",
+   "Bxf7+",
+   "Ke7",
+   "Nd5#"
+  ],
+  "goal": "White to play. Give up the queen and checkmate.",
+  "explain": "The pin on the f3 knight is fake: if Black grabs the queen, three minor pieces deliver mate. If Black doesn't take, White simply stays a pawn up.",
+  "rating": 1300
+ },
+ {
+  "id": "zqlyrq8",
+  "name": "Indian Defense: Normal Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "c5",
+   "Qa4"
+  ],
+  "solution": [
+   "cxd4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "4.Qa4 left the pawn on d4 without protection. cxd4 takes it for free.",
+  "rating": 1300,
+  "gen": 1
+ },
+ {
+  "id": "z1yhtiem",
+  "name": "French Defense: King's Indian Attack",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d3",
+   "d5",
+   "Nd2",
+   "Nf6",
+   "Ngf3",
+   "Nc6",
+   "Nb1"
+  ],
+  "solution": [
+   "dxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "5.Nb1 left the pawn on e4 where your pawn can take it. Even if White recaptures, dxe4 wins material.",
+  "rating": 1310,
+  "gen": 1
+ },
+ {
+  "id": "z6p1sjr",
+  "name": "Modern Defense",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "g6",
+   "d4",
+   "Bg7",
+   "c4",
+   "c5",
+   "Nc3",
+   "d6",
+   "Be3",
+   "e5"
+  ],
+  "solution": [
+   "dxc5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "After 5...e5, the pawn on c5 is worth more than the pawn attacking it. dxc5 cashes in.",
+  "rating": 1340,
+  "gen": 1
+ },
+ {
+  "id": "englund-trap",
+  "name": "Englund Gambit Trap",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "d4",
+   "e5",
+   "dxe5",
+   "Nc6",
+   "Nf3",
+   "Qe7",
+   "Bf4",
+   "Qb4+",
+   "Bd2",
+   "Qxb2",
+   "Bc3"
+  ],
+  "solution": [
+   "Bb4",
+   "Qd2",
+   "Bxc3",
+   "Qxc3",
+   "Qc1#"
+  ],
+  "goal": "Black to play and checkmate.",
+  "explain": "White's bishop tries to trap the queen, but ...Bb4 pins it to the queen. After the trades, the back rank is open and ...Qc1 is mate.",
+  "rating": 1350
+ },
+ {
+  "id": "z1iudifm",
+  "name": "Center Game: Berger Variation",
+  "level": "Intermediate",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "d4",
+   "exd4",
+   "Qxd4",
+   "Nc6",
+   "Qe3",
+   "Nf6",
+   "Qg3"
+  ],
+  "solution": [
+   "Nxe4"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "5.Qg3 left the pawn on e4 without protection. Nxe4 takes it for free.",
+  "rating": 1370,
+  "gen": 1
  },
  {
   "id": "elephant-trap",
@@ -192,35 +2560,586 @@
    "4": [
     "Kxd8"
    ]
-  }
+  },
+  "rating": 1450
  },
  {
-  "id": "englund-trap",
-  "name": "Englund Gambit Trap",
-  "level": "Intermediate",
+  "id": "z1n0q2ez",
+  "name": "Bird Opening: From's Gambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "f4",
+   "e5",
+   "fxe5",
+   "d6",
+   "e4"
+  ],
+  "solution": [
+   "Qh4+"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "Qh4+ attacks the king and the pawn on e4 at once, and White can only deal with one. The mistake was 3.e4.",
+  "rating": 1460,
+  "gen": 1
+ },
+ {
+  "id": "zcw9i4l",
+  "name": "Sicilian Defense: Hyperaccelerated Pterodactyl",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "g6",
+   "Nf3",
+   "Bg7",
+   "d4",
+   "c5",
+   "Bc4",
+   "cxd4",
+   "Bb5"
+  ],
+  "solution": [
+   "Qa5+"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "Qa5+ attacks the king and the bishop on b5 at once, and White can only deal with one. The mistake was 5.Bb5.",
+  "rating": 1480,
+  "gen": 1
+ },
+ {
+  "id": "zcolq7n",
+  "name": "Modern Defense: Dunworthy Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "g6",
+   "d4",
+   "Bg7",
+   "c4",
+   "d5",
+   "exd5",
+   "c6",
+   "dxc6",
+   "Bxd4",
+   "Nf3"
+  ],
+  "solution": [
+   "Bxf2+",
+   "Ke2",
+   "Qxd1+"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "Bxf2+ comes with check, so White has no time to save the queen on d1. After Ke2, Qxd1+ collects the queen and you are far ahead. The mistake was 6.Nf3.",
+  "rating": 1530,
+  "gen": 1
+ },
+ {
+  "id": "z1nxa21t",
+  "name": "Queen's Gambit Declined: Exchange Variation, Positional Variation",
+  "level": "Advanced",
   "opening": null,
   "setup": [
    "d4",
-   "e5",
-   "dxe5",
-   "Nc6",
-   "Nf3",
-   "Qe7",
-   "Bf4",
-   "Qb4+",
-   "Bd2",
-   "Qxb2",
-   "Bc3"
+   "d5",
+   "c4",
+   "e6",
+   "Nc3",
+   "Nf6",
+   "cxd5",
+   "exd5",
+   "Bg5",
+   "c6",
+   "e3",
+   "Be7",
+   "Bd3",
+   "Nh5"
   ],
   "solution": [
+   "Bxe7",
+   "Qxe7",
+   "Qxh5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Bxe7 takes the bishop and hits the queen on d8. After Qxe7, Qxh5 collects the knight and you are a piece up. The mistake was 7...Nh5.",
+  "rating": 1540,
+  "gen": 1
+ },
+ {
+  "id": "z1bup29o",
+  "name": "Italian Game: Evans Gambit, Main Line",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Bc5",
+   "b4",
+   "Bxb4",
+   "c3",
+   "Ba5",
+   "d4",
+   "Nb8"
+  ],
+  "solution": [
+   "Nxe5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "Black played 6...Nb8 and forgot about the pawn on e5. Nxe5 wins it for free.",
+  "rating": 1550,
+  "gen": 1
+ },
+ {
+  "id": "z1vyrqs0",
+  "name": "Queen's Indian Defense: Classical Variation, Polugaevsky Gambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "b6",
+   "g3",
+   "Bb7",
+   "Bg2",
+   "Be7",
+   "O-O",
+   "O-O",
+   "d5",
+   "exd5",
+   "Nh4",
+   "Bc6"
+  ],
+  "solution": [
+   "cxd5",
+   "Nxd5",
+   "Bxd5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "cxd5 takes the pawn and hits the bishop on c6. After Nxd5, Bxd5 collects the knight and you are a piece up. The mistake was 8...Bc6.",
+  "rating": 1560,
+  "gen": 1
+ },
+ {
+  "id": "zotplln",
+  "name": "King's Gambit Declined: Classical Variation, Rotlewi Countergambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "f4",
+   "Bc5",
+   "Nf3",
+   "d6",
+   "b4",
+   "d5"
+  ],
+  "solution": [
+   "bxc5",
+   "dxe4",
+   "Nxe5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "bxc5 starts a sequence that wins material by force. After dxe4, Nxe5 collects the pawn and you are a piece up. The mistake was 4...d5.",
+  "rating": 1590,
+  "gen": 1
+ },
+ {
+  "id": "z955xzl",
+  "name": "Queen's Gambit Declined: Semi-Tarrasch Defense",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "Nc3",
+   "c5",
+   "cxd5",
+   "cxd4",
+   "Qxd4",
+   "exd5",
+   "e4",
+   "dxe4",
+   "Bg5"
+  ],
+  "solution": [
+   "exf3",
+   "Qxd8+",
+   "Kxd8"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "exf3 takes away the defender of the queen on d4. After Qxd8+, Kxd8 collects the queen and you are a piece up. The mistake was 8.Bg5.",
+  "rating": 1600,
+  "gen": 1
+ },
+ {
+  "id": "zs2399o",
+  "name": "Sicilian Defense: Najdorf Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "d6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "Nf6",
+   "Nc3",
+   "a6",
+   "Bg5",
+   "Nbd7",
+   "Bf4"
+  ],
+  "solution": [
+   "e5"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "e5 attacks the knight on d4 and the bishop on f4 at once, and White can only deal with one. The mistake was 7.Bf4.",
+  "rating": 1610,
+  "gen": 1
+ },
+ {
+  "id": "z1es0gno",
+  "name": "Scandinavian Defense: Portuguese Gambit, Melbourne Shuffle Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "d5",
+   "exd5",
+   "Nf6",
+   "d4",
+   "Bg4",
+   "f3",
+   "Bf5",
+   "Bb5+",
+   "Nbd7",
+   "Nc3",
+   "Nh5"
+  ],
+  "solution": [
+   "g4"
+  ],
+  "goal": "White to play and gain a winning advantage.",
+  "explain": "g4 attacks the bishop on f5 and the knight on h5 at once, and Black can only deal with one. The mistake was 6...Nh5.",
+  "rating": 1620,
+  "gen": 1
+ },
+ {
+  "id": "zhiuhm6",
+  "name": "Four Knights Game: Spanish Variation, Alatortsev Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Nc3",
+   "Nf6",
+   "Bb5",
    "Bb4",
-   "Qd2",
-   "Bxc3",
+   "O-O",
+   "O-O",
+   "d3",
+   "Qe7",
+   "Ne2",
+   "d5",
+   "Ba4"
+  ],
+  "solution": [
+   "dxe4",
+   "Bxc6",
+   "bxc6"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "dxe4 takes the pawn and hits the knight on f3. After Bxc6, bxc6 collects the bishop and you are ahead. The mistake was 8.Ba4.",
+  "rating": 1630,
+  "gen": 1
+ },
+ {
+  "id": "z1he1on0",
+  "name": "Queen's Indian Defense: Kasparov Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "b6",
+   "Nc3",
+   "Bb4",
+   "Bg5",
+   "h6",
+   "Qb3"
+  ],
+  "solution": [
+   "Bxc3+",
    "Qxc3",
-   "Qc1#"
+   "hxg5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "Bxc3+ comes with check, so White has no time to save the knight on c3. After Qxc3, hxg5 collects the bishop and you are a piece up. The mistake was 6.Qb3.",
+  "rating": 1640,
+  "gen": 1
+ },
+ {
+  "id": "siberian-trap",
+  "name": "The Siberian Trap",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "d4",
+   "cxd4",
+   "c3",
+   "dxc3",
+   "Nxc3",
+   "Nc6",
+   "Nf3",
+   "e6",
+   "Bc4",
+   "Qc7",
+   "O-O",
+   "Nf6",
+   "Qe2",
+   "Ng4",
+   "h3"
+  ],
+  "solution": [
+   "Nd4",
+   "Nxd4",
+   "Qh2#"
   ],
   "goal": "Black to play and checkmate.",
-  "explain": "White's bishop tries to trap the queen, but ...Bb4 pins it to the queen. After the trades, the back rank is open and ...Qc1 is mate."
+  "explain": "...Nd4 hits the queen, and if White takes the knight, the c7 queen slides to h2 for mate. h3 looked like it stopped ...Qh2, but it left g1 without escape.",
+  "rating": 1650
+ },
+ {
+  "id": "z1bojdv",
+  "name": "Queen's Gambit Declined: Semi-Tarrasch Defense, Pillsbury Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "e6",
+   "Nc3",
+   "Nf6",
+   "Bg5",
+   "c5",
+   "Nf3",
+   "cxd4",
+   "Nxd4",
+   "Qd7"
+  ],
+  "solution": [
+   "Bxf6",
+   "gxf6",
+   "cxd5"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "Bxf6 starts a sequence that wins material by force. After gxf6, cxd5 collects the pawn and you are ahead. The mistake was 6...Qd7.",
+  "rating": 1650,
+  "gen": 1
+ },
+ {
+  "id": "zyhk4uc",
+  "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "f4",
+   "d5",
+   "fxe5",
+   "Nxe4",
+   "Nf3",
+   "Be7",
+   "Bc4"
+  ],
+  "solution": [
+   "Nxc3",
+   "dxc3",
+   "dxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "Nxc3 takes the knight and hits the queen on d1. After dxc3, dxc4 collects the bishop and you are a piece up. The mistake was 6.Bc4.",
+  "rating": 1670,
+  "gen": 1
+ },
+ {
+  "id": "z1rznl40",
+  "name": "Sodium Attack",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "Na3",
+   "e5",
+   "Nc4",
+   "Nc6",
+   "f3"
+  ],
+  "solution": [
+   "Qh4+",
+   "g3",
+   "Qxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "Qh4+ attacks the king and the knight on c4 at once, and White can only deal with one. After g3, Qxc4 collects the knight and you are a piece up. The mistake was 3.f3.",
+  "rating": 1690,
+  "gen": 1
+ },
+ {
+  "id": "zmbid6y",
+  "name": "Queen's Gambit Declined: Austrian Defense, Gusev Countergambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "c5",
+   "cxd5",
+   "Nf6",
+   "e4",
+   "Nxe4",
+   "dxc5",
+   "e5"
+  ],
+  "solution": [
+   "Qa4+",
+   "Nd7",
+   "Qxe4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Qa4+ attacks the king and the knight on e4 at once, and Black can only deal with one. After Nd7, Qxe4 collects the knight and you are a piece up. The mistake was 5...e5.",
+  "rating": 1690,
+  "gen": 1
+ },
+ {
+  "id": "z1nclj0x",
+  "name": "English Opening: Symmetrical Variation, Anti-Benoni Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "c5",
+   "Nf3",
+   "cxd4",
+   "Nxd4",
+   "e5",
+   "Nb5",
+   "Qe7"
+  ],
+  "solution": [
+   "Nc7+",
+   "Kd8",
+   "Nxa8"
+  ],
+  "goal": "White to play and win a rook.",
+  "explain": "Nc7+ attacks the rook on a8 and the king at once, and Black can only deal with one. After Kd8, Nxa8 collects the rook and you are far ahead. The mistake was 5...Qe7.",
+  "rating": 1710,
+  "gen": 1
+ },
+ {
+  "id": "z4y5n8d",
+  "name": "Vienna Game: Frankenstein-Dracula Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Nf6",
+   "Bc4",
+   "Nxe4",
+   "Nd5"
+  ],
+  "solution": [
+   "c6"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "c6 attacks the knight on d5, and White has no good way to save it. The mistake was 4.Nd5.",
+  "rating": 1730,
+  "gen": 1
+ },
+ {
+  "id": "zyid9ad",
+  "name": "Caro-Kann Defense: Alekhine Gambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c6",
+   "d4",
+   "d5",
+   "Nc3",
+   "dxe4",
+   "Nxe4",
+   "Nf6",
+   "Bd3",
+   "Bg4"
+  ],
+  "solution": [
+   "Nxf6+",
+   "gxf6",
+   "Qxg4"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Nxf6+ attacks the king and the bishop on g4 at once, and Black can only deal with one. After gxf6, Qxg4 collects the bishop and you are a piece up. The mistake was 5...Bg4.",
+  "rating": 1740,
+  "gen": 1
+ },
+ {
+  "id": "zcy7gj8",
+  "name": "Alekhine Defense: Two Pawns Attack, Lasker Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "Nf6",
+   "e5",
+   "Nd5",
+   "c4",
+   "Nb6",
+   "c5",
+   "Nd5",
+   "Bc4",
+   "e6",
+   "f3"
+  ],
+  "solution": [
+   "Qh4+",
+   "g3",
+   "Qxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "Qh4+ attacks the king and the bishop on c4 at once, and White can only deal with one. After g3, Qxc4 collects the bishop and you are a piece up. The mistake was 6.f3.",
+  "rating": 1740,
+  "gen": 1
  },
  {
   "id": "noahs-ark-trap",
@@ -254,11 +3173,93 @@
    "c4"
   ],
   "goal": "Black to play and trap White's bishop.",
-  "explain": "The mistake was 8.Qxd4: Black's pawns on a6, b5 and c5 build the ark, and after ...c5 and ...c4 the b3 bishop has no way out. 8.Bd5 was the safe way to keep the bishop."
+  "explain": "The mistake was 8.Qxd4: Black's pawns on a6, b5 and c5 build the ark, and after ...c5 and ...c4 the b3 bishop has no way out. 8.Bd5 was the safe way to keep the bishop.",
+  "rating": 1750
  },
  {
-  "id": "siberian-trap",
-  "name": "The Siberian Trap",
+  "id": "z19onxt0",
+  "name": "Pterodactyl Defense: Eastern, Benoni Pterodactyl",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "e4",
+   "c5",
+   "d5",
+   "Qa5",
+   "Bc4"
+  ],
+  "solution": [
+   "Bxc3+",
+   "bxc3",
+   "Qxc3+"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "Bxc3+ comes with check, so White has no time to save the knight on c3. After bxc3, Qxc3+ collects the pawn and you are ahead. The mistake was 5.Bc4.",
+  "rating": 1750,
+  "gen": 1
+ },
+ {
+  "id": "z5hebhz",
+  "name": "Scotch Game: Alekhine Gambit",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "d4",
+   "exd4",
+   "Nxd4",
+   "Nf6",
+   "e5",
+   "Bb4+"
+  ],
+  "solution": [
+   "c3"
+  ],
+  "goal": "White to play and gain a winning advantage.",
+  "explain": "c3 attacks the bishop on b4, and Black has no good way to save it. The mistake was 5...Bb4+.",
+  "rating": 1760,
+  "gen": 1
+ },
+ {
+  "id": "z1o3dksa",
+  "name": "Ruy Lopez: Closed, Worrall Attack, Delayed Castling Line",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5",
+   "a6",
+   "Ba4",
+   "Nf6",
+   "O-O",
+   "Be7",
+   "Qe2",
+   "b5",
+   "Bb3",
+   "d6",
+   "Ne1"
+  ],
+  "solution": [
+   "Nd4"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "Nd4 attacks the queen on e2, and White has no good way to save it. The mistake was 8.Ne1.",
+  "rating": 1770,
+  "gen": 1
+ },
+ {
+  "id": "z1tcfwef",
+  "name": "Sicilian Defense: Smith-Morra Gambit Accepted, Siberian Variation",
   "level": "Advanced",
   "opening": null,
   "setup": [
@@ -274,18 +3275,509 @@
    "e6",
    "Bc4",
    "Qc7",
-   "O-O",
-   "Nf6",
    "Qe2",
-   "Ng4",
-   "h3"
+   "a6",
+   "Na4"
+  ],
+  "solution": [
+   "b5"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "b5 attacks the knight on a4 and the bishop on c4 at once, and White can only deal with one. The mistake was 8.Na4.",
+  "rating": 1780,
+  "gen": 1
+ },
+ {
+  "id": "z1hq5z7a",
+  "name": "French Defense: Winawer Variation, Fingerslip Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d4",
+   "d5",
+   "Nc3",
+   "Bb4",
+   "Bd2",
+   "dxe4",
+   "Qg4",
+   "Nf6",
+   "Qxg7",
+   "Rg8",
+   "Bb5+"
+  ],
+  "solution": [
+   "c6"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "c6 attacks the bishop on b5, and White has no good way to save it. The mistake was 7.Bb5+.",
+  "rating": 1790,
+  "gen": 1
+ },
+ {
+  "id": "z1d0xe90",
+  "name": "Benoni Defense: King's Pawn Line, with Bg5",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "c5",
+   "d5",
+   "e6",
+   "Nc3",
+   "exd5",
+   "cxd5",
+   "d6",
+   "e4",
+   "g6",
+   "f3",
+   "Bg7",
+   "Bg5",
+   "Nxd5"
+  ],
+  "solution": [
+   "Bxd8"
+  ],
+  "goal": "White to play and win the queen.",
+  "explain": "8...Nxd5 left the queen on d8 where your bishop can take it. Even if Black recaptures, Bxd8 wins material.",
+  "rating": 1810,
+  "gen": 1
+ },
+ {
+  "id": "zjkxm3g",
+  "name": "Sicilian Defense: Sozin Attack, Main Line",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "d6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "Nf6",
+   "Nc3",
+   "Nc6",
+   "Bc4",
+   "e6",
+   "Be3",
+   "Be7",
+   "Bf4"
+  ],
+  "solution": [
+   "Nxd4",
+   "Qxd4",
+   "e5"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "Nxd4 starts a sequence that wins material by force. After Qxd4, e5 forks the queen on d4 and the bishop on f4. The mistake was 8.Bf4.",
+  "rating": 1820,
+  "gen": 1
+ },
+ {
+  "id": "z10fk8f0",
+  "name": "French Defense: La Bourdonnais Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "f4",
+   "d5",
+   "f5"
+  ],
+  "solution": [
+   "Qh4+",
+   "g3",
+   "Qxe4+"
+  ],
+  "goal": "Black to play and win material.",
+  "explain": "Qh4+ attacks the king and the pawn on e4 at once, and White can only deal with one. After g3, Qxe4+ collects the pawn and you are ahead. The mistake was 3.f5.",
+  "rating": 1870,
+  "gen": 1
+ },
+ {
+  "id": "zx7038a",
+  "name": "Queen's Gambit Declined: Semi-Tarrasch Defense",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "d5",
+   "Nc3",
+   "c5",
+   "cxd5",
+   "cxd4",
+   "Na4"
+  ],
+  "solution": [
+   "b5"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "b5 attacks the knight on a4, and White has no good way to save it. The mistake was 6.Na4.",
+  "rating": 1880,
+  "gen": 1
+ },
+ {
+  "id": "z1dtnff",
+  "name": "Queen's Indian Defense: Capablanca Variation",
+  "level": "Advanced",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nf3",
+   "b6",
+   "g3",
+   "Bb7",
+   "Bg2",
+   "Bb4+",
+   "Bd2",
+   "Ba5"
+  ],
+  "solution": [
+   "b4"
+  ],
+  "goal": "White to play and gain a winning advantage.",
+  "explain": "b4 attacks the bishop on a5, and it has no safe square left. 6...Ba5 walked into the trap.",
+  "rating": 1890,
+  "gen": 1
+ },
+ {
+  "id": "zdq0eln",
+  "name": "Semi-Slav Defense: Stoltz Variation",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "c4",
+   "c6",
+   "e3",
+   "e6",
+   "Nc3",
+   "Nbd7",
+   "Qc2",
+   "Bd6",
+   "b3",
+   "O-O",
+   "Bb2",
+   "Nb6"
+  ],
+  "solution": [
+   "c5",
+   "Bxc5",
+   "dxc5"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "c5 attacks the knight on b6 and the bishop on d6 at once, and Black can only deal with one. After Bxc5, dxc5 collects the bishop and you are ahead. The mistake was 8...Nb6.",
+  "rating": 1930,
+  "gen": 1
+ },
+ {
+  "id": "zgzgwa",
+  "name": "King's Pawn Game: Maróczy Defense",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "d4",
+   "d6",
+   "dxe5",
+   "Ne7"
+  ],
+  "solution": [
+   "exd6",
+   "Nec6",
+   "dxc7"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "exd6 takes the pawn and hits the knight on e7. After Nec6, dxc7 collects the pawn and you are ahead. The mistake was 3...Ne7.",
+  "rating": 1960,
+  "gen": 1
+ },
+ {
+  "id": "z1pk9wk7",
+  "name": "French Defense: Perseus Gambit",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d4",
+   "d5",
+   "Nf3",
+   "dxe4",
+   "Bg5"
+  ],
+  "solution": [
+   "f6",
+   "Nfd2",
+   "fxg5"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "f6 attacks the bishop on g5, and White has no good way to save it. After Nfd2, fxg5 collects the bishop and you are a piece up. The mistake was 4.Bg5.",
+  "rating": 2000,
+  "gen": 1
+ },
+ {
+  "id": "z1ujh2j8",
+  "name": "French Defense: St. George Defense",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e6",
+   "d4",
+   "a6",
+   "Nf3",
+   "b5",
+   "Bd3",
+   "c5",
+   "Qe2"
+  ],
+  "solution": [
+   "c4",
+   "Bxc4",
+   "bxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "c4 attacks the bishop on d3, and White has no good way to save it. After Bxc4, bxc4 collects the bishop and you are ahead. The mistake was 5.Qe2.",
+  "rating": 2030,
+  "gen": 1
+ },
+ {
+  "id": "zlzz1pg",
+  "name": "Queen's Gambit Accepted: Classical Defense, Main Line",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "d4",
+   "d5",
+   "c4",
+   "dxc4",
+   "Nf3",
+   "Nf6",
+   "e3",
+   "e6",
+   "Bxc4",
+   "c5",
+   "O-O",
+   "a6",
+   "Qd3"
+  ],
+  "solution": [
+   "b5",
+   "dxc5",
+   "bxc4"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "b5 attacks the bishop on c4, and White has no good way to save it. After dxc5, bxc4 collects the bishop and you are ahead. The mistake was 7.Qd3.",
+  "rating": 2040,
+  "gen": 1
+ },
+ {
+  "id": "zayfy2y",
+  "name": "Four Knights Game: Spanish Variation, Gunsberg Counterattack",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nc3",
+   "Nc6",
+   "Bb5",
+   "Bb4",
+   "O-O",
+   "O-O",
+   "Nd5",
+   "Nxd5",
+   "exd5",
+   "e4",
+   "Nh4"
   ],
   "solution": [
    "Nd4",
-   "Nxd4",
-   "Qh2#"
+   "c3",
+   "Nxb5"
   ],
-  "goal": "Black to play and checkmate.",
-  "explain": "...Nd4 hits the queen, and if White takes the knight, the c7 queen slides to h2 for mate. h3 looked like it stopped ...Qh2, but it left g1 without escape."
+  "goal": "Black to play and win a piece.",
+  "explain": "Nd4 attacks the bishop on b5, and White has no good way to save it. After c3, Nxb5 collects the bishop and you are a piece up. The mistake was 8.Nh4.",
+  "rating": 2050,
+  "gen": 1
+ },
+ {
+  "id": "z1kx0hky",
+  "name": "King's Pawn Game: MacLeod Attack, Norwalde Gambit",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "c3",
+   "d5",
+   "Qh5",
+   "Bd6",
+   "f3"
+  ],
+  "solution": [
+   "g6",
+   "Qxe5+",
+   "Bxe5"
+  ],
+  "goal": "Black to play and win the queen.",
+  "explain": "g6 attacks the queen on h5, and White has no good way to save it. After Qxe5+, Bxe5 collects the queen and you are far ahead. The mistake was 4.f3.",
+  "rating": 2070,
+  "gen": 1
+ },
+ {
+  "id": "z1bqknol",
+  "name": "King's Gambit Accepted: Salvio Gambit, Silberschmidt Defense",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "f4",
+   "exf4",
+   "Nf3",
+   "g5",
+   "Bc4",
+   "g4",
+   "Ne5",
+   "Qh4+",
+   "Kf1",
+   "Nh6",
+   "d3"
+  ],
+  "solution": [
+   "d6",
+   "Nxf7",
+   "Nxf7"
+  ],
+  "goal": "Black to play and win a piece.",
+  "explain": "d6 attacks the knight on e5, and White has no good way to save it. After Nxf7, Nxf7 collects the knight and you are ahead. The mistake was 7.d3.",
+  "rating": 2120,
+  "gen": 1
+ },
+ {
+  "id": "z1cq5amw",
+  "name": "King's Pawn Game: Tayler Opening, Basman Gambit",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Be2",
+   "Nf6",
+   "d4",
+   "exd4",
+   "e5",
+   "Bb4+"
+  ],
+  "solution": [
+   "c3",
+   "dxc3",
+   "bxc3"
+  ],
+  "goal": "White to play and gain a winning advantage.",
+  "explain": "c3 attacks the bishop on b4, and Black has no good way to save it. After dxc3, bxc3 collects the pawn. The mistake was 5...Bb4+.",
+  "rating": 2130,
+  "gen": 1
+ },
+ {
+  "id": "z1u2yp4r",
+  "name": "Marienbad System",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "d4",
+   "Nf6",
+   "Nf3",
+   "b6",
+   "g3",
+   "Bb7",
+   "Bg2",
+   "c5",
+   "c4",
+   "Bc8"
+  ],
+  "solution": [
+   "Ne5",
+   "Nc6",
+   "Nxc6"
+  ],
+  "goal": "White to play and win a piece.",
+  "explain": "Ne5 uncovers an attack on the rook on a8. After Nc6, Nxc6 collects the knight and you are a piece up. The mistake was 5...Bc8.",
+  "rating": 2260,
+  "gen": 1
+ },
+ {
+  "id": "z1pnaw10",
+  "name": "Sicilian Defense: Lasker-Pelikan Variation",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "c5",
+   "Nf3",
+   "Nc6",
+   "d4",
+   "cxd4",
+   "Nxd4",
+   "Nf6",
+   "Nc3",
+   "e5",
+   "Ndb5",
+   "d6",
+   "Na4"
+  ],
+  "solution": [
+   "a6"
+  ],
+  "goal": "Black to play and gain a winning advantage.",
+  "explain": "a6 attacks the knight on b5, and White has no good way to save it. The mistake was 7.Na4.",
+  "rating": 2300,
+  "gen": 1
+ },
+ {
+  "id": "zaqt44l",
+  "name": "Vienna Game",
+  "level": "Master",
+  "opening": null,
+  "setup": [
+   "e4",
+   "e5",
+   "Nc3",
+   "Bb4",
+   "Qg4",
+   "Qe7"
+  ],
+  "solution": [
+   "Nd5",
+   "Qf8",
+   "Nxc7+"
+  ],
+  "goal": "White to play and win material.",
+  "explain": "Nd5 attacks the pawn on c7 and the queen on e7 at once, and Black can only deal with one. After Qf8, Nxc7+ collects the pawn and you are ahead. The mistake was 3...Qe7.",
+  "rating": 2330,
+  "gen": 1
  }
 ]

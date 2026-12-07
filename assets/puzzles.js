@@ -2,19 +2,20 @@
 (function () {
   const C = window.Chess, P = window.PUZZLES, OPS = window.OPENINGS;
   const PN = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-  const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
-  const KEY = 'tbc-puzzles';
-  const solved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
-  const markSolved = id => { try { const s = solved(); s[id] = 1; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  const MIN = 400, MAX = 2400, STEP = 50;
+  const KEY = 'tbc-puzzles', RANGE = 'tbc-pz-range';
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const solved = () => load(KEY, {});
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const num = (ply, san) => Math.floor(ply / 2) + 1 + (ply % 2 ? '…' : '.') + san;
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
   document.addEventListener('DOMContentLoaded', () => {
     const root = document.querySelector('[data-puzzles]');
     if (!root) return;
     const $ = s => root.querySelector(s);
-    let Z = null; // current puzzle state
+    let Z = null, tick = null;
 
     const board = new window.TempoBoard($('#board'), {
       interactive: true, orient: 'w',
@@ -22,41 +23,77 @@
       onMove: (f, t) => tryMove(f, t)
     });
 
+    /* ---------- rating range slider ---------- */
+    const lo = $('#pz-lo'), hi = $('#pz-hi'), fill = $('.range-fill');
+    const r0 = load(RANGE, [600, 1600]);
+    [lo, hi].forEach(x => { x.min = MIN; x.max = MAX; x.step = STEP; });
+    lo.value = r0[0]; hi.value = r0[1];
+    function inRange() { return P.filter(p => p.rating >= +lo.value && p.rating <= +hi.value); }
+    function syncRange(e) {
+      if (+lo.value > +hi.value - STEP) { if (e && e.target === lo) lo.value = +hi.value - STEP; else hi.value = +lo.value + STEP; }
+      const a = (lo.value - MIN) / (MAX - MIN) * 100, b = (hi.value - MIN) / (MAX - MIN) * 100;
+      fill.style.left = a + '%'; fill.style.width = (b - a) + '%';
+      const n = inRange().length;
+      $('.range-out').textContent = `${lo.value} to ${hi.value}`;
+      $('.range-count').textContent = `${n} puzzle${n === 1 ? '' : 's'} in this range`;
+      save(RANGE, [+lo.value, +hi.value]);
+    }
+    lo.addEventListener('input', syncRange); hi.addEventListener('input', syncRange);
+    syncRange();
+
     function coach(tone, title, text) {
       const box = $('.coach');
       box.dataset.tone = tone;
       box.innerHTML = `<p class="c-title">${title}</p>` + (text ? `<p class="c-text">${text}</p>` : '');
     }
-
-    function renderList() {
-      const done = solved();
-      $('.pz-list').innerHTML = LEVELS.map(lv => {
-        const items = P.filter(p => p.level === lv);
-        if (!items.length) return '';
-        return `<div class="pz-group"><h3>${lv}</h3><div class="pz-items">${items.map(p =>
-          `<button type="button" class="pz-item${Z && Z.p.id === p.id ? ' on' : ''}${done[p.id] ? ' solved' : ''}" data-pz="${p.id}" aria-pressed="${Z && Z.p.id === p.id}">${esc(p.name)}</button>`).join('')}</div></div>`;
-      }).join('');
-      const n = Object.keys(done).filter(id => P.some(p => p.id === id)).length;
+    function stats() {
+      const done = solved(), n = Object.keys(done).filter(id => P.some(p => p.id === id)).length;
       $('.pz-count').textContent = `${n} of ${P.length} solved`;
     }
 
-    function load(id) {
-      const p = P.find(x => x.id === id) || P[0];
+    /* ---------- timer ---------- */
+    function startTimer() {
+      clearInterval(tick);
+      const t0 = performance.now();
+      Z.t0 = t0;
+      const el = $('.pz-time');
+      el.textContent = '0:00';
+      tick = setInterval(() => { if (Z && !Z.done) el.textContent = fmt(performance.now() - Z.t0); }, 250);
+    }
+
+    /* ---------- loading a puzzle ---------- */
+    function show(p) {
       let s = C.start(), last = null;
       for (const san of p.setup) { last = C.find(s, san); s = C.play(s, last); }
-      Z = { p, s, me: s.turn, step: 0, busy: false, done: false, misses: 0, hint: 0, last };
+      Z = { p, s, me: s.turn, step: 0, busy: false, done: false, misses: 0, hint: 0, last, usedHint: false };
       if (board.orient !== Z.me) board.flip();
       board.clearMarks();
       board.set(s, { last, instant: true });
       const op = p.opening && OPS.find(o => o.slug === p.opening);
-      $('.pz-title').textContent = p.name;
-      $('.pz-sub').innerHTML = `<span class="lvl">${p.level}</span><span>${Z.me === 'w' ? 'White' : 'Black'} to play</span>${op ? `<a href="openings/${op.slug}.html">${esc(op.name)}</a>` : ''}`;
-      coach('neutral', p.goal, `The game went ${p.setup.map((x, i) => (i % 2 ? '' : (i / 2 + 1) + '.') + x).join(' ')}.`);
+      $('.pz-rating').textContent = p.rating;
+      $('.pz-title').textContent = Z.me === 'w' ? 'White to play' : 'Black to play';
+      $('.pz-from').innerHTML = op ? `From the <a href="openings/${op.slug}.html">${esc(op.name)}</a>` : `From the ${esc(p.name)}`;
+      coach('neutral', esc(p.goal), `The game went ${p.setup.map((x, i) => (i % 2 ? '' : (i / 2 + 1) + '.') + x).join(' ')}.`);
       $('.pz-done').hidden = true;
       history.replaceState(null, '', '?p=' + p.id);
-      renderList();
+      startTimer();
+      stats();
     }
+    function pick(list) {
+      const done = solved();
+      const pool = list.filter(p => !Z || p.id !== Z.p.id);
+      const fresh = pool.filter(p => !done[p.id]);
+      const from = fresh.length ? fresh : pool.length ? pool : list;
+      return from[Math.random() * from.length | 0];
+    }
+    function next() {
+      const list = inRange();
+      if (!list.length) { coach('hint', 'No puzzles in this range', 'Widen the rating range to find more.'); return; }
+      show(pick(list));
+    }
+    function random() { show(pick(P)); }
 
+    /* ---------- solving ---------- */
     async function tryMove(from, to) {
       if (!Z || Z.busy || Z.done) return;
       const s = Z.s, legal = C.moves(s).filter(m => m.from === from && m.to === to);
@@ -89,8 +126,9 @@
       coach('good', 'Good move', 'Keep going.');
       await sleep(550);
       const reply = C.find(Z.s, Z.p.solution[Z.step]);
-      board.set(C.play(Z.s, reply), { last: reply, sound: true });
-      Z.s = C.play(Z.s, reply); Z.last = reply; Z.step++;
+      const n = C.play(Z.s, reply);
+      board.set(n, { last: reply, sound: true });
+      Z.s = n; Z.last = reply; Z.step++;
       if (Z.step >= Z.p.solution.length) return finish();
       coach('neutral', 'Your move', `${Z.me === 'w' ? 'Black' : 'White'} played ${Z.p.solution[Z.step - 1]}. Find the follow-up.`);
       Z.busy = false;
@@ -98,18 +136,22 @@
 
     function finish() {
       Z.done = true; Z.busy = false;
-      markSolved(Z.p.id);
+      clearInterval(tick);
+      const ms = performance.now() - Z.t0;
+      $('.pz-time').textContent = fmt(ms);
+      const done = solved(); done[Z.p.id] = { t: Math.round(ms / 1000), clean: !Z.misses && !Z.usedHint }; save(KEY, done);
       if (window.SFX) setTimeout(() => SFX.correct(), 120);
-      coach('good', Z.misses ? 'Solved' : 'Solved on the first try', (Z.altNote ? esc(Z.altNote) + ' ' : '') + esc(Z.p.explain));
+      const how = Z.misses || Z.usedHint ? `Solved in ${fmt(ms)}` : `Solved in ${fmt(ms)}, first try`;
+      coach('good', how, (Z.altNote ? esc(Z.altNote) + ' ' : '') + esc(Z.p.explain));
       Z.altNote = null;
       $('.pz-done').hidden = false;
-      renderList();
+      stats();
     }
 
     function hint() {
       if (!Z || Z.done || Z.busy) return;
       const m = C.find(Z.s, Z.p.solution[Z.step]);
-      Z.hint = Math.min(2, Z.hint + 1);
+      Z.hint = Math.min(2, Z.hint + 1); Z.usedHint = true;
       board.extra = {}; board.arrow(null);
       if (Z.hint === 1) { board.mark({ hint: m.from }); coach('hint', 'Hint', `Move your ${PN[Z.s.b[m.from].t]}.`); }
       else { board.mark({ hint: m.from }); board.arrow(m); coach('hint', `Play ${Z.p.solution[Z.step]}`, 'Follow the arrow, then see why it works.'); }
@@ -117,17 +159,19 @@
 
     root.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.pz) load(b.dataset.pz);
-      if (b.dataset.act === 'hint') hint();
-      if (b.dataset.act === 'retry') load(Z.p.id);
-      if (b.dataset.act === 'next') {
-        const done = solved(), i = P.findIndex(p => p.id === Z.p.id);
-        const next = P.slice(i + 1).concat(P.slice(0, i + 1)).find(p => !done[p.id]) || P[(i + 1) % P.length];
-        load(next.id);
-      }
+      const a = b.dataset.act;
+      if (a === 'hint') hint();
+      if (a === 'retry') show(Z.p);
+      if (a === 'next') next();
+      if (a === 'random') random();
     });
-    document.addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.target.closest('input,select,textarea')) hint(); });
+    document.addEventListener('keydown', e => {
+      if (e.target.closest('input,select,textarea')) return;
+      if (e.key === 'h' || e.key === 'H') hint();
+      if ((e.key === 'n' || e.key === 'N') && Z && Z.done) next();
+    });
     const q = new URLSearchParams(location.search).get('p');
-    load(q && P.some(p => p.id === q) ? q : (P.find(p => !solved()[p.id]) || P[0]).id);
+    const direct = q && P.find(p => p.id === q);
+    if (direct) show(direct); else next();
   });
 })();

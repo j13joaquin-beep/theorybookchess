@@ -85,7 +85,7 @@
         d.innerHTML = html;
       });
     }
-    flip() { this.orient = this.orient === 'w' ? 'b' : 'w'; this.layoutSquares(); this.set(this.state, { last: this.last, instant: true }); this.mark(); }
+    flip() { this.orient = this.orient === 'w' ? 'b' : 'w'; this.layoutSquares(); if (this.state) { this.set(this.state, { last: this.last, instant: true }); this.mark(); } }
     set(state, { last = null, instant = false, sound = false } = {}) {
       const prev = this.state;
       if (sound && last && prev && window.SFX) {

@@ -1,14 +1,31 @@
 """Builds the TheoryBookChess static site from openings.json.
 Usage: python build.py [BASE_URL]   e.g. python build.py https://name.github.io/tempo
 """
-import json, sys, html, datetime, os, hashlib, subprocess
+import json, re, sys, html, datetime, os, hashlib, subprocess
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://example.com").rstrip("/")
 SITE = "TheoryBookChess"
 ops = json.load(open(os.path.join(ROOT, "openings.json"), encoding="utf8"))
 puzzles = json.load(open(os.path.join(ROOT, "puzzles.json"), encoding="utf8"))
+# link each puzzle to the course for its opening when there is one ("Caro-Kann Defense: ..." -> caro-kann-defense)
+def _norm(t):
+    return re.sub(r"[’']s?(?=\s|$)", "", t).lower()
+for _z in puzzles:
+    if not _z.get("opening"):
+        _n = _norm(_z.get("name", ""))
+        # the course name must appear in the opening's name ("Italian Game: Evans Gambit" -> Evans Gambit);
+        # a course without a colon also matches by family ("King's Gambit Accepted" -> King's Gambit)
+        _m = [o for o in ops if _norm(o["name"]) in _n or (":" not in o["name"] and _n.startswith(_norm(o["name"])))]
+        _m.sort(key=lambda o: (-len(o["name"]), -_n.find(_norm(o["name"]))))
+        _z["opening"] = (_m or [{"slug": None}])[0]["slug"]
 by = {o["slug"]: o for o in ops}
+def gen_line(o):
+    g = sorted((z for z in puzzles if z.get("opening") == o["slug"] and z.get("gen")), key=lambda z: z["rating"])
+    if not g:
+        return ""
+    return (f'<p class="practice-link">Puzzles: <a href="../puzzles.html?p={g[0]["id"]}">{len(g)} rated puzzle{"s" if len(g) > 1 else ""}</a> '
+            f'come from mistakes in this opening, rated {g[0]["rating"]} to {g[-1]["rating"]}.</p>')
 e = html.escape
 side_name = {"w": "White", "b": "Black"}
 LEVELS = [
@@ -72,6 +89,8 @@ ICON = {
     "practice": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>',
     "puzzles": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg>',
     "sound": '<svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>',
+    "clock": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 3h5"/></svg>',
+    "dice": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>',
     "review": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
     "download": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
 }
@@ -196,7 +215,7 @@ def build_opening(o):
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
     <p class="practice-link"><a href="../play.html?opening={o['slug']}&amp;mode=coach">Practice the {e(o['name'])} against Stockfish</a>, with a coach that guides you through the line.</p>
-    {''.join(f'<p class="practice-link">Puzzle: <a href="../puzzles.html?p={z["id"]}">{e(z["name"])}</a>, a trap from this opening.</p>' for z in puzzles if z.get('opening') == o['slug'])}
+    {''.join(f'<p class="practice-link">Puzzle: <a href="../puzzles.html?p={z["id"]}">{e(z["name"])}</a>, a trap from this opening.</p>' for z in puzzles if z.get('opening') == o['slug'] and not z.get('gen'))}{gen_line(o)}
   </div>
 </section>
 <article class="guide">
@@ -301,26 +320,38 @@ def build_play():
 
 
 def build_puzzles():
-    title = f"Chess Opening Traps and Puzzles | {SITE}"
-    desc = f"{len(puzzles)} interactive puzzles built from famous opening traps: Scholar's Mate, Légal's Mate, the Elephant Trap, the Siberian Trap and more. Find the winning move on the board."
+    title = f"Chess Opening Puzzles by Rating | {SITE}"
+    desc = f"{len(puzzles)} interactive puzzles taken from real chess openings, rated from {min(p['rating'] for p in puzzles)} to {max(p['rating'] for p in puzzles)}. Pick a rating range, beat the clock, and learn the traps."
     page = head(title, desc, "puzzles.html", "") + topbar("", "puzzles") + f"""
 <main id="main">
 <section class="trainer" data-puzzles>
   <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
   <div class="panel">
+    <div class="pz-meta">
+      <span class="pz-badge">Puzzle rating <b class="pz-rating">-</b></span>
+      <span class="pz-clock">{ICON['clock']}<b class="pz-time" aria-live="off">0:00</b></span>
+    </div>
     <div>
       <h1 class="pz-title">Opening puzzles</h1>
-      <p class="sub pz-sub"></p>
+      <p class="sub pz-from"></p>
     </div>
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
     <div class="controls">
       <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
       <button type="button" data-act="retry">Retry</button>
       <button type="button" data-act="next">Next puzzle</button>
+      <button type="button" data-act="random">{ICON['dice']}Random puzzle</button>
     </div>
     <div class="pz-done" hidden><button type="button" class="btn" data-act="next">{ICON['puzzles']}Next puzzle</button></div>
-    <div class="pz-head"><h2>All puzzles</h2><span class="pz-count"></span></div>
-    <div class="pz-list"></div>
+    <div class="pz-range">
+      <div class="pz-range-head"><span class="set-label" id="lbl-range">Puzzle rating range</span><output class="range-out" for="pz-lo pz-hi"></output></div>
+      <div class="dual" role="group" aria-labelledby="lbl-range">
+        <div class="dual-track"><i class="range-fill"></i></div>
+        <input type="range" id="pz-lo" aria-label="Lowest puzzle rating">
+        <input type="range" id="pz-hi" aria-label="Highest puzzle rating">
+      </div>
+      <div class="pz-range-foot"><span class="range-count"></span><span class="pz-count"></span></div>
+    </div>
   </div>
 </section>
 </main>

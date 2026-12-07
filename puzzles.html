@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Opening Traps and Puzzles | TheoryBookChess</title>
-<meta name="description" content="11 interactive puzzles built from famous opening traps: Scholar&#x27;s Mate, Légal&#x27;s Mate, the Elephant Trap, the Siberian Trap and more. Find the winning move on the board.">
+<title>Chess Opening Puzzles by Rating | TheoryBookChess</title>
+<meta name="description" content="145 interactive puzzles taken from real chess openings, rated from 400 to 2330. Pick a rating range, beat the clock, and learn the traps.">
 <link rel="canonical" href="https://j13joaquin-beep.github.io/theorybookchess/puzzles.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheoryBookChess">
 <meta name="application-name" content="TheoryBookChess">
-<meta property="og:title" content="Chess Opening Traps and Puzzles | TheoryBookChess">
-<meta property="og:description" content="11 interactive puzzles built from famous opening traps: Scholar&#x27;s Mate, Légal&#x27;s Mate, the Elephant Trap, the Siberian Trap and more. Find the winning move on the board.">
+<meta property="og:title" content="Chess Opening Puzzles by Rating | TheoryBookChess">
+<meta property="og:description" content="145 interactive puzzles taken from real chess openings, rated from 400 to 2330. Pick a rating range, beat the clock, and learn the traps.">
 <meta property="og:url" content="https://j13joaquin-beep.github.io/theorybookchess/puzzles.html">
 <meta name="theme-color" content="#1F1510">
 <meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=9549f727">
+<link rel="stylesheet" href="assets/style.css?v=37d24e6c">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
 
 </head>
@@ -31,22 +31,34 @@
 <section class="trainer" data-puzzles>
   <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
   <div class="panel">
+    <div class="pz-meta">
+      <span class="pz-badge">Puzzle rating <b class="pz-rating">-</b></span>
+      <span class="pz-clock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 3h5"/></svg><b class="pz-time" aria-live="off">0:00</b></span>
+    </div>
     <div>
       <h1 class="pz-title">Opening puzzles</h1>
-      <p class="sub pz-sub"></p>
+      <p class="sub pz-from"></p>
     </div>
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
     <div class="controls">
       <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
       <button type="button" data-act="retry">Retry</button>
       <button type="button" data-act="next">Next puzzle</button>
+      <button type="button" data-act="random"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>Random puzzle</button>
     </div>
     <div class="pz-done" hidden><button type="button" class="btn" data-act="next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg>Next puzzle</button></div>
-    <div class="pz-head"><h2>All puzzles</h2><span class="pz-count"></span></div>
-    <div class="pz-list"></div>
+    <div class="pz-range">
+      <div class="pz-range-head"><span class="set-label" id="lbl-range">Puzzle rating range</span><output class="range-out" for="pz-lo pz-hi"></output></div>
+      <div class="dual" role="group" aria-labelledby="lbl-range">
+        <div class="dual-track"><i class="range-fill"></i></div>
+        <input type="range" id="pz-lo" aria-label="Lowest puzzle rating">
+        <input type="range" id="pz-hi" aria-label="Highest puzzle rating">
+      </div>
+      <div class="pz-range-foot"><span class="range-count"></span><span class="pz-count"></span></div>
+    </div>
   </div>
 </section>
 </main>
 <footer class="footer"><span>TheoryBookChess: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>
-<script src="assets/fx.js?v=79340523"></script><script src="assets/sfx.js?v=c264bbf0"></script><script src="assets/engine.js?v=caa99110"></script><script src="assets/openings.js?v=baafe7d6"></script><script src="assets/puzzles-data.js?v=34d86f07"></script><script src="assets/app.js?v=d1f7b6fb"></script><script src="assets/puzzles.js?v=43d116ce"></script>
+<script src="assets/fx.js?v=79340523"></script><script src="assets/sfx.js?v=c264bbf0"></script><script src="assets/engine.js?v=caa99110"></script><script src="assets/openings.js?v=bcd476df"></script><script src="assets/puzzles-data.js?v=6debae2b"></script><script src="assets/app.js?v=85e61c3e"></script><script src="assets/puzzles.js?v=f4312e0b"></script>
 </body></html>
