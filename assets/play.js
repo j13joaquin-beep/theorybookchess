@@ -98,8 +98,15 @@
   /* Best = Stockfish's top move, or any move that gives up almost nothing (when several moves are
      equally good, which one Stockfish reports is chance). The rest by lost winning chances.
      Calibrated against Chess.com reviews of two games. */
+  /* Chess.com judges moves relative to the players' level: at low ratings a big advantage isn't
+     "won" yet, so losing part of it still counts. The curve's steepness therefore depends on the
+     game's level (the Elo set for Stockfish). Fitted on three Chess.com reviews (264 to 2950). */
+  const levelT = elo => Math.max(0, Math.min(1, (elo - 500) / 700));
+  const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
+  /* Game rating from accuracy, anchored to Chess.com's game ratings (86.9% = 1250, 83.3% = 1000). */
+  const ratingFromAcc = acc => Math.max(100, Math.min(3200, Math.round((2993 - 699 * Math.log(Math.max(.5, 100 - acc))) / 10) * 10));
   function grade(loss, isBest) {
-    if (isBest || loss <= .004) return 'Best';
+    if (isBest || loss <= 0) return 'Best';
     if (loss <= .025) return 'Excellent';
     if (loss <= .06) return 'Good';
     if (loss <= .08) return 'Inaccuracy';
@@ -298,13 +305,16 @@
     }
     /* Grade move i, the move from position i to position i + 1. */
     function classify(i, a, b) {
-      const e = G.log[i], before = wp(a.score), after = 1 - wp(b.score);
+      const wpL = wpAt(G.elo), t = levelT(G.elo);
+      const e = G.log[i], before = wpL(a.score), after = 1 - wpL(b.score);
       const loss = Math.max(0, before - after), isBest = !!a.best && a.best === C.uci(e.m);
       let g = grade(loss, isBest);
+      // several equally good moves: whichever Stockfish reports is chance, so any of them counts as Best
+      if (g !== 'Best' && a.second !== null && Math.abs(a.score - a.second) <= 10 && loss <= .006 * t) g = 'Best';
       const prev = G.log[i - 1];
       const capture = !!G.hist[i].b[e.m.to] || !!e.m.epc;   // taking material is rarely a 'great' find
       // Great: the only good move, in a position that isn't already decided
-      if (isBest && a.second !== null && before - wp(a.second) >= .10 && after >= .25 && after <= .97 && !capture) g = 'Great';
+      if (isBest && a.second !== null && before - wpL(a.second) >= .10 && after >= .25 && after <= .97 && !capture) g = 'Great';
       // Miss: the opponent just erred and this move didn't take advantage
       if (g !== 'Best' && g !== 'Great' && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .25) g = 'Miss';
       if (e.book && loss <= .06) g = 'Book';
@@ -642,10 +652,9 @@
     function perf(by) {
       const ms = G.log.filter(x => x.by === by && x.cpl !== undefined);
       if (ms.length < 5) return null;
-      const acpl = ms.reduce((a, x) => a + Math.min(x.cpl, 600), 0) / ms.length;
-      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * 2 * Math.max(0, x.wpl - .8)) - 3.1669)), 0) / ms.length;
-      const rating = Math.max(100, Math.min(3200, Math.round(3100 * Math.exp(-0.01 * acpl) / 10) * 10));
-      return { acc: Math.round(acc), rating, n: ms.length };
+      const as = 4 - 2 * levelT(G.elo);   // lower levels: each lost bit of winning chance costs more accuracy
+      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * as * Math.max(0, x.wpl - .8)) - 3.1669)), 0) / ms.length;
+      return { acc: Math.round(acc * 10) / 10, rating: ratingFromAcc(acc), n: ms.length };
     }
     function gradeRows() {
       const order = ['Book', 'Great', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Miss', 'Mistake', 'Blunder'];
