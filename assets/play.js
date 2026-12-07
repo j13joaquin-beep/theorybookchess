@@ -103,8 +103,9 @@
      game's level (the Elo set for Stockfish). Fitted on three Chess.com reviews (264 to 2950). */
   const levelT = elo => Math.max(0, Math.min(1, (elo - 500) / 700));
   const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
-  /* Game rating from accuracy: a log curve fitted to four Chess.com game ratings (100 to 1250). */
-  const ratingFromAcc = acc => Math.max(100, Math.min(3200, Math.round((3800 - 984 * Math.log(Math.max(.5, 100 - acc))) / 10) * 10));
+  /* Game rating from accuracy and the opponent's rating, like Chess.com's: fitted to six Chess.com
+     game ratings (100 to 2100, opponents 264 to 2400). Rounded to 50 as Chess.com does. */
+  const ratingFromAcc = (acc, opp) => Math.max(100, Math.min(3200, Math.round((3911 - 1090 * Math.log(Math.max(.5, 100 - acc)) + .357 * opp) / 50) * 50));
   function grade(loss, isBest) {
     if (isBest || loss <= 0) return 'Best';
     if (loss <= .025) return 'Excellent';
@@ -658,7 +659,7 @@
       const mean = per.reduce((a, v) => a + v, 0) / per.length;
       const harm = per.length / per.reduce((a, v) => a + 1 / Math.max(v, 10), 0);
       const acc = (mean + harm) / 2;
-      return { acc: Math.round(acc * 10) / 10, rating: ratingFromAcc(acc), n: ms.length };
+      return { acc: Math.round(acc * 10) / 10, rawAcc: acc, n: ms.length };
     }
     function gradeRows() {
       const order = ['Book', 'Great', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Miss', 'Mistake', 'Blunder'];
@@ -668,6 +669,9 @@
     function summary() {
       const rows = gradeRows();
       const n = openingName(G.hist), you = perf('me'), sf = perf('bot');
+      // your opponent is Stockfish at the Elo you set; Stockfish's opponent is you, at your game rating
+      if (you) you.rating = ratingFromAcc(you.rawAcc, G.elo);
+      if (sf) sf.rating = ratingFromAcc(sf.rawAcc, you ? you.rating : G.elo);
       const card = (who, p, extra) => `<div class="perf"><span class="perf-who">${who}</span>${p ? `<span class="perf-num">${p.rating}</span><span class="perf-sub">game rating, ${p.acc}% accuracy${extra}</span>` : '<span class="perf-sub">Not enough moves to rate yet</span>'}</div>`;
       const depth = hq() ? 18 : 16;
       $('.summary').hidden = false;
