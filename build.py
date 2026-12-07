@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://example.com").rstrip("/")
 SITE = "TheoryBookChess"
 ops = json.load(open(os.path.join(ROOT, "openings.json"), encoding="utf8"))
+puzzles = json.load(open(os.path.join(ROOT, "puzzles.json"), encoding="utf8"))
 by = {o["slug"]: o for o in ops}
 e = html.escape
 side_name = {"w": "White", "b": "Black"}
@@ -66,9 +67,20 @@ def head(title, desc, path, prefix, extra=""):
 """
 
 
+ICON = {
+    "openings": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg>',
+    "practice": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>',
+    "puzzles": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg>',
+    "sound": '<svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>',
+    "review": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
+    "download": '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+}
+
+
 def topbar(prefix, current=""):
     return f"""<header class="topbar"><a class="logo" href="{prefix or './'}" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
-<nav aria-label="Main"><a href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>Openings</a><a href="{prefix}play.html"{' aria-current="page"' if current == 'play' else ''}>Practice</a>
+<nav aria-label="Main"><a class="nav-link" href="{prefix}openings/"{' aria-current="page"' if current == 'openings' else ''}>{ICON['openings']}<span>Openings</span></a><a class="nav-link" href="{prefix}play.html"{' aria-current="page"' if current == 'play' else ''}>{ICON['practice']}<span>Practice</span></a><a class="nav-link" href="{prefix}puzzles.html"{' aria-current="page"' if current == 'puzzles' else ''}>{ICON['puzzles']}<span>Puzzles</span></a>
+<button type="button" class="sound-btn" data-sound-toggle aria-pressed="true" aria-label="Sound on. Turn sound off">{ICON['sound']}</button>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>"""
 
@@ -83,7 +95,7 @@ def ver(name):
 
 
 def scripts(prefix, extra=()):
-    names = ["fx.js", "engine.js", "openings.js", *extra, "app.js"]
+    names = ["fx.js", "sfx.js", "engine.js", "openings.js", *extra, "app.js"]
     return "".join(f'<script src="{prefix}assets/{n}?v={ver(n)}"></script>' for n in names)
 
 
@@ -104,7 +116,7 @@ def build_home():
   <div class="hero-text">
     <h1>Every opening, square by square.</h1>
     <p class="lede">Choose a line. Move the pieces. Get corrected the moment you leave the book, with the reason behind every move.</p>
-    <div class="actions"><a class="btn" href="openings/">View openings</a><a class="btn ghost" href="play.html">Practice vs Stockfish</a></div>
+    <div class="actions"><a class="btn" href="openings/">{ICON['openings']}View openings</a><a class="btn ghost" href="play.html">{ICON['practice']}Practice vs Stockfish</a><a class="btn ghost" href="puzzles.html">{ICON['puzzles']}Opening puzzles</a></div>
     <p class="now"><span>Now showing: Italian Game</span><span data-hero-moves>Starting position</span></p>
   </div>
 </main>
@@ -184,6 +196,7 @@ def build_opening(o):
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
     <p class="practice-link"><a href="../play.html?opening={o['slug']}&amp;mode=coach">Practice the {e(o['name'])} against Stockfish</a>, with a coach that guides you through the line.</p>
+    {''.join(f'<p class="practice-link">Puzzle: <a href="../puzzles.html?p={z["id"]}">{e(z["name"])}</a>, a trap from this opening.</p>' for z in puzzles if z.get('opening') == o['slug'])}
   </div>
 </section>
 <article class="guide">
@@ -213,7 +226,9 @@ def build_misc():
     open(os.path.join(ROOT, "assets", "openings.js"), "w", encoding="utf8").write(
         "window.OPENINGS = " + json.dumps(ops, ensure_ascii=False) + ";\n")
     today = datetime.date.today().isoformat()
-    urls = [BASE + "/", BASE + "/openings/", BASE + "/play.html"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
+    open(os.path.join(ROOT, "assets", "puzzles-data.js"), "w", encoding="utf8").write(
+        "window.PUZZLES = " + json.dumps(puzzles, ensure_ascii=False) + ";\n")
+    urls = [BASE + "/", BASE + "/openings/", BASE + "/play.html", BASE + "/puzzles.html"] + [f"{BASE}/openings/{o['slug']}.html" for o in ops]
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -230,7 +245,7 @@ def build_play():
     page = head(title, desc, "play.html", "") + topbar("", "play") + f"""
 <main id="main">
 <section class="trainer" data-play>
-  <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
+  <div class="board-col"><div class="board-wrap"><div class="evalbar" hidden role="img" aria-label="Evaluation"><span class="ev-num">0.0</span></div><div id="board" role="application" aria-label="Chess board"></div></div></div>
   <div class="panel">
     <div class="setup">
       <h1>Practice vs Stockfish</h1>
@@ -248,6 +263,7 @@ def build_play():
         <div class="elo-row"><input type="range" id="elo" min="400" max="3000" step="50" value="1250"><output id="elo-out" for="elo"></output></div>
         <div class="elo-chips" role="group" aria-label="Strength presets">{levels}</div></div>
       <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
+      <label class="field eval-row check"><input type="checkbox" id="show-eval" checked> <span>Show the evaluation bar</span></label>
       <button type="button" class="btn" data-act="start">Start game</button>
     </div>
     <div class="game" hidden>
@@ -260,6 +276,16 @@ def build_play():
         <button type="button" data-act="back">Take back</button>
         <button type="button" data-act="restart">Restart</button>
         <button type="button" data-act="setup">New game</button>
+        <button type="button" data-act="finish">{ICON['review']}Finish &amp; review</button>
+        <button type="button" data-act="pgn" class="icon-only" aria-label="Download game as PGN" title="Download PGN">{ICON['download']}</button>
+      </div>
+      <div class="review-bar">
+        <button type="button" data-act="rv-first" aria-label="First move">&laquo;</button>
+        <button type="button" data-act="rv-prev" aria-label="Previous move">&lsaquo;</button>
+        <span class="review-pos">0 / 0</span>
+        <button type="button" data-act="rv-next" aria-label="Next move">&rsaquo;</button>
+        <button type="button" data-act="rv-last" aria-label="Last move">&raquo;</button>
+        <button type="button" data-act="rv-exit">Done</button>
       </div>
       <div class="summary" hidden></div>
       <ol class="game-list" aria-label="Moves played"></ol>
@@ -273,6 +299,36 @@ def build_play():
     open(os.path.join(ROOT, "play.html"), "w", encoding="utf8").write(page)
 
 
+def build_puzzles():
+    title = f"Chess Opening Traps and Puzzles | {SITE}"
+    desc = f"{len(puzzles)} interactive puzzles built from famous opening traps: Scholar's Mate, Légal's Mate, the Elephant Trap, the Siberian Trap and more. Find the winning move on the board."
+    page = head(title, desc, "puzzles.html", "") + topbar("", "puzzles") + f"""
+<main id="main">
+<section class="trainer" data-puzzles>
+  <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
+  <div class="panel">
+    <div>
+      <h1 class="pz-title">Opening puzzles</h1>
+      <p class="sub pz-sub"></p>
+    </div>
+    <div class="coach" aria-live="polite" data-tone="neutral"></div>
+    <div class="controls">
+      <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
+      <button type="button" data-act="retry">Retry</button>
+      <button type="button" data-act="next">Next puzzle</button>
+    </div>
+    <div class="pz-done" hidden><button type="button" class="btn" data-act="next">{ICON['puzzles']}Next puzzle</button></div>
+    <div class="pz-head"><h2>All puzzles</h2><span class="pz-count"></span></div>
+    <div class="pz-list"></div>
+  </div>
+</section>
+</main>
+{footer()}
+{scripts('', ('puzzles-data.js',))}<script src="assets/puzzles.js?v={ver('puzzles.js')}"></script>
+</body></html>"""
+    open(os.path.join(ROOT, "puzzles.html"), "w", encoding="utf8").write(page)
+
+
 os.makedirs(os.path.join(ROOT, "openings"), exist_ok=True)
 try:
     subprocess.run(["node", os.path.join(ROOT, "build-eco.js")], check=True)
@@ -280,6 +336,7 @@ except Exception as err:
     print("note: could not rebuild eco.js:", err)
 build_misc()
 build_play()
+build_puzzles()
 build_home()
 build_index()
 for o in ops:

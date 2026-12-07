@@ -16,14 +16,15 @@
 <meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=98f3dae4">
+<link rel="stylesheet" href="../assets/style.css?v=e2ef3163">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the Sicilian Defense: Sveshnikov", "description": "Black accepts a hole on d5 and doubled pawns in exchange for active pieces, the bishop pair and a dynamic center.", "educationalLevel": "Master (2000+ Elo)", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/theorybookchess/openings/sicilian-sveshnikov.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="../" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
-<nav aria-label="Main"><a href="../openings/">Openings</a><a href="../play.html">Practice</a>
+<nav aria-label="Main"><a class="nav-link" href="../openings/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Openings</span></a><a class="nav-link" href="../play.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>Practice</span></a><a class="nav-link" href="../puzzles.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg><span>Puzzles</span></a>
+<button type="button" class="sound-btn" data-sound-toggle aria-pressed="true" aria-label="Sound on. Turn sound off"><svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg></button>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
 <main id="main">
@@ -34,7 +35,7 @@
       <h1>Sicilian Defense: Sveshnikov</h1>
       <p class="sub"><span class="lvl">Master, 2000+ Elo</span><span>You play Black</span><span>ECO B33</span></p>
     </div>
-    
+    <div class="tabs" role="group" aria-label="Line"><button type="button" data-line="0" aria-pressed="true">Main line</button><button type="button" data-line="1" aria-pressed="false">Against 7.Nd5</button></div>
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
     <div class="controls">
       <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
@@ -51,6 +52,7 @@
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
     <p class="practice-link"><a href="../play.html?opening=sicilian-sveshnikov&amp;mode=coach">Practice the Sicilian Defense: Sveshnikov against Stockfish</a>, with a coach that guides you through the line.</p>
+    
   </div>
 </section>
 <article class="guide">
@@ -65,10 +67,10 @@
   </div>
   <div>
     <h2>Every move, explained</h2>
-    <h3>Main line</h3><ol class="moves-full"><li><b>1.e4</b><span>White takes the center.</span></li><li><b>1.…c5</b><span>The Sicilian: fight for d4 from the side.</span></li><li><b>2.Nf3</b><span>White develops.</span></li><li><b>2.…Nc6</b><span>Develop and watch d4.</span></li><li><b>3.d4</b><span>White opens the center.</span></li><li><b>3.…cxd4</b><span>Trade your side pawn for White&#x27;s center pawn.</span></li><li><b>4.Nxd4</b><span>White recaptures.</span></li><li><b>4.…Nf6</b><span>Develop with an attack on e4.</span></li><li><b>5.Nc3</b><span>White defends e4.</span></li><li><b>5.…e5</b><span>The Sveshnikov: kick the knight now, accepting a hole on d5.</span></li><li><b>6.Ndb5</b><span>The knight jumps to b5, eyeing d6.</span></li><li><b>6.…d6</b><span>Cover d6 so the knight can&#x27;t land there.</span></li><li><b>7.Bg5</b><span>White pins the f6 knight to fight for d5.</span></li><li><b>7.…a6</b><span>Kick the b5 knight to the edge.</span></li><li><b>8.Na3</b><span>The knight retreats to the rim.</span></li><li><b>8.…b5</b><span>Grab space and keep the a3 knight shut out.</span></li><li><b>9.Bxf6</b><span>White removes a defender of d5.</span></li><li><b>9.…gxf6</b><span>Recapture with the g-pawn: doubled pawns, but the bishop pair and an open g-file.</span></li><li><b>10.Nd5</b><span>The knight takes the d5 outpost.</span></li><li><b>10.…f5</b><span>Strike back at e4 with your new f-pawn.</span></li></ol>
+    <h3>Main line</h3><ol class="moves-full"><li><b>1.e4</b><span>White takes the center.</span></li><li><b>1.…c5</b><span>The Sicilian: fight for d4 from the side.</span></li><li><b>2.Nf3</b><span>White develops.</span></li><li><b>2.…Nc6</b><span>Develop and watch d4.</span></li><li><b>3.d4</b><span>White opens the center.</span></li><li><b>3.…cxd4</b><span>Trade your side pawn for White&#x27;s center pawn.</span></li><li><b>4.Nxd4</b><span>White recaptures.</span></li><li><b>4.…Nf6</b><span>Develop with an attack on e4.</span></li><li><b>5.Nc3</b><span>White defends e4.</span></li><li><b>5.…e5</b><span>The Sveshnikov: kick the knight now, accepting a hole on d5.</span></li><li><b>6.Ndb5</b><span>The knight jumps to b5, eyeing d6.</span></li><li><b>6.…d6</b><span>Cover d6 so the knight can&#x27;t land there.</span></li><li><b>7.Bg5</b><span>White pins the f6 knight to fight for d5.</span></li><li><b>7.…a6</b><span>Kick the b5 knight to the edge.</span></li><li><b>8.Na3</b><span>The knight retreats to the rim.</span></li><li><b>8.…b5</b><span>Grab space and keep the a3 knight shut out.</span></li><li><b>9.Bxf6</b><span>White removes a defender of d5.</span></li><li><b>9.…gxf6</b><span>Recapture with the g-pawn: doubled pawns, but the bishop pair and an open g-file.</span></li><li><b>10.Nd5</b><span>The knight takes the d5 outpost.</span></li><li><b>10.…f5</b><span>Strike back at e4 with your new f-pawn.</span></li></ol><h3>Against 7.Nd5</h3><ol class="moves-full"><li><b>1.e4</b><span>White takes the center.</span></li><li><b>1.…c5</b><span>The Sicilian.</span></li><li><b>2.Nf3</b><span>White develops.</span></li><li><b>2.…Nc6</b><span>Develop.</span></li><li><b>3.d4</b><span>White opens the center.</span></li><li><b>3.…cxd4</b><span>Trade.</span></li><li><b>4.Nxd4</b><span>White recaptures.</span></li><li><b>4.…Nf6</b><span>Hit e4.</span></li><li><b>5.Nc3</b><span>White defends.</span></li><li><b>5.…e5</b><span>The Sveshnikov.</span></li><li><b>6.Ndb5</b><span>The knight eyes d6.</span></li><li><b>6.…d6</b><span>Cover d6.</span></li><li><b>7.Nd5</b><span>White grabs the d5 outpost right away.</span></li><li><b>7.…Nxd5</b><span>Trade off the strong knight.</span></li><li><b>8.exd5</b><span>White recaptures and gains space.</span></li><li><b>8.…Nb8</b><span>The knight retreats, heading for d7 and c5.</span></li></ol>
   </div>
 </article>
 </main>
 <footer class="footer"><span>TheoryBookChess: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>
-<script src="../assets/fx.js?v=79340523"></script><script src="../assets/engine.js?v=caa99110"></script><script src="../assets/openings.js?v=549add93"></script><script src="../assets/app.js?v=38665993"></script>
+<script src="../assets/fx.js?v=79340523"></script><script src="../assets/sfx.js?v=c264bbf0"></script><script src="../assets/engine.js?v=caa99110"></script><script src="../assets/openings.js?v=baafe7d6"></script><script src="../assets/app.js?v=d1f7b6fb"></script>
 </body></html>

@@ -16,14 +16,15 @@
 <meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=98f3dae4">
+<link rel="stylesheet" href="../assets/style.css?v=e2ef3163">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Learn the Catalan Opening", "description": "A Queen's Gambit with a fianchettoed bishop. White often gives up the c4 pawn for long-term pressure along the long diagonal.", "educationalLevel": "Master (2000+ Elo)", "learningResourceType": "Interactive exercise", "url": "https://j13joaquin-beep.github.io/theorybookchess/openings/catalan-opening.html", "isAccessibleForFree": true, "inLanguage": "en"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="../" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
-<nav aria-label="Main"><a href="../openings/">Openings</a><a href="../play.html">Practice</a>
+<nav aria-label="Main"><a class="nav-link" href="../openings/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Openings</span></a><a class="nav-link" href="../play.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>Practice</span></a><a class="nav-link" href="../puzzles.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg><span>Puzzles</span></a>
+<button type="button" class="sound-btn" data-sound-toggle aria-pressed="true" aria-label="Sound on. Turn sound off"><svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg></button>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
 <main id="main">
@@ -34,7 +35,7 @@
       <h1>Catalan Opening</h1>
       <p class="sub"><span class="lvl">Master, 2000+ Elo</span><span>You play White</span><span>ECO E05</span></p>
     </div>
-    
+    <div class="tabs" role="group" aria-label="Line"><button type="button" data-line="0" aria-pressed="true">Open Catalan</button><button type="button" data-line="1" aria-pressed="false">Closed Catalan</button></div>
     <div class="coach" aria-live="polite" data-tone="neutral"></div>
     <div class="controls">
       <button type="button" class="primary" data-act="hint">Hint <kbd>H</kbd></button>
@@ -51,6 +52,7 @@
     <div class="mode"><span id="lbl-mode">Mode</span><div class="seg" role="group" aria-labelledby="lbl-mode"><button type="button" data-mode="learn" aria-pressed="true">Learn</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div></div>
     <ol class="line-list" aria-label="Moves played"></ol>
     <p class="practice-link"><a href="../play.html?opening=catalan-opening&amp;mode=coach">Practice the Catalan Opening against Stockfish</a>, with a coach that guides you through the line.</p>
+    
   </div>
 </section>
 <article class="guide">
@@ -65,10 +67,10 @@
   </div>
   <div>
     <h2>Every move, explained</h2>
-    <h3>Open Catalan</h3><ol class="moves-full"><li><b>1.d4</b><span>Take the center.</span></li><li><b>1.…Nf6</b><span>Black controls e4 with a piece.</span></li><li><b>2.c4</b><span>Grab more space and pressure d5.</span></li><li><b>2.…e6</b><span>Black prepares ...d5 and opens the f8 bishop.</span></li><li><b>3.g3</b><span>The Catalan: prepare a fianchetto so the bishop rakes the long diagonal.</span></li><li><b>3.…d5</b><span>Black stakes out the center.</span></li><li><b>4.Bg2</b><span>The Catalan bishop: it presses through d5 toward b7 and a8.</span></li><li><b>4.…Be7</b><span>Black develops quietly.</span></li><li><b>5.Nf3</b><span>Develop and prepare to castle.</span></li><li><b>5.…O-O</b><span>Black castles.</span></li><li><b>6.O-O</b><span>King safety before the pawn fight.</span></li><li><b>6.…dxc4</b><span>Black takes the c4 pawn: the Open Catalan.</span></li><li><b>7.Qc2</b><span>Win the pawn back calmly with the queen.</span></li><li><b>7.…a6</b><span>Black hopes to hold the pawn with ...b5.</span></li><li><b>8.Qxc4</b><span>Take it back now, before ...b5 makes it hard.</span></li><li><b>8.…b5</b><span>Black gains space and kicks the queen.</span></li><li><b>9.Qc2</b><span>Retreat to a safe central square.</span></li><li><b>9.…Bb7</b><span>Black&#x27;s bishop contests your long diagonal.</span></li><li><b>10.Bf4</b><span>Develop the last minor piece to an active square, eyeing c7.</span></li></ol>
+    <h3>Open Catalan</h3><ol class="moves-full"><li><b>1.d4</b><span>Take the center.</span></li><li><b>1.…Nf6</b><span>Black controls e4 with a piece.</span></li><li><b>2.c4</b><span>Grab more space and pressure d5.</span></li><li><b>2.…e6</b><span>Black prepares ...d5 and opens the f8 bishop.</span></li><li><b>3.g3</b><span>The Catalan: prepare a fianchetto so the bishop rakes the long diagonal.</span></li><li><b>3.…d5</b><span>Black stakes out the center.</span></li><li><b>4.Bg2</b><span>The Catalan bishop: it presses through d5 toward b7 and a8.</span></li><li><b>4.…Be7</b><span>Black develops quietly.</span></li><li><b>5.Nf3</b><span>Develop and prepare to castle.</span></li><li><b>5.…O-O</b><span>Black castles.</span></li><li><b>6.O-O</b><span>King safety before the pawn fight.</span></li><li><b>6.…dxc4</b><span>Black takes the c4 pawn: the Open Catalan.</span></li><li><b>7.Qc2</b><span>Win the pawn back calmly with the queen.</span></li><li><b>7.…a6</b><span>Black hopes to hold the pawn with ...b5.</span></li><li><b>8.Qxc4</b><span>Take it back now, before ...b5 makes it hard.</span></li><li><b>8.…b5</b><span>Black gains space and kicks the queen.</span></li><li><b>9.Qc2</b><span>Retreat to a safe central square.</span></li><li><b>9.…Bb7</b><span>Black&#x27;s bishop contests your long diagonal.</span></li><li><b>10.Bf4</b><span>Develop the last minor piece to an active square, eyeing c7.</span></li></ol><h3>Closed Catalan</h3><ol class="moves-full"><li><b>1.d4</b><span>Take the center.</span></li><li><b>1.…Nf6</b><span>Black develops.</span></li><li><b>2.c4</b><span>Gain space.</span></li><li><b>2.…e6</b><span>Black opens the f8 bishop.</span></li><li><b>3.g3</b><span>The Catalan fianchetto.</span></li><li><b>3.…d5</b><span>Black takes the center.</span></li><li><b>4.Bg2</b><span>The bishop aims at d5 and b7.</span></li><li><b>4.…Be7</b><span>Black develops.</span></li><li><b>5.Nf3</b><span>Develop.</span></li><li><b>5.…O-O</b><span>Black castles.</span></li><li><b>6.O-O</b><span>Castle.</span></li><li><b>6.…Nbd7</b><span>The Closed Catalan: Black keeps the pawn chain instead of taking on c4.</span></li><li><b>7.Qc2</b><span>Support e4, the break that frees your position.</span></li><li><b>7.…c6</b><span>Black solidifies d5.</span></li><li><b>8.Nbd2</b><span>The knight backs up e4 and keeps c3 free.</span></li><li><b>8.…b6</b><span>Black prepares ...Bb7.</span></li><li><b>9.e4</b><span>The key break: claim the center and open lines for your pieces.</span></li></ol>
   </div>
 </article>
 </main>
 <footer class="footer"><span>TheoryBookChess: a free, interactive chess opening trainer.</span><span>Works on phones, tablets and desktops. Your progress stays in this browser.</span></footer>
-<script src="../assets/fx.js?v=79340523"></script><script src="../assets/engine.js?v=caa99110"></script><script src="../assets/openings.js?v=549add93"></script><script src="../assets/app.js?v=38665993"></script>
+<script src="../assets/fx.js?v=79340523"></script><script src="../assets/sfx.js?v=c264bbf0"></script><script src="../assets/engine.js?v=caa99110"></script><script src="../assets/openings.js?v=baafe7d6"></script><script src="../assets/app.js?v=d1f7b6fb"></script>
 </body></html>

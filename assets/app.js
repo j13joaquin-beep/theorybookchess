@@ -86,7 +86,13 @@
       });
     }
     flip() { this.orient = this.orient === 'w' ? 'b' : 'w'; this.layoutSquares(); this.set(this.state, { last: this.last, instant: true }); this.mark(); }
-    set(state, { last = null, instant = false } = {}) {
+    set(state, { last = null, instant = false, sound = false } = {}) {
+      const prev = this.state;
+      if (sound && last && prev && window.SFX) {
+        const after = state;
+        if (last.castle) SFX.castle(); else if (prev.b[last.to] || last.epc) SFX.capture(); else SFX.move();
+        if (window.Chess.inCheck(after)) SFX.check();
+      }
       this.state = state; this.last = last;
       const seen = new Set();
       if (instant || reduced) this.pcLayer.classList.add('instant');
@@ -294,7 +300,7 @@
         const m = C.find(cur(), san);
         push(m);
         board.clearMarks();
-        board.set(cur(), { last: m });
+        board.set(cur(), { last: m, sound: true });
         busy = false;
         if (ply >= moves().length) return finish();
         coach('neutral', 'Your move', mode === 'learn' ? why : '', `${sideName(user === 'w' ? 'b' : 'w')} played ${moveNo(ply - 1, san)}`);
@@ -314,7 +320,7 @@
       if (expected.from === m.from && expected.to === m.to) {
         push(expected); hintLevel = 0;
         board.clearMarks();
-        board.set(cur(), { last: expected });
+        board.set(cur(), { last: expected, sound: true });
         coach('good', 'Correct: ' + moveNo(ply - 1, want), why);
         renderList();
         advance();
@@ -323,7 +329,8 @@
       mistakes++;
       busy = true;
       const after = C.play(s, m);
-      board.set(after, { last: m });
+      board.set(after, { last: m, sound: true });
+      if (window.SFX) setTimeout(() => SFX.wrong(), 160);
       board.mark({ wrong: m.to });
       const note = bad && (bad[san] || bad[san.replace(/[+#]/, '')]);
       hintLevel = Math.max(hintLevel, 1);
@@ -365,6 +372,7 @@
         ? (mode === 'learn' ? 'No mistakes. Switch to Test mode and play it without the explanations.' : 'Clean run in test mode. This line is yours.')
         : `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'} this run. Play it again until it’s clean.`;
       coach('good', 'Line complete', text, op.lines[line].name);
+      if (window.SFX) SFX.done();
       $('.after').hidden = false;
       $('[data-act=next]').hidden = op.lines.length < 2;
       renderList();
@@ -437,6 +445,11 @@
     if (h) hero(h);
     thumbs();
     applyPrefs();
+    document.querySelectorAll('[data-sound-toggle]').forEach(btn => {
+      const sync = () => { const m = window.SFX ? SFX.muted : true; btn.setAttribute('aria-pressed', String(!m)); btn.setAttribute('aria-label', m ? 'Sound off. Turn sound on' : 'Sound on. Turn sound off'); btn.classList.toggle('off', m); };
+      sync();
+      btn.addEventListener('click', () => { if (!window.SFX) return; SFX.setMuted(!SFX.muted); sync(); if (!SFX.muted) setTimeout(() => SFX.move(), 60); });
+    });
     document.querySelectorAll('[data-settings-toggle]').forEach(sb => {
       const p = document.getElementById(sb.getAttribute('aria-controls'));
       const set = open => { sb.setAttribute('aria-expanded', open); p.hidden = !open; };

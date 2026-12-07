@@ -198,7 +198,7 @@ html[data-theme=ink] .sub .lvl { color: var(--ink); }
 /* ---------- small screens ---------- */
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .hero-board { width: min(100vw, calc(100svh - var(--bar) - 290px)); justify-self: center; }
+  .hero-board { width: min(100vw, calc(100svh - var(--bar) - 362px)); justify-self: center; }
   .hero-text { border-left: 0; border-top: 2px solid var(--rule); padding-top: 20px; padding-bottom: 20px; }
   .hero h1 { margin-top: 0; font-size: clamp(30px, 8.6vw, 44px); }
   .hero .lede { font-size: 15px; margin-top: 10px; }
@@ -230,7 +230,11 @@ html[data-theme=ink] .sub .lvl { color: var(--ink); }
   .swatches { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 360px) {
-  .logo { font-size: 13.5px; font-stretch: 100%; }
+  .logo { font-size: 13px; font-stretch: 100%; }
+  .topbar { padding: 0 12px; }
+  .theme-btn { padding: 5px 6px; }
+  .sound-btn { width: 30px; height: 30px; }
+  .nav-link .ic { width: 18px; height: 18px; }
   .topbar { gap: 8px; }
   .topbar nav { gap: 10px; font-size: 14px; }
 }
@@ -294,3 +298,71 @@ html[data-theme=ink] .mode-tag { color: var(--ink); }
 .coach .c-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .coach .c-next b { color: var(--ink); font-weight: 600; }
 .coach .c-next[hidden] { display: none; }
+
+/* ---------- icons ---------- */
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn .ic { width: 19px; height: 19px; margin-left: -2px; }
+.controls .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+.controls .icon-only .ic { margin: 0; }
+.nav-link { display: inline-flex; align-items: center; gap: 7px; }
+.nav-link .ic { width: 17px; height: 17px; opacity: .85; }
+.sound-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; background: none; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); }
+.sound-btn:hover { border-color: var(--muted); }
+.sound-btn .ic-off, .sound-btn.off .ic-on { display: none; }
+.sound-btn.off .ic-off { display: block; }
+.sound-btn.off { color: var(--muted); }
+@media (max-width: 700px) {
+  .nav-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav-link .ic { width: 20px; height: 20px; }
+  .sound-btn { width: 32px; height: 32px; }
+}
+
+/* ---------- home: three buttons ---------- */
+.hero .actions .btn { gap: 10px; }
+@media (max-width: 860px) {
+  .hero .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero .actions .btn:first-child { grid-column: 1 / -1; }
+  .hero .actions .btn { padding: 12px 10px; font-size: 14px; }
+}
+
+/* ---------- practice: eval bar, review, ratings ---------- */
+.board-wrap { display: grid; grid-template-columns: auto 1fr; }
+.evalbar { position: relative; width: 14px; --w: 50%; background: #1c1c1c; overflow: hidden; }
+.evalbar[hidden] { display: none; }
+.evalbar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--w); background: #f4f1ea; transition: height .5s cubic-bezier(.3,.8,.3,1); }
+.evalbar.flip::before { bottom: auto; top: 0; }
+.ev-num { position: absolute; left: 0; right: 0; text-align: center; font: 700 8px/1 Archivo, sans-serif; writing-mode: vertical-rl; transform: rotate(180deg); padding: 4px 0; bottom: 0; color: #1c1c1c; }
+.evalbar.black-ahead .ev-num { bottom: auto; top: 0; color: #f4f1ea; }
+.evalbar.flip .ev-num { bottom: auto; top: 0; }
+.evalbar.flip.black-ahead .ev-num { top: auto; bottom: 0; }
+.review-bar { display: none; align-items: center; gap: 6px; flex-wrap: wrap; }
+.reviewing .review-bar { display: flex; }
+.reviewing .game .controls, .reviewing .pause { display: none; }
+.review-bar button { background: var(--raise); border: 0; border-radius: 2px; min-width: 42px; padding: 10px 12px; font-size: 17px; font-weight: 700; }
+.review-bar button[data-act=rv-exit] { font-size: 15px; margin-left: auto; }
+.review-pos { min-width: 64px; text-align: center; font-size: 14px; color: var(--muted); }
+.game-list [data-ply] { cursor: default; }
+.game-list li span.at { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 2px; }
+.reviewing .game-list [data-ply] { cursor: pointer; }
+.perfs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+.perf { background: var(--raise); padding: 12px 14px; display: grid; gap: 2px; }
+.perf-who { font-size: 13px; color: var(--muted); }
+.perf-num { font-weight: 800; font-stretch: 120%; font-size: 30px; line-height: 1.05; }
+.perf-sub { font-size: 13px; color: var(--muted); }
+.perf-note { font-size: 12.5px !important; }
+.summary-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.summary-actions .btn { padding: 12px 16px; font-size: 15px; }
+
+/* ---------- puzzles ---------- */
+.pz-sub a { color: var(--ink); text-underline-offset: 3px; }
+.pz-done[hidden] { display: none; }
+.pz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.pz-head h2 { font-size: 17px; font-weight: 700; font-stretch: 110%; }
+.pz-count { font-size: 13px; color: var(--muted); }
+.pz-group + .pz-group { margin-top: 14px; }
+.pz-group h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.pz-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.pz-item { background: none; border: 1px solid var(--line); border-radius: 3px; padding: 7px 11px; font-size: 14px; color: var(--ink); }
+.pz-item:hover { border-color: var(--muted); }
+.pz-item.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pz-item.solved::before { content: '\2713'; color: var(--good); font-weight: 700; margin-right: 6px; }

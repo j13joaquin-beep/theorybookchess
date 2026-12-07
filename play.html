@@ -16,19 +16,20 @@
 <meta name="google-site-verification" content="YutSeCFAC0hM-NueQ_4YPt6oKrl_ncrKyfS_hCR8iJs">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23E8CFA0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%238A5A35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,700;62..125,800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=98f3dae4">
+<link rel="stylesheet" href="assets/style.css?v=e2ef3163">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('tempo-theme');if(t==='paper')t='blossom';document.documentElement.dataset.theme=['midnight','walnut','tournament','ink','cobalt','blossom'].indexOf(t)>-1?t:'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="logo" href="./" aria-label="TheoryBookChess home">TheoryBook<span>Chess</span></a>
-<nav aria-label="Main"><a href="openings/">Openings</a><a href="play.html" aria-current="page">Practice</a>
+<nav aria-label="Main"><a class="nav-link" href="openings/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Openings</span></a><a class="nav-link" href="play.html" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>Practice</span></a><a class="nav-link" href="puzzles.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V21H4z"/></svg><span>Puzzles</span></a>
+<button type="button" class="sound-btn" data-sound-toggle aria-pressed="true" aria-label="Sound on. Turn sound off"><svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg></button>
 <div class="theme-wrap"><button type="button" class="theme-btn" data-settings-toggle aria-expanded="false" aria-controls="theme-pop"><span class="swatch" data-current-swatch aria-hidden="true"></span><span class="lbl">Theme</span></button>
 <div class="theme-pop" id="theme-pop" hidden><div class="settings" data-settings></div></div></div></nav></header>
 <main id="main">
 <section class="trainer" data-play>
-  <div class="board-col"><div id="board" role="application" aria-label="Chess board"></div></div>
+  <div class="board-col"><div class="board-wrap"><div class="evalbar" hidden role="img" aria-label="Evaluation"><span class="ev-num">0.0</span></div><div id="board" role="application" aria-label="Chess board"></div></div></div>
   <div class="panel">
     <div class="setup">
       <h1>Practice vs Stockfish</h1>
@@ -46,6 +47,7 @@
         <div class="elo-row"><input type="range" id="elo" min="400" max="3000" step="50" value="1250"><output id="elo-out" for="elo"></output></div>
         <div class="elo-chips" role="group" aria-label="Strength presets"><button type="button" data-elo="800">Beginner</button><button type="button" data-elo="1250">Intermediate</button><button type="button" data-elo="1750">Advanced</button><button type="button" data-elo="2200">Master</button></div></div>
       <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
+      <label class="field eval-row check"><input type="checkbox" id="show-eval" checked> <span>Show the evaluation bar</span></label>
       <button type="button" class="btn" data-act="start">Start game</button>
     </div>
     <div class="game" hidden>
@@ -58,6 +60,16 @@
         <button type="button" data-act="back">Take back</button>
         <button type="button" data-act="restart">Restart</button>
         <button type="button" data-act="setup">New game</button>
+        <button type="button" data-act="finish"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>Finish &amp; review</button>
+        <button type="button" data-act="pgn" class="icon-only" aria-label="Download game as PGN" title="Download PGN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      </div>
+      <div class="review-bar">
+        <button type="button" data-act="rv-first" aria-label="First move">&laquo;</button>
+        <button type="button" data-act="rv-prev" aria-label="Previous move">&lsaquo;</button>
+        <span class="review-pos">0 / 0</span>
+        <button type="button" data-act="rv-next" aria-label="Next move">&rsaquo;</button>
+        <button type="button" data-act="rv-last" aria-label="Last move">&raquo;</button>
+        <button type="button" data-act="rv-exit">Done</button>
       </div>
       <div class="summary" hidden></div>
       <ol class="game-list" aria-label="Moves played"></ol>
@@ -66,5 +78,5 @@
 </section>
 </main>
 <footer class="footer"><span>Stockfish 19 runs in your browser (<a href="https://github.com/official-stockfish/Stockfish">source</a>, <a href="https://github.com/nmrugg/stockfish.js">web build</a>, <a href="assets/stockfish/Copying.txt">GPL-3 license</a>). Opening names from <a href="https://github.com/lichess-org/chess-openings">Lichess</a> (public domain).</span></footer>
-<script src="assets/fx.js?v=79340523"></script><script src="assets/engine.js?v=caa99110"></script><script src="assets/openings.js?v=549add93"></script><script src="assets/eco.js?v=dc66106a"></script><script src="assets/app.js?v=38665993"></script><script src="assets/play.js?v=3116285b"></script>
+<script src="assets/fx.js?v=79340523"></script><script src="assets/sfx.js?v=c264bbf0"></script><script src="assets/engine.js?v=caa99110"></script><script src="assets/openings.js?v=baafe7d6"></script><script src="assets/eco.js?v=c8dc6a9a"></script><script src="assets/app.js?v=d1f7b6fb"></script><script src="assets/play.js?v=581b47bf"></script>
 </body></html>
