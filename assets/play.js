@@ -103,8 +103,8 @@
      game's level (the Elo set for Stockfish). Fitted on three Chess.com reviews (264 to 2950). */
   const levelT = elo => Math.max(0, Math.min(1, (elo - 500) / 700));
   const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
-  /* Game rating from accuracy, anchored to Chess.com's game ratings (86.9% = 1250, 83.3% = 1000). */
-  const ratingFromAcc = acc => Math.max(100, Math.min(3200, Math.round((2993 - 699 * Math.log(Math.max(.5, 100 - acc))) / 10) * 10));
+  /* Game rating from accuracy: a log curve fitted to four Chess.com game ratings (100 to 1250). */
+  const ratingFromAcc = acc => Math.max(100, Math.min(3200, Math.round((3800 - 984 * Math.log(Math.max(.5, 100 - acc))) / 10) * 10));
   function grade(loss, isBest) {
     if (isBest || loss <= 0) return 'Best';
     if (loss <= .025) return 'Excellent';
@@ -652,8 +652,12 @@
     function perf(by) {
       const ms = G.log.filter(x => x.by === by && x.cpl !== undefined);
       if (ms.length < 5) return null;
-      const as = 4 - 2 * levelT(G.elo);   // lower levels: each lost bit of winning chance costs more accuracy
-      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * as * Math.max(0, x.wpl - .8)) - 3.1669)), 0) / ms.length;
+      // per-move accuracy, then half plain average and half harmonic mean, so big mistakes weigh more
+      const as = 2 - levelT(G.elo);
+      const per = ms.map(x => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * as * Math.max(0, x.wpl - .8)) - 3.1669)));
+      const mean = per.reduce((a, v) => a + v, 0) / per.length;
+      const harm = per.length / per.reduce((a, v) => a + 1 / Math.max(v, 10), 0);
+      const acc = (mean + harm) / 2;
       return { acc: Math.round(acc * 10) / 10, rating: ratingFromAcc(acc), n: ms.length };
     }
     function gradeRows() {
