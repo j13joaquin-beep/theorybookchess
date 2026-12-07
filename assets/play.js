@@ -211,7 +211,7 @@
       const rows = [];
       for (let i = 0; i < G.log.length; i += 2) {
         const a = G.log[i], b = G.log[i + 1];
-        const cell = (x, ply) => x ? `<span class="${x.by === 'me' ? 'mine' : 'theirs'}" data-ply="${ply}">${esc(x.san)}${G.over ? (x.by === 'me' || G.reviewing ? badge(x.rgrade) : '') : (x.by === 'me' && G.mode !== 'free' ? badge(x.grade) : '')}</span>` : '<span></span>';
+        const cell = (x, ply) => x ? `<span class="${x.by === 'me' ? 'mine' : 'theirs'}" data-ply="${ply}">${esc(x.san)}${G.over ? (x.by === 'me' || G.reviewing ? badge(x.rgrade) + (x.deepChanged ? '<i class="chg" title="Changed by the deep analysis"></i>' : '') : '') : (x.by === 'me' && G.mode !== 'free' ? badge(x.grade) : '')}</span>` : '<span></span>';
         rows.push(`<li><b>${i / 2 + 1}.</b>${cell(a, i + 1)}${cell(b, i + 2)}</li>`);
       }
       ol.innerHTML = rows.join('') || '<li class="empty">Your moves and their grades appear here.</li>';
@@ -319,32 +319,51 @@
     }
 
     /* ---------- deep review after the game ---------- */
+    window.__tbcGame = () => G;   // for debugging in the browser console
     async function deepReview() {
       if (!G || G.deepDone || G.deepRunning) return;
-      G.deepRunning = true;
-      const tok = G.token, n = G.hist.length, D = hq() ? 18 : 16, cap = hq() ? 4000 : 2500, ev = [];
-      await Promise.allSettled(G.evals.filter(Boolean));
-      if (tok !== G.token) return;
-      analyst.newGame();
-      for (let i = 0; i < n; i++) {
+      G.deepRunning = true; G.deepChanged = 0; G.deepError = null;
+      const tok = G.token, n = G.hist.length, D = hq() ? 18 : 16, cap = hq() ? 4000 : 2500;
+      try {
+        await Promise.allSettled(G.evals.filter(Boolean));
         if (tok !== G.token) return;
-        deepProgress(i, n);
-        const pos = G.hist[i];
-        if (!C.moves(pos).length) { ev[i] = Promise.resolve(MATED(pos)); continue; }
-        ev[i] = Promise.resolve(norm(await analyst.search(C.fen(pos), `depth ${D} movetime ${cap}`, { MultiPV: 2 })));
+        analyst.newGame();
+        for (let i = 0; i < n; i++) {
+          if (tok !== G.token) return;
+          deepProgress(i, n);
+          const pos = G.hist[i];
+          const ev = !C.moves(pos).length ? MATED(pos) : norm(await analyst.search(C.fen(pos), `depth ${D} movetime ${cap}`, { MultiPV: 2 }));
+          if (tok !== G.token) return;
+          G.evals[i] = Promise.resolve(ev);
+          // as soon as both sides of a move are re-checked, re-grade it and show the result
+          if (i > 0) {
+            const e = G.log[i - 1], old = e.rgrade;
+            await gradeMove(i - 1);
+            if (tok !== G.token) return;
+            if (old !== e.rgrade) { G.deepChanged++; e.deepChanged = true; }
+            liveUpdate(i, n);
+          }
+        }
+        G.deepDone = true;
+      } catch (err) {
+        G.deepError = (err && err.message) || String(err);
+        console.error('Deep analysis stopped', err);
+      } finally {
+        if (tok === G.token) { G.deepRunning = false; summary(); renderMoves(); if (G.reviewing) review(R); }
       }
-      if (tok !== G.token) return;
-      G.evals = ev;
-      G.log.forEach(e => { e.wpl = undefined; });
-      for (let i = 0; i < G.log.length; i++) await gradeMove(i);
-      if (tok !== G.token) return;
-      G.deepDone = true; G.deepRunning = false;
-      summary(); renderMoves(); if (G.reviewing) review(R);
+    }
+    /* Refresh the grade table and move list while the deep pass runs, without rebuilding the buttons. */
+    function liveUpdate(i, n) {
+      const t = $('.summary .grades tbody');
+      if (t) t.innerHTML = gradeRows();
+      renderMoves();
+      if (G.reviewing && R === i) review(R);
+      deepProgress(i, n);
     }
     function deepProgress(i, n) {
       const el = $('.deep'); if (!el) return;
-      el.querySelector('span').textContent = `Deep analysis: position ${i + 1} of ${n}`;
-      el.querySelector('i').style.width = Math.round(i / n * 100) + '%';
+      el.querySelector('span').textContent = `Deep analysis: position ${i + 1} of ${n}${G.deepChanged ? `, ${G.deepChanged} grade${G.deepChanged === 1 ? '' : 's'} updated so far` : ''}`;
+      el.querySelector('i').style.width = Math.round((i + 1) / n * 100) + '%';
     }
 
     /* ---------- evaluation bar ---------- */
@@ -626,17 +645,22 @@
       const rating = Math.max(100, Math.min(3200, Math.round(3100 * Math.exp(-0.01 * acpl) / 10) * 10));
       return { acc: Math.round(acc), rating, n: ms.length };
     }
-    function summary() {
+    function gradeRows() {
       const order = ['Book', 'Great', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Miss', 'Mistake', 'Blunder'];
       const cnt = (by, g) => G.log.filter(x => x.by === by && x.rgrade === g).length;
-      const rows = order.filter(g => cnt('me', g) || cnt('bot', g)).map(g => `<tr><td>${badge(g)}</td><td>${cnt('me', g)}</td><td>${cnt('bot', g)}</td></tr>`).join('');
+      return order.filter(g => cnt('me', g) || cnt('bot', g)).map(g => `<tr><td>${badge(g)}</td><td>${cnt('me', g)}</td><td>${cnt('bot', g)}</td></tr>`).join('');
+    }
+    function summary() {
+      const rows = gradeRows();
       const n = openingName(G.hist), you = perf('me'), sf = perf('bot');
       const card = (who, p, extra) => `<div class="perf"><span class="perf-who">${who}</span>${p ? `<span class="perf-num">${p.rating}</span><span class="perf-sub">game rating, ${p.acc}% accuracy${extra}</span>` : '<span class="perf-sub">Not enough moves to rate yet</span>'}</div>`;
       const depth = hq() ? 18 : 16;
       $('.summary').hidden = false;
       $('.summary').innerHTML = `<h2>${esc(G.result || 'Game summary')}</h2>
         <p>${n ? `Opening: ${esc(n.name)}.` : ''}</p>
-        ${G.deepDone ? '' : `<div class="deep"><span>Deep analysis starting…</span><div class="deep-bar"><i></i></div></div>`}
+        ${G.deepError ? `<p class="deep-note bad">Deep analysis stopped (${esc(G.deepError)}). These results are from the in-game analysis.</p>`
+          : G.deepDone ? `<p class="deep-note">Deep analysis complete: ${G.deepChanged ? `${G.deepChanged} grade${G.deepChanged === 1 ? '' : 's'} changed from the in-game check (marked with a dot in the move list)` : 'it agreed with every in-game grade'}.</p>`
+          : `<div class="deep"><span>Deep analysis starting…</span><div class="deep-bar"><i></i></div></div>`}
         <div class="perfs">${card('You', you, '')}${card('Stockfish', sf, `, set to ${G.elo}`)}</div>
         <p class="perf-note">${G.deepDone ? `Every position checked by Stockfish at depth ${depth}${hq() ? ' with the full engine' : ''}.` : 'Preliminary: these update when the deep analysis finishes.'} Game ratings are estimates from how accurate each side was.</p>
         ${rows ? `<table class="grades"><thead><tr><th></th><th>You</th><th>Stockfish</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
