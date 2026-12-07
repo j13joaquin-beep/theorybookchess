@@ -95,11 +95,13 @@
   /* Winning chances from an evaluation. The steepness, the grade cutoffs below and the accuracy
      penalty were calibrated against a Chess.com review of the same game. */
   const wp = cp => 1 / (1 + Math.exp(-0.0055 * Math.max(-2000, Math.min(2000, cp))));
-  /* Best = Stockfish's own top move; the rest by lost winning chances. */
+  /* Best = Stockfish's top move, or any move that gives up almost nothing (when several moves are
+     equally good, which one Stockfish reports is chance). The rest by lost winning chances.
+     Calibrated against Chess.com reviews of two games. */
   function grade(loss, isBest) {
-    if (isBest) return 'Best';
-    if (loss <= .015) return 'Excellent';
-    if (loss <= .05) return 'Good';
+    if (isBest || loss <= .004) return 'Best';
+    if (loss <= .025) return 'Excellent';
+    if (loss <= .06) return 'Good';
     if (loss <= .08) return 'Inaccuracy';
     if (loss <= .25) return 'Mistake';
     return 'Blunder';
@@ -304,8 +306,8 @@
       // Great: the only good move, in a position that isn't already decided
       if (isBest && a.second !== null && before - wp(a.second) >= .10 && after >= .25 && after <= .97 && !capture) g = 'Great';
       // Miss: the opponent just erred and this move didn't take advantage
-      if (!isBest && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .25) g = 'Miss';
-      if (e.book && loss <= .05) g = 'Book';
+      if (g !== 'Best' && g !== 'Great' && prev && prev.wpl !== undefined && prev.wpl >= 10 && loss >= .10 && after >= .25) g = 'Miss';
+      if (e.book && loss <= .06) g = 'Book';
       return { g, loss, isBest, cpl: Math.max(0, clampCp(a.score) - clampCp(-b.score)) };
     }
     async function gradeMove(i) {
@@ -641,7 +643,7 @@
       const ms = G.log.filter(x => x.by === by && x.cpl !== undefined);
       if (ms.length < 5) return null;
       const acpl = ms.reduce((a, x) => a + Math.min(x.cpl, 600), 0) / ms.length;
-      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * 2 * x.wpl) - 3.1669)), 0) / ms.length;
+      const acc = ms.reduce((a, x) => a + Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * 2 * Math.max(0, x.wpl - .8)) - 3.1669)), 0) / ms.length;
       const rating = Math.max(100, Math.min(3200, Math.round(3100 * Math.exp(-0.01 * acpl) / 10) * 10));
       return { acc: Math.round(acc), rating, n: ms.length };
     }
