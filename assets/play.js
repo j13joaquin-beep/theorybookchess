@@ -101,7 +101,6 @@
     hqLoad.catch(() => { hqLoad = null; });
     return hqLoad;
   }
-  async function forgetHQ() { try { await (await caches.open(ENGINE_CACHE)).delete(HQ_URL); } catch (e) {} hqLoad = null; }
 
   /* ---------- helpers ---------- */
   /* Winning chances from an evaluation. The steepness, the grade cutoffs below and the accuracy
@@ -219,21 +218,15 @@
       root.querySelectorAll('.mode-help').forEach(p => p.hidden = p.dataset.for !== mode);
     }
     sel.addEventListener('change', syncSetup);
-    const hqBox = $('#hq'), hqStatus = $('.hq-status');
-    hqBox.checked = hq();
-    const saved = () => { hqStatus.innerHTML = 'Saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>'; };
-    const fetchHQ = () => prefetchHQ(f => { hqStatus.textContent = `Downloading the engine: ${Math.round(f * 100)}%`; })
-      .then(saved).catch(() => { hqStatus.textContent = 'Download failed. Check your connection and try again.'; });
-    hqBox.addEventListener('change', () => {
-      try { localStorage.setItem('tbc-hq', hqBox.checked ? '1' : '0'); } catch (e) {}
-      if (hqBox.checked) fetchHQ(); else hqStored().then(ok => { hqStatus.innerHTML = ok ? 'Still saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>' : ''; });
-    });
-    hqStatus.addEventListener('click', e => {
-      if (!e.target.closest('[data-act=hq-forget]')) return;
-      forgetHQ().then(() => { hqBox.checked = false; try { localStorage.setItem('tbc-hq', '0'); } catch (x) {} hqStatus.textContent = 'Removed from this device.'; });
-    });
-    // once the engine is saved, High accuracy stays on by default
-    hqStored().then(ok => { if (ok && localStorage.getItem('tbc-hq') !== '0') { hqBox.checked = true; try { localStorage.setItem('tbc-hq', '1'); } catch (e) {} } if (hqBox.checked) fetchHQ(); else if (ok) hqStatus.innerHTML = 'Still saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>'; });
+    /* High accuracy: one checkbox until the full engine is saved on this device, then it is always used
+       and the option disappears. */
+    const hqRow = $('.hq-row'), hqBox = $('#hq'), hqStatus = $('.hq-status');
+    const setHQ = v => { try { localStorage.setItem('tbc-hq', v ? '1' : '0'); } catch (e) {} };
+    const fetchHQ = () => prefetchHQ(f => { hqStatus.textContent = `Downloading: ${Math.round(f * 100)}%`; })
+      .then(() => { setHQ(true); hqRow.hidden = true; })
+      .catch(() => { hqStatus.textContent = 'Download failed. Check your connection and try again.'; hqBox.checked = false; setHQ(false); });
+    hqBox.addEventListener('change', () => { setHQ(hqBox.checked); if (hqBox.checked) fetchHQ(); else hqStatus.textContent = ''; });
+    hqStored().then(ok => { if (ok) { setHQ(true); hqRow.hidden = true; } else if (hq()) { hqBox.checked = true; fetchHQ(); } });
     if (q.get('opening') && OPS.some(o => o.slug === q.get('opening'))) sel.value = q.get('opening');
     if (['free', 'coach', 'test', 'friend'].includes(q.get('mode'))) mode = q.get('mode') === 'coach' || q.get('mode') === 'friend' ? q.get('mode') : 'free';   // old ?mode=test links open Test (no coaching)
     root.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
@@ -300,7 +293,7 @@
       const friend = mode === 'friend';
       const op = friend ? null : OPS.find(o => o.slug === sel.value) || null;
       const me = friend ? 'w' : op ? op.side : color === 'random' ? (Math.random() < .5 ? 'w' : 'b') : color;
-      G = { op, me, mode, elo: friend ? 1500 : +elo.value, showGrades: friend && $('#show-grades').checked, flipEach: friend && $('#flip-each').checked, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
+      G = { op, me, mode, elo: friend ? 1500 : +elo.value, showGrades: friend && $('#show-grades').checked, flipEach: friend, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
         over: false, busy: false, paused: false, leftLine: false, bookOver: false, lineDone: false, hint: 0, pre: null, keys: [C.key(C.start())], half: [0], evals: [] };
       bot.newGame(); analyst.newGame();
       if (board.orient !== me) board.flip();
@@ -828,7 +821,7 @@
         if (hq()) {
           b.disabled = true;
           const was = b.innerHTML; if (a === 'start') b.textContent = 'Loading high accuracy engine…';
-          prefetchHQ().then(() => start()).catch(() => { hqStatus.textContent = 'Download failed. Playing with the standard engine.'; try { localStorage.setItem('tbc-hq', '0'); } catch (e) {} hqBox.checked = false; start(); })
+          prefetchHQ().then(() => start()).catch(() => { hqStatus.textContent = 'Download failed. Playing with the standard engine.'; setHQ(false); hqBox.checked = false; start(); })
             .finally(() => { b.disabled = false; b.innerHTML = was; });
         } else start();
       }
