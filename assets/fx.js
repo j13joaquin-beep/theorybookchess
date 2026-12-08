@@ -15,18 +15,23 @@
   }
 
 
-  /* Rain that lands on the chessboard: each drop makes a little crown splash, then leaves a bead of
-     water on the square that slowly shrinks away. Drawn on the top layer, never blocks clicks. */
+  /* Rain that lands on the chessboard: each drop falls onto a square, bursts with a flash and rings,
+     and throws droplets outward that land around it. Drawn on the top layer, never blocks clicks. */
   function boardRain(rate, tint) {
-    const hits = [], beads = [];
+    // each drop: falls onto a square, bursts, and throws droplets outward that land around it
+    const falling = [], hits = [], bits = [], dots = [];
     let acc = 0;
-    const SPAN = .75;
-    const drop = (g, x, y, r, a) => {
+    const FALL = .16;
+    const bead = (g, x, y, r, a) => {
       g.globalAlpha = a;
       const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-      gr.addColorStop(0, 'rgba(255,255,255,.98)'); gr.addColorStop(.35, `rgba(${tint},.75)`); gr.addColorStop(1, `rgba(${tint},.4)`);
+      gr.addColorStop(0, 'rgba(255,255,255,.98)'); gr.addColorStop(.35, `rgba(${tint},.8)`); gr.addColorStop(1, `rgba(${tint},.45)`);
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(15, 35, 70, .45)'; g.lineWidth = .8; g.stroke();
+      g.strokeStyle = 'rgba(15, 35, 70, .5)'; g.lineWidth = .8; g.stroke();
+    };
+    const ring = (g, x, y, R, a, w) => {
+      g.globalAlpha = a * .6; g.strokeStyle = 'rgb(18, 48, 96)'; g.lineWidth = w + 1.2; g.beginPath(); g.ellipse(x, y + .8, R, R * .42, 0, 0, TAU); g.stroke();
+      g.globalAlpha = a; g.strokeStyle = `rgb(${tint})`; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, R, R * .42, 0, 0, TAU); g.stroke();
     };
     return (dt, g) => {
       const boards = [...document.querySelectorAll('.board')].map(e => e.getBoundingClientRect()).filter(r => r.width > 60 && r.bottom > 0 && r.top < H);
@@ -34,38 +39,54 @@
         acc += dt * rate;
         while (acc >= 1) {
           acc--;
-          const r = boards[Math.random() * boards.length | 0], x = rnd(r.left + 6, r.right - 6), y = rnd(r.top + 6, r.bottom - 6), s = rnd(.8, 1.35);
-          hits.push({ x, y, s, life: 0, bits: Array.from({ length: 8 + (Math.random() * 6 | 0) }, () => { const an = rnd(0, TAU); const v = rnd(40, 105) * s; return { vx: Math.cos(an) * v, vy: Math.sin(an) * v * .55 - rnd(70, 140) * s, r: rnd(1.6, 2.8) * s }; }) });
-          if (Math.random() < .6) beads.push({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), r: rnd(2.6, 5.2), life: 0, span: rnd(2.5, 5) });
+          const r = boards[Math.random() * boards.length | 0];
+          falling.push({ x: rnd(r.left + 10, r.right - 10), y: rnd(r.top + 10, r.bottom - 10), s: rnd(.85, 1.35), life: 0 });
         }
       }
-      if (beads.length > 80) beads.splice(0, beads.length - 80);
-      for (let i = beads.length - 1; i >= 0; i--) {
-        const b = beads[i]; b.life += dt;
-        if (b.life > b.span) { beads.splice(i, 1); continue; }
-        const k = 1 - b.life / b.span;
-        drop(g, b.x, b.y, b.r * (.55 + .45 * k), .9 * Math.min(1, k * 2));
+      // 1. the drop coming down, with a short streak, getting bigger as it nears the board
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i]; f.life += dt;
+        const k = Math.min(1, f.life / FALL), y = f.y - (1 - k) * 90, r = (2.2 + k * 1.6) * f.s;
+        const gr = g.createLinearGradient(f.x, y - 26 * f.s, f.x, y);
+        gr.addColorStop(0, `rgba(${tint},0)`); gr.addColorStop(1, `rgba(${tint},.8)`);
+        g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = r * .9; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(f.x, y - 26 * f.s); g.lineTo(f.x, y); g.stroke();
+        bead(g, f.x, y, r, .95);
+        if (k >= 1) {
+          falling.splice(i, 1);
+          hits.push({ x: f.x, y: f.y, s: f.s, life: 0 });
+          // 2. the burst: droplets fly outward across the board in every direction, popping up and falling back
+          const n = 9 + (Math.random() * 6 | 0);
+          for (let j = 0; j < n; j++) {
+            const an = (j / n) * TAU + rnd(-.25, .25), v = rnd(55, 150) * f.s;
+            bits.push({ x: f.x, y: f.y, vx: Math.cos(an) * v, vy: Math.sin(an) * v * .45, z: 0, vz: rnd(70, 170) * f.s, r: rnd(1.3, 2.6) * f.s });
+          }
+        }
       }
+      // 3. impact: a flash, a crown ring and a slower wake ring spreading over the square
       for (let i = hits.length - 1; i >= 0; i--) {
         const h = hits[i]; h.life += dt;
-        if (h.life > SPAN) { hits.splice(i, 1); continue; }
-        const k = h.life / SPAN, e = 1 - Math.pow(1 - k, 3);
-        // the impact: a bright burst, then a crown and a wake ring spreading over the square
-        if (h.life < .09) { g.globalAlpha = .85 * (1 - h.life / .09); g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(h.x, h.y, 5 * h.s, 2.6 * h.s, 0, 0, TAU); g.fill(); }
-        const R = (4 + e * 26) * h.s;
-        g.globalAlpha = .55 * (1 - k); g.strokeStyle = 'rgb(18, 48, 96)'; g.lineWidth = 3.6 * (1 - k * .6);
-        g.beginPath(); g.ellipse(h.x, h.y + .8, R, R * .42, 0, 0, TAU); g.stroke();
-        g.globalAlpha = .95 * (1 - k); g.strokeStyle = `rgb(${tint})`; g.lineWidth = 2.4 * (1 - k * .6);
-        g.beginPath(); g.ellipse(h.x, h.y, R, R * .42, 0, 0, TAU); g.stroke();
-        g.globalAlpha = .7 * (1 - k); g.strokeStyle = '#FFFFFF'; g.lineWidth = 1;
-        g.beginPath(); g.ellipse(h.x, h.y - .8, R * .96, R * .4, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
-        if (k > .15) { const R2 = (e - .15) * 18 * h.s; g.globalAlpha = .55 * (1 - k); g.strokeStyle = `rgb(${tint})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(h.x, h.y, R2, R2 * .42, 0, 0, TAU); g.stroke(); }
-        // droplets thrown up in a crown and falling back
-        for (const b of h.bits) {
-          const tt = h.life, bx = h.x + b.vx * tt, by = h.y + b.vy * tt + 330 * tt * tt;
-          if (by > h.y + 3) continue;
-          drop(g, bx, by, b.r * (1 - k * .4), 1 - k * .7);
-        }
+        if (h.life > .7) { hits.splice(i, 1); continue; }
+        const k = h.life / .7, e = 1 - Math.pow(1 - k, 3);
+        if (h.life < .1) { g.globalAlpha = .9 * (1 - h.life / .1); g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(h.x, h.y, 7 * h.s, 3.4 * h.s, 0, 0, TAU); g.fill(); }
+        ring(g, h.x, h.y, (3 + e * 28) * h.s, .95 * (1 - k), 2.6 * (1 - k * .6));
+        if (k > .2) ring(g, h.x, h.y, (e - .2) * 18 * h.s, .6 * (1 - k), 1.3);
+      }
+      // 4. the droplets in flight, each landing as a tiny bead with its own little ripple
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i];
+        b.x += b.vx * dt; b.y += b.vy * dt; b.vz -= 520 * dt; b.z += b.vz * dt;
+        if (b.z <= 0 && b.vz < 0) { dots.push({ x: b.x, y: b.y, r: b.r * .6, life: 0, span: rnd(.5, 1.1) }); bits.splice(i, 1); continue; }
+        g.globalAlpha = .35; g.fillStyle = 'rgb(18, 48, 96)'; g.beginPath(); g.ellipse(b.x, b.y, b.r * .7, b.r * .3, 0, 0, TAU); g.fill();   // shadow on the board
+        bead(g, b.x, b.y - b.z, b.r, .95);
+      }
+      if (dots.length > 160) dots.splice(0, dots.length - 160);
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i]; d.life += dt;
+        if (d.life > d.span) { dots.splice(i, 1); continue; }
+        const k = d.life / d.span;
+        if (k < .5) ring(g, d.x, d.y, 2 + k * 10, .5 * (1 - k * 2), .9);
+        bead(g, d.x, d.y, d.r * (1 - k * .5), .85 * (1 - k));
       }
       g.globalAlpha = 1;
     };
