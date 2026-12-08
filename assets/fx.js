@@ -22,19 +22,16 @@
     const falling = [], hits = [], bits = [], dots = [];
     let acc = 0;
     const FALL = .16;
-    const bead = (g, x, y, r, a) => {
-      g.globalAlpha = a;
-      const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-      gr.addColorStop(0, 'rgba(255,255,255,.98)'); gr.addColorStop(.35, `rgba(${tint},.8)`); gr.addColorStop(1, `rgba(${tint},.45)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(15, 35, 70, .5)'; g.lineWidth = .8; g.stroke();
-    };
+    const beadImg = beadSprite(tint), dropImg = dropSprite(tint);
+    const bead = (g, x, y, r, a) => { g.globalAlpha = a; g.drawImage(beadImg, x - r, y - r, r * 2, r * 2); };
+    let boards = [], seen = 0;
     const ring = (g, x, y, R, a, w) => {
       g.globalAlpha = a * .6; g.strokeStyle = 'rgb(18, 48, 96)'; g.lineWidth = w + 1.2; g.beginPath(); g.ellipse(x, y + .8, R, R * .42, 0, 0, TAU); g.stroke();
       g.globalAlpha = a; g.strokeStyle = `rgb(${tint})`; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, R, R * .42, 0, 0, TAU); g.stroke();
     };
     return (dt, g) => {
-      const boards = [...document.querySelectorAll('.board')].map(e => e.getBoundingClientRect()).filter(r => r.width > 60 && r.bottom > 0 && r.top < H);
+      seen -= dt;
+      if (seen <= 0) { seen = .25; boards = [...document.querySelectorAll('.board')].map(e => e.getBoundingClientRect()).filter(r => r.width > 60 && r.bottom > 0 && r.top < H); }
       if (boards.length) {
         acc += dt * rate;
         while (acc >= 1) {
@@ -47,11 +44,7 @@
       for (let i = falling.length - 1; i >= 0; i--) {
         const f = falling[i]; f.life += dt;
         const k = Math.min(1, f.life / FALL), y = f.y - (1 - k) * 90, r = (2.2 + k * 1.6) * f.s;
-        const gr = g.createLinearGradient(f.x, y - 26 * f.s, f.x, y);
-        gr.addColorStop(0, `rgba(${tint},0)`); gr.addColorStop(1, `rgba(${tint},.8)`);
-        g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = r * .9; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(f.x, y - 26 * f.s); g.lineTo(f.x, y); g.stroke();
-        bead(g, f.x, y, r, .95);
+        g.globalAlpha = .95; g.drawImage(dropImg, f.x - r, y - 30 * f.s, r * 2, 30 * f.s + r);
         if (k >= 1) {
           falling.splice(i, 1);
           hits.push({ x: f.x, y: f.y, s: f.s, life: 0 });
@@ -76,10 +69,13 @@
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i];
         b.x += b.vx * dt; b.y += b.vy * dt; b.vz -= 520 * dt; b.z += b.vz * dt;
-        if (b.z <= 0 && b.vz < 0) { dots.push({ x: b.x, y: b.y, r: b.r * .6, life: 0, span: rnd(.5, 1.1) }); bits.splice(i, 1); continue; }
-        g.globalAlpha = .35; g.fillStyle = 'rgb(18, 48, 96)'; g.beginPath(); g.ellipse(b.x, b.y, b.r * .7, b.r * .3, 0, 0, TAU); g.fill();   // shadow on the board
-        bead(g, b.x, b.y - b.z, b.r, .95);
+        if (b.z <= 0 && b.vz < 0) { dots.push({ x: b.x, y: b.y, r: b.r * .6, life: 0, span: rnd(.5, 1.1) }); bits.splice(i, 1); }
       }
+      // all the droplets' shadows in one fill, then the droplets
+      g.globalAlpha = .35; g.fillStyle = 'rgb(18, 48, 96)'; g.beginPath();
+      for (const b of bits) { g.moveTo(b.x + b.r * .7, b.y); g.ellipse(b.x, b.y, b.r * .7, b.r * .3, 0, 0, TAU); }
+      g.fill();
+      for (const b of bits) bead(g, b.x, b.y - b.z, b.r, .95);
       if (dots.length > 160) dots.splice(0, dots.length - 160);
       for (let i = dots.length - 1; i >= 0; i--) {
         const d = dots[i]; d.life += dt;
@@ -105,8 +101,7 @@
         for (let i = bits.length - 1; i >= 0; i--) {
           const b = bits[i]; b.life += dt; b.vy += 720 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
           if (b.y > floor + 1 || b.life > 1) { if (b.vy > 0 && b.r > 1.6 && Math.random() < .5) rings.push({ x: b.x, y: floor, life: .3, s: .5 }); bits.splice(i, 1); continue; }
-          ctx.globalAlpha = .85; ctx.fillStyle = `rgba(${tint},1)`; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * .8, b.r * 1.2, Math.atan2(b.vy, b.vx) + Math.PI / 2, 0, TAU); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(b.x - b.r * .25, b.y - b.r * .3, b.r * .35, 0, TAU); ctx.fill();
+          ctx.globalAlpha = .9; ctx.drawImage(beadSprite(tint), b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
         }
         ctx.strokeStyle = `rgba(${tint},1)`; ctx.lineWidth = 1.3;
         for (let i = rings.length - 1; i >= 0; i--) {
@@ -120,15 +115,39 @@
     };
   }
   /* One falling raindrop: a fading streak behind a rounded blue head with a bright glint. */
-  function rainDrop(x, y, L, z, wind, tint) {
-    const r = 1.5 + z * 1.4;
-    const g = ctx.createLinearGradient(x, y - L, x, y);
-    g.addColorStop(0, `rgba(${tint},0)`); g.addColorStop(1, `rgba(${tint},${.35 + .4 * z})`);
-    ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = r * .9; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x - L * wind, y - L); ctx.lineTo(x, y); ctx.stroke();
-    ctx.globalAlpha = .55 + .4 * z; ctx.fillStyle = `rgb(${tint})`;
-    ctx.beginPath(); ctx.ellipse(x, y, r * .8, r * 1.15, -wind, 0, TAU); ctx.fill();
-    ctx.globalAlpha = .9 * z; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x - r * .25, y - r * .35, r * .3, 0, TAU); ctx.fill();
+  /* Drops and beads are drawn once into small images and then stamped, which is far cheaper than
+     building gradients for every drop on every frame. */
+  const dropCache = {}, beadCache = {};
+  function dropSprite(tint) {
+    if (dropCache[tint]) return dropCache[tint];
+    const c = document.createElement('canvas'); c.width = 12; c.height = 72;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, `rgba(${tint},0)`); gr.addColorStop(1, `rgba(${tint},.8)`);
+    g.strokeStyle = gr; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(6, 2); g.lineTo(6, 64); g.stroke();
+    g.fillStyle = `rgb(${tint})`; g.beginPath(); g.ellipse(6, 64, 3.4, 5, 0, 0, TAU); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(5, 62.4, 1.3, 0, TAU); g.fill();
+    return (dropCache[tint] = c);
+  }
+  function beadSprite(tint) {
+    if (beadCache[tint]) return beadCache[tint];
+    const c = document.createElement('canvas'); c.width = c.height = 34;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(13, 12, 1.5, 17, 17, 15);
+    gr.addColorStop(0, 'rgba(255,255,255,.98)'); gr.addColorStop(.35, `rgba(${tint},.8)`); gr.addColorStop(1, `rgba(${tint},.45)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(17, 17, 15, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(15, 35, 70, .5)'; g.lineWidth = 2; g.stroke();
+    return (beadCache[tint] = c);
+  }
+  /* Draw a whole shower of drops. The wind's slant is one shear transform for all of them, so each
+     drop is a single image stamp (no per-drop rotation). */
+  function rainShower(drops, wind, tint) {
+    const img = dropSprite(tint);
+    ctx.setTransform(dpr, 0, -wind * dpr, dpr, 0, 0);
+    for (const d of drops) {
+      const z = d.z, w = 4 + z * 4, h = d.l * z + w * .9;
+      ctx.globalAlpha = .45 + .5 * z;
+      ctx.drawImage(img, d.x + wind * d.y - w / 2, d.y - h + w * .5, w, h);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   /* A bank of soft clouds drifting across the top of the screen. */
   function cloudBank(colors, count, reach) {
@@ -343,17 +362,17 @@
       const clouds = cloudBank([['58, 74, 102', .6], ['92, 112, 148', .5], ['140, 162, 196', .32]], 18, .2);
       const fs = floorSplash('150, 205, 255');
       const mk = init => ({ x: rnd(-W * .2, W), y: init ? rnd(-H, H) : rnd(-120, -10), v: rnd(620, 900), z: rnd(.45, 1), l: rnd(16, 30) });
-      const drops = Array.from({ length: Math.round(W * H / 4200) }, () => mk(true));
+      const drops = Array.from({ length: Math.min(420, Math.round(W * H / 4200)) }, () => mk(true));
+      const pud = ctx.createLinearGradient(0, H - 70, 0, H); pud.addColorStop(0, 'rgba(118, 182, 245, 0)'); pud.addColorStop(1, 'rgba(118, 182, 245, .16)');
       const fn = dt => {
         const floor = H - 8, wind = .12;
-        const pud = ctx.createLinearGradient(0, H - 70, 0, H); pud.addColorStop(0, 'rgba(118, 182, 245, 0)'); pud.addColorStop(1, 'rgba(118, 182, 245, .16)');
         ctx.globalAlpha = 1; ctx.fillStyle = pud; ctx.fillRect(0, H - 70, W, 70);
         clouds(dt);
         for (const d of drops) {
           d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
           if (d.y >= floor) { if (Math.random() < .8) fs.hit(d.x, floor - rnd(0, 5), d.z); Object.assign(d, mk(false)); }
-          rainDrop(d.x, d.y, d.l * d.z, d.z, wind, tint);
         }
+        rainShower(drops, wind, tint);
         fs.draw(dt, floor);
         ctx.globalAlpha = 1;
       };
@@ -368,7 +387,7 @@
       const tint = '118, 182, 245';
       const fs = floorSplash('150, 205, 255');
       const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(760, 1050), l: rnd(18, 32), z: rnd(.45, 1) });
-      const drops = Array.from({ length: Math.round(W * H / 4000) }, () => mkDrop(true));
+      const drops = Array.from({ length: Math.min(420, Math.round(W * H / 4000)) }, () => mkDrop(true));
       // trees: a few recursive silhouettes along the bottom, plus grass
       const grow = (len, depth) => ({ len, ang: depth ? rnd(-.55, .55) : 0, ph: rnd(0, TAU), kids: depth < 5 ? Array.from({ length: depth < 2 ? 2 : 2 + (Math.random() < .4 ? 1 : 0) }, () => grow(len * rnd(.62, .8), depth + 1)) : [], depth });
       const trees = Array.from({ length: Math.max(3, Math.round(W / 260)) }, (_, i) => ({ x: (i + rnd(.15, .85)) * W / Math.max(3, Math.round(W / 260)), h: rnd(.24, .36) * H, root: null, lean: rnd(-.05, .05) }));
@@ -386,24 +405,41 @@
       };
       const strike = () => { const x = rnd(W * .1, W * .95); bolts.push({ ...fork(x, rnd(-10, H * .12), 14 + (Math.random() * 14 | 0), 34), life: 0, x }); flash = 1; flick = [.07, .16, .26].filter(() => Math.random() < .7); };
       const path = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
-      const branch = (b, x, y, ang, wind, f) => {
+      // trees are collected into one path per branch thickness plus one for all the leaves, then drawn
+      // in a handful of strokes and fills instead of hundreds of separate ones
+      const segs = Array.from({ length: 6 }, () => []), leaves = [];
+      const branch = (b, x, y, ang, wind) => {
         const sway = Math.sin(t * (1.5 + b.depth * .35) + b.ph) * (.03 + b.depth * .025) * (1 + wind) + wind * .05 * (b.depth + 1);
         const a = ang + b.ang + sway, x2 = x + Math.sin(a) * b.len, y2 = y - Math.cos(a) * b.len;
-        ctx.lineWidth = Math.max(1, 7 - b.depth * 1.35); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-        if (!b.kids.length) {
-          ctx.fillStyle = '#1C3026'; ctx.globalAlpha = .95;
-          for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x2 + Math.sin(b.ph + k * 2) * 8, y2 + Math.cos(b.ph + k) * 6, 11 + k * 4, 0, TAU); ctx.fill(); }
-          ctx.globalAlpha = .35 + f * .5; ctx.fillStyle = '#5E7F8E'; ctx.beginPath(); ctx.arc(x2 - 5, y2 - 8, 2.2, 0, TAU); ctx.fill();
-          if (f > .05) { ctx.globalAlpha = f * .6; ctx.fillStyle = '#9FB4D8'; ctx.beginPath(); ctx.arc(x2 - 4, y2 - 6, 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x2 + 6, y2 - 2, 1.4, 0, TAU); ctx.fill(); }
-          ctx.globalAlpha = 1;
-        }
-        for (const k of b.kids) branch(k, x2, y2, a, wind, f);
+        segs[Math.min(5, b.depth)].push(x, y, x2, y2);
+        if (!b.kids.length) leaves.push(x2, y2, b.ph);
+        for (const k of b.kids) branch(k, x2, y2, a, wind);
       };
+      const drawTrees = (wind, f) => {
+        segs.forEach(l => { l.length = 0; }); leaves.length = 0;
+        for (const tr of trees) branch(tr.root, tr.x, H + 2, tr.lean, wind);
+        ctx.globalAlpha = 1; ctx.strokeStyle = '#1A2A22'; ctx.lineCap = 'round';
+        segs.forEach((l, d) => {
+          if (!l.length) return;
+          ctx.lineWidth = Math.max(1, 7 - d * 1.35); ctx.beginPath();
+          for (let i = 0; i < l.length; i += 4) { ctx.moveTo(l[i], l[i + 1]); ctx.lineTo(l[i + 2], l[i + 3]); }
+          ctx.stroke();
+        });
+        ctx.globalAlpha = .95; ctx.fillStyle = '#1C3026'; ctx.beginPath();
+        for (let i = 0; i < leaves.length; i += 3) {
+          const x = leaves[i], y = leaves[i + 1], ph = leaves[i + 2];
+          for (let k = 0; k < 3; k++) { const cx = x + Math.sin(ph + k * 2) * 8, cy = y + Math.cos(ph + k) * 6, r = 11 + k * 4; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, TAU); }
+        }
+        ctx.fill();
+        ctx.globalAlpha = .35 + f * .5; ctx.fillStyle = f > .05 ? '#9FB4D8' : '#5E7F8E'; ctx.beginPath();
+        for (let i = 0; i < leaves.length; i += 3) { const x = leaves[i] - 5, y = leaves[i + 1] - 8; ctx.moveTo(x + 2.2, y); ctx.arc(x, y, 2.2, 0, TAU); }
+        ctx.fill(); ctx.globalAlpha = 1;
+      };
+      const sky = ctx.createLinearGradient(0, 0, 0, H * .6);
+      sky.addColorStop(0, 'rgba(6, 8, 14, .6)'); sky.addColorStop(1, 'rgba(6, 8, 14, 0)');
       const fn = dt => {
         next -= dt;
         if (next <= 0) { if (Math.random() < .3) sheet = { x: rnd(0, W), life: 0 }; else strike(); next = rnd(2.5, 6); }
-        const sky = ctx.createLinearGradient(0, 0, 0, H * .6);
-        sky.addColorStop(0, 'rgba(6, 8, 14, .6)'); sky.addColorStop(1, 'rgba(6, 8, 14, 0)');
         ctx.globalAlpha = 1; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * .6);
         let f = flash;
         const lastB = bolts[bolts.length - 1];
@@ -435,14 +471,15 @@
         for (const d of drops) {
           d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
           if (d.y > floor) { if (Math.random() < .7) fs.hit(d.x, floor - rnd(0, 4), d.z); Object.assign(d, mkDrop(false)); }
-          rainDrop(d.x, d.y, d.l * d.z, d.z, wind, tint);
         }
+        rainShower(drops, wind, tint);
         // wet trees and grass bending in the wind
         ctx.strokeStyle = '#1A2A22'; ctx.lineCap = 'round';
-        for (const tr of trees) branch(tr.root, tr.x, H + 2, tr.lean, wind * 2.2, f);
+        drawTrees(wind * 2.2, f);
         ctx.fillStyle = '#16241D'; ctx.globalAlpha = 1; ctx.fillRect(0, H - 8, W, 8); ctx.strokeStyle = '#22382C';
-        ctx.lineWidth = 1.6;
-        for (const g of grass) { const bend = (Math.sin(t * 2.1 + g.ph) * .25 + wind * 1.4) * g.h; ctx.beginPath(); ctx.moveTo(g.x, H - 4); ctx.quadraticCurveTo(g.x + bend * .3, H - g.h * .6, g.x + bend, H - g.h); ctx.stroke(); }
+        ctx.lineWidth = 1.6; ctx.beginPath();
+        for (const g of grass) { const bend = (Math.sin(t * 2.1 + g.ph) * .25 + wind * 1.4) * g.h; ctx.moveTo(g.x, H - 4); ctx.quadraticCurveTo(g.x + bend * .3, H - g.h * .6, g.x + bend, H - g.h); }
+        ctx.stroke();
         fs.draw(dt, floor);
         ctx.globalAlpha = 1;
       };
@@ -551,7 +588,7 @@
   };
 
   function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.25, devicePixelRatio || 1);   // soft backgrounds don't need full screen resolution
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -570,9 +607,10 @@
     } else if (tcv) tcv.hidden = true;
   }
   function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (now - last < 15.5) return;          // backgrounds run at 60 fps even on 120-240 Hz screens
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
     frame(dt);
-    raf = requestAnimationFrame(loop);
   }
   function start(theme) {
     if (!cv) {
@@ -590,5 +628,7 @@
     if (reduced) { for (let i = 0; i < 90; i++) { t += .05; frame(.05); } return; }
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  window.FX = { start };
+  /* For checking performance from the console: average milliseconds per frame over n frames. */
+  function bench(n = 120) { const t0 = performance.now(); for (let i = 0; i < n; i++) { t += 1 / 60; frame(1 / 60); } return +((performance.now() - t0) / n).toFixed(2); }
+  window.FX = { start, bench };
 })();
