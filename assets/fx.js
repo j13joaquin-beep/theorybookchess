@@ -149,6 +149,29 @@
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  /* A heavy cloud bank pre-painted at half resolution into a few wide, seamlessly wrapping layers,
+     so each frame draws one image per layer instead of dozens of large overlapping puffs. */
+  function cloudLayers(colors, perLayer, reach) {
+    const k = .5, LW = Math.ceil(W + 600), LH = Math.ceil(H * (reach + .25));
+    return colors.map(([c, a], li) => {
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(LW * k); cv.height = Math.ceil(LH * k);
+      const g = cv.getContext('2d'), puff = sprite(200, `rgba(${c},${a})`);
+      g.scale(k, k);
+      for (let i = 0; i < perLayer; i++) {
+        const x = rnd(0, LW), y = rnd(-90, H * reach), sz = 200 * rnd(.9, 2.2);
+        for (const dx of [-LW, 0, LW]) g.drawImage(puff, x + dx - sz, y - sz, sz * 2, sz * 2);   // copies so the layer wraps without a seam
+      }
+      return { cv, LW, LH, v: 6 + li * 6, off: rnd(0, LW) };
+    });
+  }
+  function drawCloudLayers(layers, dt) {
+    ctx.globalAlpha = 1;
+    for (const l of layers) {
+      l.off = (l.off + l.v * dt) % l.LW;
+      ctx.drawImage(l.cv, l.off - l.LW, 0, l.LW, l.LH);
+      ctx.drawImage(l.cv, l.off, 0, l.LW, l.LH);
+    }
+  }
   /* A bank of soft clouds drifting across the top of the screen. */
   function cloudBank(colors, count, reach) {
     const puffs = colors.map(([c, a]) => sprite(200, `rgba(${c},${a})`));
@@ -392,13 +415,13 @@
        wet trees bending in the gusts, and drops landing on the board */
     thunder() {
       const lit = sprite(260, 'rgba(190, 205, 255, .6)');
-      const clouds = cloudBank([['44, 50, 70', .8], ['78, 88, 118', .66], ['124, 136, 170', .48]], 28, .3);
+      const clouds = cloudLayers([['44, 50, 70', .8], ['78, 88, 118', .66], ['124, 136, 170', .48]], 10, .3);
       const tint = '118, 182, 245';
       const fs = floorSplash('150, 205, 255');
       const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(760, 1050), l: rnd(18, 32), z: rnd(.45, 1) });
       const drops = Array.from({ length: Math.min(420, Math.round(W * H / 4000)) }, () => mkDrop(true));
       // trees: a few recursive silhouettes along the bottom, plus grass
-      const grow = (len, depth) => ({ len, ang: depth ? rnd(-.55, .55) : 0, ph: rnd(0, TAU), kids: depth < 5 ? Array.from({ length: depth < 2 ? 2 : 2 + (Math.random() < .4 ? 1 : 0) }, () => grow(len * rnd(.62, .8), depth + 1)) : [], depth });
+      const grow = (len, depth) => ({ len, ang: depth ? rnd(-.55, .55) : 0, ph: rnd(0, TAU), kids: depth < 4 ? Array.from({ length: depth < 2 ? 2 : 2 + (Math.random() < .35 ? 1 : 0) }, () => grow(len * rnd(.66, .84), depth + 1)) : [], depth });
       const trees = Array.from({ length: Math.max(3, Math.round(W / 260)) }, (_, i) => ({ x: (i + rnd(.15, .85)) * W / Math.max(3, Math.round(W / 260)), h: rnd(.24, .36) * H, root: null, lean: rnd(-.05, .05) }));
       trees.forEach(tr => { tr.root = grow(tr.h * .42, 0); });
       const grass = Array.from({ length: Math.round(W / 6) }, () => ({ x: rnd(0, W), h: rnd(10, 34), ph: rnd(0, TAU) }));
@@ -437,7 +460,7 @@
         ctx.globalAlpha = .95; ctx.fillStyle = '#1C3026'; ctx.beginPath();
         for (let i = 0; i < leaves.length; i += 3) {
           const x = leaves[i], y = leaves[i + 1], ph = leaves[i + 2];
-          for (let k = 0; k < 3; k++) { const cx = x + Math.sin(ph + k * 2) * 8, cy = y + Math.cos(ph + k) * 6, r = 11 + k * 4; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, TAU); }
+          for (let k = 0; k < 2; k++) { const cx = x + Math.sin(ph + k * 2) * 10, cy = y + Math.cos(ph + k) * 7, r = 15 + k * 6; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, TAU); }
         }
         ctx.fill();
         ctx.globalAlpha = .35 + f * .5; ctx.fillStyle = f > .05 ? '#9FB4D8' : '#5E7F8E'; ctx.beginPath();
@@ -457,11 +480,9 @@
         flash = Math.max(0, flash - dt * 2.4);
         const glowX = lastB ? lastB.x : sheet ? sheet.x : -999;
         const glowA = Math.max(f, sheet ? Math.max(0, 1 - sheet.life / .7) * (.6 + .4 * Math.sin(sheet.life * 60)) : 0);
-        clouds(dt, (c, sz) => {
-          if (glowA < .02) return;
-          const d = Math.abs(c.x - glowX);
-          if (d < 460) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glowA * (1 - d / 460) * .6; ctx.drawImage(lit, c.x - sz * 1.1, c.y - sz * 1.1, sz * 2.2, sz * 2.2); ctx.globalCompositeOperation = 'source-over'; }
-        });
+        drawCloudLayers(clouds, dt);
+        // the clouds light up from inside around the lightning
+        if (glowA > .02) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glowA * .7; ctx.drawImage(lit, glowX - 520, -300, 1040, H * .3 + 520); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
         if (sheet) { sheet.life += dt; if (sheet.life > .7) sheet = null; }
         for (let i = bolts.length - 1; i >= 0; i--) {
           const b = bolts[i]; b.life += dt;
@@ -480,7 +501,7 @@
         const floor = H - 6;
         for (const d of drops) {
           d.y += d.v * d.z * dt; d.x += d.v * d.z * rainWind * dt;
-          if (d.y > floor) { if (Math.random() < .7) fs.hit(d.x, floor - rnd(0, 4), d.z); Object.assign(d, mkDrop(false)); }
+          if (d.y > floor) { if (Math.random() < .18) fs.hit(d.x, floor - rnd(0, 4), d.z); Object.assign(d, mkDrop(false)); }
         }
         rainShower(drops, rainWind, tint);
         // wet trees and grass bending in the wind
