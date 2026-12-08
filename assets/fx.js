@@ -141,11 +141,11 @@
      drop is a single image stamp (no per-drop rotation). */
   function rainShower(drops, wind, tint) {
     const img = dropSprite(tint);
-    ctx.setTransform(dpr, 0, -wind * dpr, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, wind * dpr, dpr, 0, 0);   // tail trails up and back, the way the drop came from
     for (const d of drops) {
       const z = d.z, w = 4 + z * 4, h = d.l * z + w * .9;
       ctx.globalAlpha = .45 + .5 * z;
-      ctx.drawImage(img, d.x + wind * d.y - w / 2, d.y - h + w * .5, w, h);
+      ctx.drawImage(img, d.x - wind * d.y - w / 2, d.y - h + w * .5, w, h);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
@@ -497,7 +497,7 @@
           ctx.globalCompositeOperation = 'source-over';
         }
         const wind = .22 + Math.sin(t * .4) * .08 + Math.max(0, Math.sin(t * .17)) * .25;   // bends the trees
-        const rainWind = .1 + Math.sin(t * .4) * .03;                                    // rain falls almost straight down
+        const rainWind = .2 + Math.sin(t * .4) * .04 + Math.max(0, Math.sin(t * .17)) * .06;   // the wind pushes the rain to the right, harder in gusts
         const floor = H - 6;
         for (const d of drops) {
           d.y += d.v * d.z * dt; d.x += d.v * d.z * rainWind * dt;

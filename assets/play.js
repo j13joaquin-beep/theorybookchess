@@ -212,7 +212,7 @@
       $('.strength-row').hidden = friend;
       $('.friend-row').hidden = !friend;
       $('.setup h1').textContent = friend ? 'Play a friend' : 'Practice vs Stockfish';
-      $('.setup .intro').textContent = friend ? 'Two players on one device. The board turns around after every move, and Stockfish can grade both sides.' : 'Play a full game against the world’s strongest chess engine, turned down to your level.';
+      $('.setup .intro').textContent = friend ? 'Two players on one device, taking turns on the same board. Stockfish can grade both sides.' : 'Play a full game against the world’s strongest chess engine, turned down to your level.';
       $('.eval-row').hidden = mode === 'test';
       $('.opening-note').textContent = op ? `You play ${side(op.side)} in the ${op.name}.` : '';
       root.querySelectorAll('.mode-help').forEach(p => p.hidden = p.dataset.for !== mode);
@@ -293,7 +293,7 @@
       const friend = mode === 'friend';
       const op = friend ? null : OPS.find(o => o.slug === sel.value) || null;
       const me = friend ? 'w' : op ? op.side : color === 'random' ? (Math.random() < .5 ? 'w' : 'b') : color;
-      G = { op, me, mode, elo: friend ? 1500 : +elo.value, showGrades: friend && $('#show-grades').checked, flipEach: friend, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
+      G = { op, me, mode, elo: friend ? 1500 : +elo.value, showGrades: friend && $('#show-grades').checked, flipEach: friend && $('#flip-each').checked, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
         over: false, busy: false, paused: false, leftLine: false, bookOver: false, lineDone: false, hint: 0, pre: null, keys: [C.key(C.start())], half: [0], evals: [] };
       bot.newGame(); analyst.newGame();
       if (board.orient !== me) board.flip();

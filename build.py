@@ -283,6 +283,7 @@ def build_play():
         <div class="elo-chips" role="group" aria-label="Strength presets">{levels}</div></div>
       <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
       <div class="field friend-row" hidden>
+        <label class="check"><input type="checkbox" id="flip-each" checked> <span>Flip the board after each move</span></label>
         <label class="check"><input type="checkbox" id="show-grades" checked> <span>Grade each move during the game</span></label>
       </div>
       <label class="field eval-row check"><input type="checkbox" id="show-eval" checked> <span>Show the evaluation bar</span></label>
