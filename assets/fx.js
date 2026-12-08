@@ -281,19 +281,25 @@
       const stars = Array.from({ length: Math.round(W * H / 8000) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.4, 1.3), ph: rnd(0, TAU) }));
       const curtains = [[[61, 255, 160], [69, 214, 255], .26, 0], [[120, 255, 190], [196, 107, 255], .20, 2.2], [[40, 230, 200], [255, 90, 200], .32, 4.1]];
       const glow = sprite(Math.max(W, H) * .5, 'rgba(60, 255, 170, .10)');
+      // each curtain's colour fade is drawn once as a thin strip and stretched into every ray
+      const strips = curtains.map(([c1, c2]) => {
+        const c = document.createElement('canvas'); c.width = 2; c.height = 256;
+        const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+        gr.addColorStop(0, `rgba(${c2},0)`); gr.addColorStop(.25, `rgba(${c2},.10)`); gr.addColorStop(.55, `rgba(${c1},.30)`); gr.addColorStop(.75, `rgba(${c1},.12)`); gr.addColorStop(1, `rgba(${c1},0)`);
+        g.fillStyle = gr; g.fillRect(0, 0, 2, 256); return c;
+      });
       return dt => {
-        for (const st of stars) { ctx.globalAlpha = .3 + .5 * (.5 + .5 * Math.sin(t * .9 + st.ph)); ctx.fillStyle = '#E6F4FF'; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#E6F4FF';
+        for (const st of stars) { ctx.globalAlpha = .3 + .5 * (.5 + .5 * Math.sin(t * .9 + st.ph)); ctx.fillRect(st.x - st.r, st.y - st.r, st.r * 2, st.r * 2); }
         ctx.globalAlpha = .9 + .1 * Math.sin(t * .3); ctx.drawImage(glow, W * .55 - glow.width / 2, H * .1 - glow.height / 2);
         ctx.globalCompositeOperation = 'lighter';
-        curtains.forEach(([c1, c2, yb, ph]) => {
+        curtains.forEach(([c1, c2, yb, ph], ci) => {
+          const strip = strips[ci];
           for (let x = -20; x < W + 20; x += 3) {
             const y = H * yb + Math.sin(x * .0035 + t * .22 + ph) * 60 + Math.sin(x * .009 - t * .35 + ph) * 24;
             const h = 170 + 110 * Math.sin(x * .006 + t * .27 + ph) + 40 * Math.sin(x * .031 + t * 2.1 + ph);
             const ray = .55 + .45 * Math.sin(x * .09 + t * 1.6 + ph) * Math.sin(x * .023 - t * .8);
-            const g = ctx.createLinearGradient(0, y, 0, y + h);
-            g.addColorStop(0, `rgba(${c2},0)`); g.addColorStop(.25, `rgba(${c2},${.10 * ray})`);
-            g.addColorStop(.55, `rgba(${c1},${.30 * ray})`); g.addColorStop(.75, `rgba(${c1},${.12 * ray})`); g.addColorStop(1, `rgba(${c1},0)`);
-            ctx.fillStyle = g; ctx.fillRect(x, y, 3.2, h);
+            ctx.globalAlpha = Math.max(0, ray); ctx.drawImage(strip, x, y, 3.2, h);
           }
         });
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -301,9 +307,16 @@
     },
     /* heavy snowfall: three depths of flakes, big crystals tumbling in front, gusts of wind */
     frost() {
-      const soft = sprite(8, 'rgba(255, 255, 255, .95)');
+      // flakes and dots are drawn once into images, then stamped; crystals turn with one transform each
+      const S = 96, crystal = document.createElement('canvas'); crystal.width = crystal.height = S;
+      { const g = crystal.getContext('2d'), L = S * .42; g.translate(S / 2, S / 2); g.lineCap = 'round';
+        for (const [col, w] of [['#FFFFFF', 9], ['#5C8DC0', 4.2]]) { g.strokeStyle = col; g.lineWidth = w;
+          for (let k = 0; k < 6; k++) { g.rotate(TAU / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.moveTo(0, -L * .5); g.lineTo(L * .3, -L * .78); g.moveTo(0, -L * .5); g.lineTo(-L * .3, -L * .78); g.stroke(); } } }
+      const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+      { const g = dot.getContext('2d'); g.fillStyle = '#7FA6CF'; g.beginPath(); g.arc(16, 16, 15, 0, TAU); g.fill();
+        const gr = g.createRadialGradient(16, 16, 0, 16, 16, 14); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
       const mk = init => { const z = Math.random(); return { x: rnd(0, W), y: init ? rnd(0, H) : -14, z, vy: 18 + z * 46, r: .8 + z * 3.6, ph: rnd(0, TAU), sw: rnd(10, 30), flake: z > .82, rot: rnd(0, TAU), vr: rnd(-.6, .6) }; };
-      const fl = Array.from({ length: Math.round(W * H / 2600) + 40 }, () => mk(true)).sort((a, b) => a.z - b.z);
+      const fl = Array.from({ length: Math.min(480, Math.round(W * H / 2600) + 40) }, () => mk(true)).sort((a, b) => a.z - b.z);
       return dt => {
         const gust = Math.sin(t * .23) * 26 + Math.sin(t * .61) * 12;
         for (const f of fl) {
@@ -312,19 +325,15 @@
           if (f.x > W + 20) f.x = -20; if (f.x < -20) f.x = W + 20;
           const x = f.x + Math.sin(t * .8 + f.ph) * f.sw;
           if (f.flake) {
-            ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.lineCap = 'round';
-            const L = f.r * 3.2;
-            for (const [col, w, a] of [['#FFFFFF', 3.2, .9], ['#5C8DC0', 1.5, .95]]) {
-              ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w;
-              for (let k = 0; k < 6; k++) { ctx.rotate(TAU / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -L); ctx.moveTo(0, -L * .5); ctx.lineTo(L * .3, -L * .78); ctx.moveTo(0, -L * .5); ctx.lineTo(-L * .3, -L * .78); ctx.stroke(); }
-            }
-            ctx.restore();
+            const sz = f.r * 7.6, c = Math.cos(f.rot) * dpr, s = Math.sin(f.rot) * dpr;
+            ctx.globalAlpha = .92; ctx.setTransform(c, s, -s, c, x * dpr, f.y * dpr);
+            ctx.drawImage(crystal, -sz / 2, -sz / 2, sz, sz);
           } else {
-            ctx.globalAlpha = .35 + f.z * .5; ctx.fillStyle = '#7FA6CF'; ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, TAU); ctx.fill();
-            ctx.globalAlpha = .9; ctx.drawImage(soft, x - f.r * .9, f.y - f.r * .9, f.r * 1.8, f.r * 1.8);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.globalAlpha = .45 + f.z * .5; ctx.drawImage(dot, x - f.r, f.y - f.r, f.r * 2, f.r * 2);
           }
         }
-        ctx.globalAlpha = 1;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
       };
     },
     /* paper lanterns drifting up, each glowing warmly and flickering */
@@ -466,13 +475,14 @@
           ctx.globalAlpha = .8 * a; ctx.lineWidth = 1.2; b.branches.forEach(path);
           ctx.globalCompositeOperation = 'source-over';
         }
-        const wind = .22 + Math.sin(t * .4) * .08 + Math.max(0, Math.sin(t * .17)) * .25;
+        const wind = .22 + Math.sin(t * .4) * .08 + Math.max(0, Math.sin(t * .17)) * .25;   // bends the trees
+        const rainWind = .1 + Math.sin(t * .4) * .03;                                    // rain falls almost straight down
         const floor = H - 6;
         for (const d of drops) {
-          d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
+          d.y += d.v * d.z * dt; d.x += d.v * d.z * rainWind * dt;
           if (d.y > floor) { if (Math.random() < .7) fs.hit(d.x, floor - rnd(0, 4), d.z); Object.assign(d, mkDrop(false)); }
         }
-        rainShower(drops, wind, tint);
+        rainShower(drops, rainWind, tint);
         // wet trees and grass bending in the wind
         ctx.strokeStyle = '#1A2A22'; ctx.lineCap = 'round';
         drawTrees(wind * 2.2, f);
@@ -607,10 +617,9 @@
     } else if (tcv) tcv.hidden = true;
   }
   function loop(now) {
-    raf = requestAnimationFrame(loop);
-    if (now - last < 15.5) return;          // backgrounds run at 60 fps even on 120-240 Hz screens
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
     frame(dt);
+    raf = requestAnimationFrame(loop);
   }
   function start(theme) {
     if (!cv) {
