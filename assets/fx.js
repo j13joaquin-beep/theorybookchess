@@ -124,6 +124,265 @@
         ctx.globalAlpha = 1;
       };
     },
+    /* the open sea: rolling layered waves with foam crests, light rippling underneath, bubbles rising */
+    tide() {
+      const bub = sprite(10, 'rgba(205, 228, 255, .55)');
+      const mk = init => ({ x: rnd(0, W), y: init ? rnd(H * .45, H) : H + 20, vy: rnd(18, 40), r: rnd(1.5, 5), ph: rnd(0, TAU), w: rnd(6, 18) });
+      const bs = Array.from({ length: Math.round(W / 28) }, () => mk(true));
+      const sea = [[.50, 22, .0042, .55, '#123A6B', '#0A254A'], [.60, 26, .0033, -.42, '#18508C', '#0E3363'], [.71, 30, .0026, .34, '#2068AD', '#13427C'], [.83, 26, .0021, -.28, '#2E86C8', '#1A5592']];
+      const surf = (x, base, amp, f, sp, k) => base + Math.sin(x * f + t * sp + k) * amp + Math.sin(x * f * 2.6 - t * sp * 1.7 + k * 2) * amp * .35 + Math.sin(x * f * .45 + t * sp * .5) * amp * .8;
+      return dt => {
+        sea.forEach(([yb, amp, f, sp, top, bot], k) => {
+          const base = H * yb, g = ctx.createLinearGradient(0, base - amp, 0, H);
+          g.addColorStop(0, top); g.addColorStop(1, bot);
+          ctx.globalAlpha = .78; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+          for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, surf(x, base, amp, f, sp, k));
+          ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+          // foam along the crest, brighter where the wave peaks
+          ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          for (let x = 0; x <= W; x += 12) {
+            const y1 = surf(x, base, amp, f, sp, k), y2 = surf(x + 12, base, amp, f, sp, k);
+            const crest = Math.max(0, (base - y1) / amp);
+            ctx.globalAlpha = .12 + .5 * crest * crest; ctx.strokeStyle = '#DDEEFF';
+            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x + 12, y2); ctx.stroke();
+          }
+        });
+        // caustics: soft light lines drifting under the surface
+        ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(150, 200, 255, .09)'; ctx.lineWidth = 2;
+        for (let j = 0; j < 9; j++) {
+          const yy = H * (.62 + j * .045);
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 18) { const y = yy + Math.sin(x * .018 + t * (.7 + j * .07) + j) * 9 + Math.sin(x * .041 - t * 1.1) * 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        for (const b of bs) {
+          b.y -= b.vy * dt; if (b.y < H * .45) Object.assign(b, mk(false));
+          const x = b.x + Math.sin(t * 1.3 + b.ph) * b.w;
+          ctx.globalAlpha = .7; ctx.drawImage(bub, x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+          ctx.globalAlpha = .55; ctx.strokeStyle = '#D6E8FF'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, b.y, b.r, 0, TAU); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      };
+    },
+    /* northern lights: bright curtains of green, cyan and violet with shimmering rays */
+    aurora() {
+      const stars = Array.from({ length: Math.round(W * H / 8000) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.4, 1.3), ph: rnd(0, TAU) }));
+      const curtains = [[[61, 255, 160], [69, 214, 255], .26, 0], [[120, 255, 190], [196, 107, 255], .20, 2.2], [[40, 230, 200], [255, 90, 200], .32, 4.1]];
+      const glow = sprite(Math.max(W, H) * .5, 'rgba(60, 255, 170, .10)');
+      return dt => {
+        for (const st of stars) { ctx.globalAlpha = .3 + .5 * (.5 + .5 * Math.sin(t * .9 + st.ph)); ctx.fillStyle = '#E6F4FF'; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = .9 + .1 * Math.sin(t * .3); ctx.drawImage(glow, W * .55 - glow.width / 2, H * .1 - glow.height / 2);
+        ctx.globalCompositeOperation = 'lighter';
+        curtains.forEach(([c1, c2, yb, ph]) => {
+          for (let x = -20; x < W + 20; x += 3) {
+            const y = H * yb + Math.sin(x * .0035 + t * .22 + ph) * 60 + Math.sin(x * .009 - t * .35 + ph) * 24;
+            const h = 170 + 110 * Math.sin(x * .006 + t * .27 + ph) + 40 * Math.sin(x * .031 + t * 2.1 + ph);
+            const ray = .55 + .45 * Math.sin(x * .09 + t * 1.6 + ph) * Math.sin(x * .023 - t * .8);
+            const g = ctx.createLinearGradient(0, y, 0, y + h);
+            g.addColorStop(0, `rgba(${c2},0)`); g.addColorStop(.25, `rgba(${c2},${.10 * ray})`);
+            g.addColorStop(.55, `rgba(${c1},${.30 * ray})`); g.addColorStop(.75, `rgba(${c1},${.12 * ray})`); g.addColorStop(1, `rgba(${c1},0)`);
+            ctx.fillStyle = g; ctx.fillRect(x, y, 3.2, h);
+          }
+        });
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      };
+    },
+    /* heavy snowfall: three depths of flakes, big crystals tumbling in front, gusts of wind */
+    frost() {
+      const soft = sprite(8, 'rgba(255, 255, 255, .95)');
+      const mk = init => { const z = Math.random(); return { x: rnd(0, W), y: init ? rnd(0, H) : -14, z, vy: 18 + z * 46, r: .8 + z * 3.6, ph: rnd(0, TAU), sw: rnd(10, 30), flake: z > .82, rot: rnd(0, TAU), vr: rnd(-.6, .6) }; };
+      const fl = Array.from({ length: Math.round(W * H / 2600) + 40 }, () => mk(true)).sort((a, b) => a.z - b.z);
+      return dt => {
+        const gust = Math.sin(t * .23) * 26 + Math.sin(t * .61) * 12;
+        for (const f of fl) {
+          f.y += f.vy * dt; f.x += gust * (.4 + f.z) * dt; f.rot += f.vr * dt;
+          if (f.y > H + 16) Object.assign(f, mk(false));
+          if (f.x > W + 20) f.x = -20; if (f.x < -20) f.x = W + 20;
+          const x = f.x + Math.sin(t * .8 + f.ph) * f.sw;
+          if (f.flake) {
+            ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.lineCap = 'round';
+            const L = f.r * 3.2;
+            for (const [col, w, a] of [['#FFFFFF', 3.2, .9], ['#5C8DC0', 1.5, .95]]) {
+              ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w;
+              for (let k = 0; k < 6; k++) { ctx.rotate(TAU / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -L); ctx.moveTo(0, -L * .5); ctx.lineTo(L * .3, -L * .78); ctx.moveTo(0, -L * .5); ctx.lineTo(-L * .3, -L * .78); ctx.stroke(); }
+            }
+            ctx.restore();
+          } else {
+            ctx.globalAlpha = .35 + f.z * .5; ctx.fillStyle = '#7FA6CF'; ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, TAU); ctx.fill();
+            ctx.globalAlpha = .9; ctx.drawImage(soft, x - f.r * .9, f.y - f.r * .9, f.r * 1.8, f.r * 1.8);
+          }
+        }
+        ctx.globalAlpha = 1;
+      };
+    },
+    /* paper lanterns drifting up, each glowing warmly and flickering */
+    lantern() {
+      const halo = sprite(90, 'rgba(255, 160, 60, .55)'), core = sprite(26, 'rgba(255, 236, 170, .95)');
+      const mk = init => ({ x: rnd(0, W), y: init ? rnd(0, H) : H + 80, vy: rnd(9, 22), s: rnd(.45, 1.35), ph: rnd(0, TAU), sw: rnd(6, 18), tilt: rnd(-.08, .08) });
+      const ls = Array.from({ length: Math.round(W / 95) + 6 }, () => mk(true)).sort((a, b) => a.s - b.s);
+      return dt => {
+        for (const l of ls) {
+          l.y -= l.vy * l.s * dt; if (l.y < -90) Object.assign(l, mk(false));
+          const x = l.x + Math.sin(t * .5 + l.ph) * l.sw, w = 17 * l.s, h = 23 * l.s;
+          const fl = .82 + .12 * Math.sin(t * 7 + l.ph * 3) + .06 * Math.sin(t * 13 + l.ph);
+          const near = Math.min(1, .35 + l.s * .6) * Math.max(0, Math.min(1, (l.y - 70) / 160));   // fade out before reaching the header
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = .55 * fl * near; ctx.drawImage(halo, x - 95 * l.s, l.y - 95 * l.s, 190 * l.s, 190 * l.s);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.save(); ctx.translate(x, l.y); ctx.rotate(Math.sin(t * .6 + l.ph) * .06 + l.tilt);
+          ctx.globalAlpha = .92 * near;
+          const g = ctx.createRadialGradient(0, h * .15, 1, 0, 0, Math.max(w, h) * 1.05);
+          g.addColorStop(0, `rgba(255, 230, 150, ${fl})`); g.addColorStop(.45, '#F59A3C'); g.addColorStop(1, '#B8362A');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(120, 30, 15, .35)'; ctx.lineWidth = .9;
+          for (const k of [-.55, -.2, .2, .55]) { ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(w * k) + .01, h, 0, 0, TAU); ctx.stroke(); }
+          ctx.fillStyle = '#3A1A12'; ctx.fillRect(-w * .5, -h - 2.5 * l.s, w, 3.5 * l.s); ctx.fillRect(-w * .5, h - 1 * l.s, w, 3.5 * l.s);
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * fl * near; ctx.drawImage(core, -13 * l.s, h * .25 - 13 * l.s, 26 * l.s, 26 * l.s);
+          ctx.restore(); ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.globalAlpha = 1;
+      };
+    },
+    /* a steady downpour: long bright streaks, and drops that splash and ring on the floor */
+    rain() {
+      const mk = init => ({ x: rnd(-W * .25, W), y: init ? rnd(-H, H) : rnd(-120, -10), v: rnd(700, 1050), l: rnd(18, 38), a: rnd(.3, .65), z: rnd(.5, 1) });
+      const drops = Array.from({ length: Math.round(W * H / 3800) }, () => mk(true));
+      const bits = [], rings = [];
+      return dt => {
+        const floor = H - 6;
+        ctx.lineCap = 'round';
+        for (const d of drops) {
+          d.y += d.v * d.z * dt; d.x += d.v * d.z * .16 * dt;
+          if (d.y >= floor) {
+            if (Math.random() < .7) {
+              rings.push({ x: d.x, y: floor - rnd(0, 4), life: 0, s: d.z });
+              for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) bits.push({ x: d.x, y: floor, vx: rnd(-70, 70) * d.z, vy: -rnd(90, 210) * d.z, life: 0 });
+            }
+            Object.assign(d, mk(false));
+          }
+          ctx.globalAlpha = Math.min(1, d.a * d.z * 1.25); ctx.strokeStyle = '#C8E0F2'; ctx.lineWidth = 1.4 * d.z;
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * .16 * d.z, d.y - d.l * d.z); ctx.stroke();
+        }
+        ctx.fillStyle = '#DCEBF6';
+        for (let i = bits.length - 1; i >= 0; i--) {
+          const b = bits[i]; b.life += dt; b.vy += 600 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y > floor + 2 || b.life > .8) { bits.splice(i, 1); continue; }
+          ctx.globalAlpha = .75 * (1 - b.life / .8); ctx.beginPath(); ctx.arc(b.x, b.y, 1.3, 0, TAU); ctx.fill();
+        }
+        ctx.strokeStyle = '#A9C8DE'; ctx.lineWidth = 1.2;
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i]; r.life += dt / .9; if (r.life >= 1) { rings.splice(i, 1); continue; }
+          const R = (5 + r.life * 26) * r.s;
+          ctx.globalAlpha = .6 * (1 - r.life); ctx.beginPath(); ctx.ellipse(r.x, r.y, R, R * .28, 0, 0, TAU); ctx.stroke();
+          if (r.life < .5) { ctx.globalAlpha = .35 * (1 - r.life * 2); ctx.beginPath(); ctx.ellipse(r.x, r.y, R * .5, R * .14, 0, 0, TAU); ctx.stroke(); }
+        }
+        const g = ctx.createLinearGradient(0, H - 40, 0, H); g.addColorStop(0, 'rgba(169, 200, 222, 0)'); g.addColorStop(1, 'rgba(169, 200, 222, .12)');
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, H - 40, W, 40);
+      };
+    },
+    /* a thunderstorm: a dark rolling cloud bank, wind-driven rain, and forked lightning that
+       flickers, lights the clouds from inside and briefly brightens the whole room */
+    thunder() {
+      const puffDark = sprite(200, 'rgba(52, 60, 84, .6)'), puffMid = sprite(200, 'rgba(92, 104, 138, .42)'), lit = sprite(260, 'rgba(190, 205, 255, .55)');
+      const clouds = [];
+      for (let layer = 0; layer < 3; layer++) for (let k = 0; k < 12 + layer * 4; k++)
+        clouds.push({ layer, x: rnd(-300, W + 100), y: rnd(-80, H * (.16 + layer * .07)), s: rnd(.9, 2.1) - layer * .15, v: 5 + layer * 6 + rnd(0, 5) });
+      const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(850, 1250), l: rnd(18, 34), a: rnd(.18, .42) });
+      const drops = Array.from({ length: Math.round(W * H / 4200) }, () => mkDrop(true));
+      let bolts = [], flash = 0, sheet = null, next = rnd(1.5, 4), flick = [];
+      const fork = (x, y, len, spread) => {
+        const pts = [[x, y]], branches = [];
+        while (pts.length < len) {
+          const [px, py] = pts[pts.length - 1], nx = px + rnd(-spread, spread), ny = py + rnd(16, 34);
+          pts.push([nx, ny]);
+          if (Math.random() < .18 && pts.length < len - 3) branches.push(fork(nx, ny, 4 + (Math.random() * 7 | 0), spread * .8).pts);
+        }
+        return { pts, branches };
+      };
+      const strike = () => {
+        const x = rnd(W * .1, W * .95), b = fork(x, rnd(-10, H * .12), 14 + (Math.random() * 14 | 0), 34);
+        bolts.push({ ...b, life: 0, x }); flash = 1; flick = [.07, .16, .26].filter(() => Math.random() < .7);
+      };
+      const path = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
+      return dt => {
+        next -= dt;
+        if (next <= 0) {
+          if (Math.random() < .3) sheet = { x: rnd(0, W), y: rnd(0, H * .25), life: 0 }; else strike();
+          next = rnd(2.5, 6.5);
+        }
+        // sky darkens toward the top
+        const sky = ctx.createLinearGradient(0, 0, 0, H * .6);
+        sky.addColorStop(0, 'rgba(8, 10, 18, .55)'); sky.addColorStop(1, 'rgba(8, 10, 18, 0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * .6);
+        // the room lights up with each flash
+        let f = flash;
+        for (const at of flick) { const b = bolts[bolts.length - 1]; if (b && Math.abs(b.life - at) < .035) f = Math.max(f, .8); }
+        if (f > 0) { ctx.globalAlpha = f * .28; ctx.fillStyle = '#D8E2FF'; ctx.fillRect(0, 0, W, H); }
+        flash = Math.max(0, flash - dt * 2.4);
+        // clouds, lit from inside near the lightning
+        const glowX = bolts.length ? bolts[bolts.length - 1].x : sheet ? sheet.x : -999;
+        const glowA = Math.max(f, sheet ? Math.max(0, 1 - sheet.life / .7) * (.6 + .4 * Math.sin(sheet.life * 60)) : 0);
+        for (const c of clouds) {
+          c.x += c.v * dt; if (c.x > W + 300) { c.x = -400; c.y = rnd(-80, H * (.16 + c.layer * .07)); }
+          const sz = 200 * c.s;
+          ctx.globalAlpha = .95; ctx.drawImage(c.layer === 2 ? puffMid : puffDark, c.x - sz, c.y - sz, sz * 2, sz * 2);
+          if (glowA > .02) {
+            const d = Math.abs(c.x - glowX);
+            if (d < 420) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glowA * (1 - d / 420) * .55; ctx.drawImage(lit, c.x - sz * 1.1, c.y - sz * 1.1, sz * 2.2, sz * 2.2); ctx.globalCompositeOperation = 'source-over'; }
+          }
+        }
+        if (sheet) { sheet.life += dt; if (sheet.life > .7) sheet = null; }
+        // wind-driven rain
+        const wind = .22 + Math.sin(t * .4) * .08;
+        ctx.strokeStyle = '#AFC0DE'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        for (const d of drops) {
+          d.y += d.v * dt; d.x += d.v * wind * dt; if (d.y > H) Object.assign(d, mkDrop(false));
+          ctx.globalAlpha = d.a + f * .3; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * wind, d.y - d.l); ctx.stroke();
+        }
+        // the bolts: a wide blue glow, then a white-hot core
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const b = bolts[i]; b.life += dt;
+          let a = b.life < .06 ? 1 : Math.max(0, 1 - (b.life - .06) / .5);
+          for (const at of flick) if (Math.abs(b.life - at) < .035) a = 1;
+          if (b.life > .6) { bolts.splice(i, 1); continue; }
+          ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgb(120, 150, 255)';
+          ctx.globalAlpha = .14 * a; ctx.lineWidth = 16; path(b.pts);
+          ctx.globalAlpha = .28 * a; ctx.lineWidth = 7; path(b.pts); b.branches.forEach(p => { ctx.lineWidth = 4; path(p); });
+          ctx.strokeStyle = '#FFFBEA'; ctx.globalAlpha = a; ctx.lineWidth = 2.6; path(b.pts);
+          ctx.globalAlpha = .8 * a; ctx.lineWidth = 1.2; b.branches.forEach(path);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.globalAlpha = 1;
+      };
+    },
+    /* brushed steel: a slow sheen sweeping across, and sparks showering from a grinder */
+    metal() {
+      const glint = sprite(8, 'rgba(255, 190, 110, .95)');
+      const sparks = []; let burst = rnd(1, 3), sx = W * .85, sy = H * .12;
+      return dt => {
+        const p = (t * .07) % 1.6 - .3, x0 = p * (W + H);
+        const g = ctx.createLinearGradient(x0 - 220, 0, x0 + 220, H * .35);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(220, 230, 240, .07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(200, 210, 220, .035)'; ctx.lineWidth = 1;
+        for (let y = 0; y < H; y += 3) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
+        burst -= dt;
+        if (burst <= 0) { sx = rnd(W * .55, W * .97); sy = rnd(H * .05, H * .35); burst = rnd(2.5, 5.5); for (let k = 0; k < 34; k++) { const an = rnd(-2.6, -.4); const v = rnd(140, 420); sparks.push({ x: sx, y: sy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 0, span: rnd(.6, 1.4) }); } }
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i]; s.life += dt; if (s.life > s.span || s.y > H + 10) { sparks.splice(i, 1); continue; }
+          const px = s.x, py = s.y; s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+          if (s.y > H - 4 && s.vy > 0) { s.vy *= -.35; s.vx *= .6; s.y = H - 4; }
+          const a = 1 - s.life / s.span;
+          ctx.globalAlpha = a; ctx.strokeStyle = `rgba(255, ${170 + 60 * a | 0}, 90, ${a})`; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(s.x, s.y); ctx.stroke();
+          ctx.drawImage(glint, s.x - 4, s.y - 4);
+        }
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      };
+    },
     /* cherry blossom: a branch in the corner and petals drifting down */
     blossom() {
       const pinks = ['#F7B6C8', '#F9C9D6', '#F29BB4', '#FCDDE6', '#FFFFFF'];

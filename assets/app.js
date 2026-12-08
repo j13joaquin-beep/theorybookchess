@@ -15,9 +15,10 @@
   const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const THEMES = [
     ['midnight', 'Midnight'], ['walnut', 'Walnut'], ['tournament', 'Garden'],
-    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['blossom', 'Blossom']
+    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['blossom', 'Blossom'],
+    ['tide', 'Tide'], ['aurora', 'Aurora'], ['frost', 'Frost'], ['lantern', 'Lantern'], ['rain', 'Rain'], ['thunder', 'Thunder'], ['metal', 'Metal']
   ];
-  const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['line', 'Line']];
+  const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['line', 'Line'], ['metal', 'Metal']];
   const COLLAR = y => `<path d="M35 ${y}h30a3 3 0 0 0 0-6H35a3 3 0 0 0 0 6Z"/>`;
   const BASE = '<path d="M22 87a4 4 0 0 1-4-4v-1a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v1a4 4 0 0 1-4 4Z"/>';
   const STAUNTON = {
@@ -47,9 +48,18 @@
     document.querySelectorAll('[data-pick-set]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pickSet === prefs.set));
   }
 
+  /* Polished silver and gunmetal for the Metal pieces, defined once for every board on the page. */
+  function metalDefs() {
+    if (document.getElementById('tbc-metal-defs')) return;
+    document.body.insertAdjacentHTML('afterbegin', `<svg id="tbc-metal-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="tbc-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".22" stop-color="#E4E8EC"/><stop offset=".48" stop-color="#A6AEB7"/><stop offset=".6" stop-color="#F4F6F8"/><stop offset=".78" stop-color="#BCC3CA"/><stop offset="1" stop-color="#7F8790"/></linearGradient>
+      <linearGradient id="tbc-gunmetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A838C"/><stop offset=".22" stop-color="#434A52"/><stop offset=".5" stop-color="#1E2227"/><stop offset=".62" stop-color="#555D66"/><stop offset=".8" stop-color="#2A2F35"/><stop offset="1" stop-color="#111316"/></linearGradient>
+    </defs></svg>`);
+  }
   function pieceHTML(p, set) {
+    if (set === 'metal') metalDefs();
     if (set === 'geo') return `<svg viewBox="0 0 100 100" aria-hidden="true">${GEO[p.t]}</svg>`;
-    if (set === 'line') return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAUNTON[p.t]}</svg>`;
+    if (set === 'line' || set === 'metal') return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAUNTON[p.t]}</svg>`;
     return p.c === 'w'
       ? `<span class="g fill">${SOLID[p.t]}${VS}</span><span class="g">${HOLLOW[p.t]}${VS}</span>`
       : `<span class="g">${SOLID[p.t]}${VS}</span>`;

@@ -259,7 +259,7 @@ def build_misc():
 
 def build_play():
     title = f"Practice Chess Openings vs Stockfish, with a Coach | {SITE}"
-    desc = "Play Stockfish at any rating from 400 to 3000 Elo. Coach mode names your opening, guides you through it with hints and grades every move. Test mode checks your openings with no take-backs."
+    desc = "Play Stockfish at any rating from 400 to 3000 Elo. Coach mode names your opening, guides you through it with hints and grades every move. Test mode is just you and the engine, or play a friend on the same device."
     levels = "".join(f'<button type="button" data-elo="{v}">{n}</button>' for n, v in [("Beginner", 800), ("Intermediate", 1250), ("Advanced", 1750), ("Master", 2200)])
     page = head(title, desc, "play.html", "") + topbar("", "play") + f"""
 <main id="main">
@@ -270,20 +270,24 @@ def build_play():
       <h1>Practice vs Stockfish</h1>
       <p class="intro">Play a full game against the world’s strongest chess engine, turned down to your level.</p>
       <div class="field"><span class="set-label" id="lbl-pmode">Mode</span>
-        <div class="seg seg-wide" role="group" aria-labelledby="lbl-pmode"><button type="button" data-mode="free" aria-pressed="false">Free play</button><button type="button" data-mode="coach" aria-pressed="true">Coach</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
-        <p class="mode-help" data-for="free" hidden>Just you and Stockfish. Take back moves whenever you want.</p>
+        <div class="seg seg-wide" role="group" aria-labelledby="lbl-pmode"><button type="button" data-mode="coach" aria-pressed="true">Coach</button><button type="button" data-mode="free" aria-pressed="false">Test</button><button type="button" data-mode="friend" aria-pressed="false">Play a friend</button></div>
+        <p class="mode-help" data-for="free" hidden>Just you and Stockfish: no hints or coaching. See how you did in the review at the end.</p>
+        <p class="mode-help" data-for="friend" hidden>Two players, one device. Take turns on the same board; both sides get a full review at the end.</p>
         <p class="mode-help" data-for="coach">The coach names your opening, gives hints, and explains how good each of your moves was and why.</p>
-        <p class="mode-help" data-for="test" hidden>No hints and no take-backs. You’re told if an opening move was incorrect or not the best, and how good each later move was. Restart to try again.</p>
       </div>
-      <label class="field"><span class="set-label">Opening</span><select id="opening"></select><span class="opening-note"></span></label>
+      <label class="field opening-row"><span class="set-label">Opening</span><select id="opening"></select><span class="opening-note"></span></label>
       <div class="field color-row"><span class="set-label" id="lbl-color">You play</span>
         <div class="seg" role="group" aria-labelledby="lbl-color"><button type="button" data-color="w" aria-pressed="true">White</button><button type="button" data-color="b" aria-pressed="false">Black</button><button type="button" data-color="random" aria-pressed="false">Random</button></div></div>
-      <div class="field"><label class="set-label" for="elo">Stockfish strength</label>
+      <div class="field strength-row"><label class="set-label" for="elo">Stockfish strength</label>
         <div class="elo-row"><input type="range" id="elo" min="400" max="3000" step="50" value="1250"><output id="elo-out" for="elo"></output></div>
         <div class="elo-chips" role="group" aria-label="Strength presets">{levels}</div></div>
       <label class="field follow-row check"><input type="checkbox" id="follow" checked> <span>Stockfish plays the opening’s main line, then plays freely</span></label>
+      <div class="field friend-row" hidden>
+        <label class="check"><input type="checkbox" id="flip-each" checked> <span>Turn the board around after every move</span></label>
+        <label class="check"><input type="checkbox" id="show-grades" checked> <span>Grade each move during the game</span></label>
+      </div>
       <label class="field eval-row check"><input type="checkbox" id="show-eval" checked> <span>Show the evaluation bar</span></label>
-      <div class="field hq-row"><label class="check"><input type="checkbox" id="hq"> <span>High accuracy analysis</span></label><span class="hq-note">Uses the full Stockfish engine for grading and game review. Downloads about 99 MB once; best on a computer.</span><span class="hq-status" aria-live="polite"></span></div>
+      <div class="field hq-row"><label class="check"><input type="checkbox" id="hq"> <span>High accuracy analysis</span></label><span class="hq-note">Uses the full Stockfish engine for grading and game review. Downloads about 99 MB once, then stays on this device for every visit. Best on a computer.</span><span class="hq-status" aria-live="polite"></span></div>
       <button type="button" class="btn" data-act="start">Start game</button>
     </div>
     <div class="game" hidden>
@@ -321,7 +325,9 @@ def build_play():
 
 def build_puzzles():
     title = f"Chess Opening Puzzles by Rating | {SITE}"
-    desc = f"{len(puzzles)} interactive puzzles taken from real chess openings, rated from {min(p['rating'] for p in puzzles)} to {max(p['rating'] for p in puzzles)}. Pick a rating range, beat the clock, and learn the traps."
+    pz_index = json.load(open(os.path.join(ROOT, "assets", "pz", "index.json"), encoding="utf8")) if os.path.exists(os.path.join(ROOT, "assets", "pz", "index.json")) else {"total": 0}
+    total = len(puzzles) + pz_index["total"]
+    desc = f"{total:,} interactive chess puzzles from real openings, rated 400 to 3000. Pick a rating range, beat the clock, keep your streak going and learn the traps."
     page = head(title, desc, "puzzles.html", "") + topbar("", "puzzles") + f"""
 <main id="main">
 <section class="trainer" data-puzzles>
@@ -329,6 +335,7 @@ def build_puzzles():
   <div class="panel">
     <div class="pz-meta">
       <span class="pz-badge">Puzzle rating <b class="pz-rating">-</b></span>
+      <span class="pz-streak" title="Puzzles solved in a row on the first try, with no hints">Streak <b class="pz-run">0</b><small>Best <span class="pz-best">0</span></small></span>
       <span class="pz-clock">{ICON['clock']}<b class="pz-time" aria-live="off">0:00</b></span>
     </div>
     <div>
@@ -355,7 +362,7 @@ def build_puzzles():
   </div>
 </section>
 </main>
-{footer()}
+<footer class="footer"><span>Most puzzles come from the <a href="https://database.lichess.org/#puzzles">Lichess puzzle database</a> (public domain), filtered to positions from the opening.</span></footer>
 {scripts('', ('puzzles-data.js',))}<script src="assets/puzzles.js?v={ver('puzzles.js')}"></script>
 </body></html>"""
     open(os.path.join(ROOT, "puzzles.html"), "w", encoding="utf8").write(page)

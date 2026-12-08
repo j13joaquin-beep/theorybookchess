@@ -1,4 +1,4 @@
-/* TheoryBookChess practice: play Stockfish, with Coach and Test modes.
+/* TheoryBookChess practice: play Stockfish, in Coach mode or Test mode (internally 'free': no coaching).
    Needs engine.js, openings.js, eco.js and app.js (for TempoBoard). */
 (function () {
   const C = window.Chess, E = window.ECO, OPS = window.OPENINGS;
@@ -74,22 +74,34 @@
     const want = hq() ? SF_FULL : SF;
     if (!analyst || analyst.path !== want) { if (analyst) analyst.w.terminate(); analyst = new Engine(want); }
   };
-  /* Download the big engine once, with progress, so the browser has it cached before the game. */
+  /* The big engine is downloaded once and kept on this device: a service worker (sw.js) serves the
+     engine files from Cache Storage, and the download below stores the file there itself, so it also
+     works on the very first visit before the service worker takes over. */
+  const ENGINE_CACHE = 'tbc-engines-v1', HQ_URL = new URL(SF_DIR + 'stockfish-19-single.wasm', location.href).href;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('../../sw.js', SF_DIR).href).catch(() => {});
+  const hqStored = async () => { try { return !!(window.caches && await (await caches.open(ENGINE_CACHE)).match(HQ_URL)); } catch (e) { return false; } };
   let hqLoad = null;
   function prefetchHQ(onProgress) {
     if (hqLoad) return hqLoad;
     hqLoad = (async () => {
-      const res = await fetch(SF_DIR + 'stockfish-19-single.wasm');
+      if (await hqStored()) { onProgress && onProgress(1); return true; }
+      const res = await fetch(HQ_URL);
       if (!res.ok) throw new Error('download failed');
       const total = +res.headers.get('content-length') || 99169054;
-      const reader = res.body.getReader();
+      const reader = res.body.getReader(), parts = [];
       let got = 0;
-      for (;;) { const { done, value } = await reader.read(); if (done) break; got += value.length; onProgress && onProgress(Math.min(1, got / total)); }
+      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; onProgress && onProgress(Math.min(1, got / total)); }
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        const cache = await caches.open(ENGINE_CACHE);
+        await cache.put(HQ_URL, new Response(new Blob(parts, { type: 'application/wasm' }), { headers: { 'Content-Type': 'application/wasm' } }));
+      } catch (e) { /* storage full or blocked: the browser's normal cache still has it for now */ }
       return true;
     })();
     hqLoad.catch(() => { hqLoad = null; });
     return hqLoad;
   }
+  async function forgetHQ() { try { await (await caches.open(ENGINE_CACHE)).delete(HQ_URL); } catch (e) {} hqLoad = null; }
 
   /* ---------- helpers ---------- */
   /* Winning chances from an evaluation. The steepness, the grade cutoffs below and the accuracy
@@ -102,6 +114,23 @@
      "won" yet, so losing part of it still counts. The curve's steepness therefore depends on the
      game's level (the Elo set for Stockfish). Fitted on three Chess.com reviews (264 to 2950). */
   const levelT = elo => Math.max(0, Math.min(1, (elo - 500) / 700));
+  /* How Stockfish should play to match a human of this rating. Measured by bot self-play, scoring each
+     setting with the accuracy and game-rating formulas fitted to Chess.com reviews (data-src/calib-bot.js):
+     UCI_Elo alone plays far below its number in the middle (UCI_Elo 1900 played like about 1150) and above
+     it at the top, and even its lowest setting is too strong for beginners, so low levels also make
+     occasional human-style mistakes (a lesser move from the top five, now and then any legal move). */
+  const BOT_TABLE = [[1150, 1950], [1545, 2380], [2735, 2810], [3300, 3140]];   // [plays like, UCI_Elo]
+  function botSetting(elo) {
+    let uci;
+    if (elo <= 900) uci = 1320;
+    else if (elo < 1150) uci = 1320 + (elo - 900) / 250 * (1950 - 1320);
+    else {
+      let i = 0; while (i < BOT_TABLE.length - 2 && elo > BOT_TABLE[i + 1][0]) i++;
+      const [e0, u0] = BOT_TABLE[i], [e1, u1] = BOT_TABLE[i + 1];
+      uci = u0 + (elo - e0) / (e1 - e0) * (u1 - u0);
+    }
+    return { uci: Math.round(Math.max(1320, Math.min(3190, uci))), mistake: Math.max(0, Math.min(.3, (950 - elo) / 450 * .2)) };
+  }
   const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
   /* Game rating from accuracy and the opponent's rating, like Chess.com's: fitted to six Chess.com
      game ratings (100 to 2100, opponents 264 to 2400), refitted after the accuracy change. Rounded to 50 as Chess.com does. */
@@ -177,8 +206,14 @@
     seg('color', v => color = v);
     function syncSetup() {
       const op = OPS.find(o => o.slug === sel.value);
-      $('.color-row').hidden = !!op;
-      $('.follow-row').hidden = !op || mode === 'free';
+      const friend = mode === 'friend';
+      $('.color-row').hidden = !!op || friend;
+      $('.follow-row').hidden = !op || mode === 'free' || friend;
+      $('.opening-row').hidden = friend;
+      $('.strength-row').hidden = friend;
+      $('.friend-row').hidden = !friend;
+      $('.setup h1').textContent = friend ? 'Play a friend' : 'Practice vs Stockfish';
+      $('.setup .intro').textContent = friend ? 'Two players on one device. The board turns around after every move, and Stockfish can grade both sides.' : 'Play a full game against the world’s strongest chess engine, turned down to your level.';
       $('.eval-row').hidden = mode === 'test';
       $('.opening-note').textContent = op ? `You play ${side(op.side)} in the ${op.name}.` : '';
       root.querySelectorAll('.mode-help').forEach(p => p.hidden = p.dataset.for !== mode);
@@ -186,15 +221,21 @@
     sel.addEventListener('change', syncSetup);
     const hqBox = $('#hq'), hqStatus = $('.hq-status');
     hqBox.checked = hq();
+    const saved = () => { hqStatus.innerHTML = 'Saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>'; };
     const fetchHQ = () => prefetchHQ(f => { hqStatus.textContent = `Downloading the engine: ${Math.round(f * 100)}%`; })
-      .then(() => { hqStatus.textContent = 'Ready'; }).catch(() => { hqStatus.textContent = 'Download failed. Check your connection and try again.'; });
+      .then(saved).catch(() => { hqStatus.textContent = 'Download failed. Check your connection and try again.'; });
     hqBox.addEventListener('change', () => {
       try { localStorage.setItem('tbc-hq', hqBox.checked ? '1' : '0'); } catch (e) {}
-      if (hqBox.checked) fetchHQ(); else hqStatus.textContent = '';
+      if (hqBox.checked) fetchHQ(); else hqStored().then(ok => { hqStatus.innerHTML = ok ? 'Still saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>' : ''; });
     });
-    if (hqBox.checked) fetchHQ();
+    hqStatus.addEventListener('click', e => {
+      if (!e.target.closest('[data-act=hq-forget]')) return;
+      forgetHQ().then(() => { hqBox.checked = false; try { localStorage.setItem('tbc-hq', '0'); } catch (x) {} hqStatus.textContent = 'Removed from this device.'; });
+    });
+    // once the engine is saved, High accuracy stays on by default
+    hqStored().then(ok => { if (ok && localStorage.getItem('tbc-hq') !== '0') { hqBox.checked = true; try { localStorage.setItem('tbc-hq', '1'); } catch (e) {} } if (hqBox.checked) fetchHQ(); else if (ok) hqStatus.innerHTML = 'Still saved on this device. <button type="button" class="linkish" data-act="hq-forget">Remove</button>'; });
     if (q.get('opening') && OPS.some(o => o.slug === q.get('opening'))) sel.value = q.get('opening');
-    if (['free', 'coach', 'test'].includes(q.get('mode'))) mode = q.get('mode');
+    if (['free', 'coach', 'test', 'friend'].includes(q.get('mode'))) mode = q.get('mode') === 'coach' || q.get('mode') === 'friend' ? q.get('mode') : 'free';   // old ?mode=test links open Test (no coaching)
     root.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
     const opQ = OPS.find(o => o.slug === sel.value);
     elo.value = q.get('elo') || (opQ ? LEVELS.find(l => l[0] === opQ.level)[1] : 1250);
@@ -224,7 +265,7 @@
       const rows = [];
       for (let i = 0; i < G.log.length; i += 2) {
         const a = G.log[i], b = G.log[i + 1];
-        const cell = (x, ply) => x ? `<span class="${x.by === 'me' ? 'mine' : 'theirs'}" data-ply="${ply}">${esc(x.san)}${G.over ? (x.by === 'me' || G.reviewing ? badge(x.rgrade) + (x.deepChanged ? '<i class="chg" title="Changed by the deep analysis"></i>' : '') : '') : (x.by === 'me' && G.mode !== 'free' ? badge(x.grade) : '')}</span>` : '<span></span>';
+        const cell = (x, ply) => x ? `<span class="${x.by === 'me' ? 'mine' : 'theirs'}" data-ply="${ply}">${esc(x.san)}${G.over ? (x.by === 'me' || G.reviewing || G.mode === 'friend' ? badge(x.rgrade) + (x.deepChanged ? '<i class="chg" title="Changed by the deep analysis"></i>' : '') : '') : (G.mode === 'friend' ? (G.showGrades ? badge(x.rgrade) : '') : x.by === 'me' && G.mode !== 'free' ? badge(x.grade) : '')}</span>` : '<span></span>';
         rows.push(`<li><b>${i / 2 + 1}.</b>${cell(a, i + 1)}${cell(b, i + 2)}</li>`);
       }
       ol.innerHTML = rows.join('') || '<li class="empty">Your moves and their grades appear here.</li>';
@@ -233,10 +274,10 @@
       $('.op-name').textContent = n ? `${n.name} (${n.eco})` : 'Starting position';
       $('.phase').textContent = G.over ? 'Game over' : G.bookOver ? 'After the opening: every move is graded' : 'Opening';
       $('.controls [data-act=back]').hidden = G.mode === 'test';
-      $('.controls [data-act=back]').disabled = G.busy || G.log.filter(x => x.by === 'me').length === 0;
+      $('.controls [data-act=back]').disabled = G.busy || (G.mode === 'friend' ? G.log.length : G.log.filter(x => x.by === 'me').length) === 0;
       $('[data-act=hint]').hidden = G.mode !== 'coach';
       $('[data-act=finish]').hidden = G.over;
-      $('[data-act=finish]').disabled = G.log.filter(x => x.by === 'me').length < 1;
+      $('[data-act=finish]').disabled = (G.mode === 'friend' ? G.log.length : G.log.filter(x => x.by === 'me').length) < 1;
       $('[data-act=hint]').disabled = G.busy || G.paused || G.over || cur().turn !== G.me;
     }
 
@@ -256,9 +297,10 @@
     /* ---------- start / restart ---------- */
     function start() {
       engines();
-      const op = OPS.find(o => o.slug === sel.value) || null;
-      const me = op ? op.side : color === 'random' ? (Math.random() < .5 ? 'w' : 'b') : color;
-      G = { op, me, mode, elo: +elo.value, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
+      const friend = mode === 'friend';
+      const op = friend ? null : OPS.find(o => o.slug === sel.value) || null;
+      const me = friend ? 'w' : op ? op.side : color === 'random' ? (Math.random() < .5 ? 'w' : 'b') : color;
+      G = { op, me, mode, elo: friend ? 1500 : +elo.value, showGrades: friend && $('#show-grades').checked, flipEach: friend && $('#flip-each').checked, follow: $('#follow').checked, hist: [C.start()], log: [], token: (G ? G.token : 0) + 1,
         over: false, busy: false, paused: false, leftLine: false, bookOver: false, lineDone: false, hint: 0, pre: null, keys: [C.key(C.start())], half: [0], evals: [] };
       bot.newGame(); analyst.newGame();
       if (board.orient !== me) board.flip();
@@ -266,17 +308,25 @@
       board.set(cur(), { instant: true });
       root.classList.remove('reviewing'); setEval(0, null, me);
       $('.setup').hidden = true; $('.game').hidden = false; root.classList.add('in-game'); $('.pause').hidden = true; $('.summary').hidden = true;
-      $('.vs').textContent = `You (${side(me)}) vs Stockfish ${G.elo}`;
-      $('.mode-tag').textContent = { free: 'Free play', coach: 'Coach mode', test: 'Test mode' }[G.mode];
+      $('.vs').textContent = friend ? 'White vs Black, on one board' : `You (${side(me)}) vs Stockfish ${G.elo}`;
+      $('.mode-tag').textContent = { free: 'Test mode', coach: 'Coach mode', friend: 'Play a friend' }[G.mode];
+      if (friend) coach('neutral', 'White to move', G.flipEach ? 'The board turns around after every move, so pass the device to your friend.' : 'Take turns on the same board.');
+      else
       if (G.mode === 'test') coach('neutral', 'Test mode', op ? `Play the ${op.name}. You can't take moves back. Restart to begin again.` : 'Play any opening. You can’t take moves back. Restart to begin again.');
       else if (G.mode === 'coach') coach('neutral', op ? `Coach: ${op.name}` : 'Coach', op ? `I’ll guide you through the ${op.lines[0].name}. Press Hint whenever you’re stuck.` : 'Play any opening you like. I’ll name it as you go and suggest how to continue.');
-      else coach('neutral', 'Free play', 'Just you and Stockfish. Take back moves whenever you want.');
+      else coach('neutral', 'Test mode', 'Just you and Stockfish: no hints or coaching. Every move is graded in the review at the end.');
       renderMoves();
       turn();
     }
 
     function turn() {
       if (G.over) return;
+      if (G.mode === 'friend') {
+        G.busy = false; G.me = cur().turn;
+        G.pre = evalAt(G.hist.length - 1);
+        renderMoves();
+        return;
+      }
       if (cur().turn === G.me) {
         G.hint = 0; G.busy = false;
         G.pre = evalAt(G.hist.length - 1);
@@ -334,7 +384,7 @@
       const e = G.log[i], s0 = G.hist[i], r = classify(i, a, b);
       e.wpl = r.loss * 100; e.awpl = r.accLoss * 100; e.cpl = r.cpl; e.rgrade = r.g; e.best = a.best;
       const bm = a.best ? C.fromUci(s0, a.best) : null, bestSan = bm ? C.san(s0, bm) : '';
-      if (e.by === 'me') e.reasonText = reason(s0, e.m, r.g, bestSan, b, i);
+      if (e.by === 'me' || G.mode === 'friend') e.reasonText = reason(s0, e.m, r.g, bestSan, b, i);
       return { g: r.g, bestSan, b };
     }
 
@@ -443,15 +493,16 @@
       if (exp && G.follow && G.mode !== 'free') { m = C.find(s, exp[0]); bookWhy = exp[1]; }
       if (!m) {
         let r;
-        if (G.elo >= 1320) r = await bot.search(C.fen(s), `movetime ${G.elo >= 2400 ? 800 : 450}`, { MultiPV: 1, 'Skill Level': 20, UCI_LimitStrength: 'true', UCI_Elo: G.elo });
-        else {
-          const depth = G.elo < 700 ? 1 : G.elo < 1000 ? 3 : 5;
-          r = await bot.search(C.fen(s), `depth ${depth}`, { MultiPV: 5, UCI_LimitStrength: 'false', 'Skill Level': 0 });
-          const choices = Object.values(r.lines).map(x => x.pv[0]);
-          const p = (1320 - G.elo) / 1320 * .6;
-          if (Math.random() < p / 3) { const all = C.moves(s); r.best = C.uci(all[Math.random() * all.length | 0]); }
-          else if (Math.random() < p && choices.length) r.best = choices[Math.random() * choices.length | 0];
-        }
+        // Stockfish's UCI_Elo is calibrated against engines, not people: measured with the accuracy and
+        // game-rating formulas fitted to Chess.com reviews, it plays far below the number it is given
+        // (UCI_Elo 1900 played like about 1150). botSetting maps the Elo you pick to a setting that plays like it.
+        const st = botSetting(G.elo);
+        if (st.mistake && Math.random() < st.mistake) {
+          r = await bot.search(C.fen(s), 'depth 5', { MultiPV: 5, UCI_LimitStrength: 'false', 'Skill Level': 20 });
+          const lines = Object.keys(r.lines).sort((a, b) => a - b).map(k => r.lines[k].pv[0]).filter(Boolean);
+          if (Math.random() < .25) { const all = C.moves(s); r.best = C.uci(all[Math.random() * all.length | 0]); }
+          else if (lines.length > 1) r.best = lines[1 + (Math.random() * (lines.length - 1) | 0)];
+        } else r = await bot.search(C.fen(s), `movetime ${st.uci >= 2400 ? 800 : 450}`, { MultiPV: 1, 'Skill Level': 20, UCI_LimitStrength: 'true', UCI_Elo: st.uci });
         if (tok !== G.token) return;
         m = C.fromUci(s, r.best);
       }
@@ -515,6 +566,7 @@
         if (nx.length) op = { phase: 'book', ok: nx.some(x => x[0] === t), main: nx[0][0], isMain: nx[0][0] === t, nx };
       }
       G.busy = true;
+      if (G.mode === 'friend') return friendMove(m, san, ply, tok);
       apply(m, 'me');
       renderMoves();
       const i = ply;
@@ -570,20 +622,41 @@
       turn();
     }
 
+    /* ---------- play a friend: two people take turns on one board ---------- */
+    async function friendMove(m, san, ply, tok) {
+      const mover = cur().turn;
+      apply(m, mover === 'w' ? 'me' : 'bot');
+      renderMoves();
+      if (end()) { gradeMove(ply).then(() => { if (G && G.over) summary(); }); return; }
+      const next = mover === 'w' ? 'Black' : 'White';
+      if (G.showGrades) {
+        const gr = await gradeMove(ply);
+        if (!gr || tok !== G.token) return;
+        const g = gr.g, tone = ['Best', 'Great', 'Excellent', 'Good', 'Book'].includes(g) ? 'good' : g === 'Inaccuracy' ? 'hint' : 'bad';
+        coach(tone, `${side(mover)}: ${num(ply, san)} (${g})`, G.log[ply].reasonText || '', `${next} to move`);
+      } else {
+        gradeMove(ply);
+        coach('neutral', `${next} to move`, `${side(mover)} played ${num(ply, san)}.`);
+      }
+      if (tok !== G.token) return;
+      if (G.flipEach) { await sleep(380); if (tok !== G.token) return; const want = cur().turn; if (board.orient !== want) { board.flip(); setEval(0, null, want); const ev = G.evals[G.hist.length - 1]; if (ev) ev.then(v => { if (tok === G.token) showEval(G.hist.length - 1, v); }); } }
+      turn();
+    }
+
     /* Why a move got its grade: one or two short sentences. */
     function reason(s, m, g, bestSan, b, ply) {
       const did = `It ${describe(s, m, ply)}.`;
       if (g === 'Great') return `Great move: the only move that keeps things in hand. ${did}`;
       if (g === 'Book') return `A known opening move. ${did}`;
       if (g === 'Best') return `Best move. ${did}`;
-      if (g === 'Miss') return `Stockfish had just made a mistake, and this lets it off the hook. ${bestSan} would have punished it.`;
+      if (g === 'Miss') return `${G.mode === 'friend' ? 'The opponent' : 'Stockfish'} had just made a mistake, and this lets it off the hook. ${bestSan} would have punished it.`;
       if (g === 'Excellent') return `${did} Almost as strong as ${bestSan}.`;
       if (g === 'Good') return `${did} ${bestSan} was a little better.`;
       const after = C.play(s, m), reply = b.pv && b.pv[0] ? C.fromUci(after, b.pv[0]) : null;
       if (b.mate && b.mate > 0) return `${did} It allows checkmate in ${b.mate}. ${bestSan} was needed.`;
       if (reply && after.b[reply.to] && VAL[after.b[reply.to].t] >= 1) {
         const lost = after.b[reply.to];
-        return `It lets Stockfish play ${C.san(after, reply)}, winning your ${PN[lost.t]}. ${bestSan} was better.`;
+        return `It lets ${G.mode === 'friend' ? 'the opponent' : 'Stockfish'} play ${C.san(after, reply)}, winning your ${PN[lost.t]}. ${bestSan} was better.`;
       }
       const bm = C.find(s, bestSan || '');
       if (bm && s.b[bm.to]) return `${did} You missed ${bestSan}, which wins the ${PN[s.b[bm.to].t]} on ${C.name(bm.to)}.`;
@@ -617,7 +690,8 @@
       if (!G || G.mode === 'test' || G.busy) return;
       G.token++;
       let removedMine = false;
-      while (G.log.length && (!removedMine || cur().turn !== G.me)) {
+      if (G.mode === 'friend' && G.log.length) { G.log.pop(); G.hist.pop(); G.keys.pop(); G.half.pop(); removedMine = true; G.me = cur().turn; if (G.flipEach && board.orient !== G.me) board.flip(); }
+      while (G.mode !== 'friend' && G.log.length && (!removedMine || cur().turn !== G.me)) {
         const x = G.log.pop(); G.hist.pop(); G.keys.pop(); G.half.pop();
         if (x.by === 'me') removedMine = true;
       }
@@ -628,7 +702,7 @@
       if (G.op && !candidates().length) G.leftLine = true;
       if (G.op && !G.leftLine && !expected()) G.lineDone = true;
       if (!G.op || G.leftLine || G.lineDone) G.bookOver = !nextMoves(C.key(cur())).length || (G.op && G.lineDone);
-      const lastBot = [...G.log].reverse().find(x => x.by === 'bot');
+      const lastBot = G.mode === 'friend' ? G.log[G.log.length - 1] : [...G.log].reverse().find(x => x.by === 'bot');
       board.clearMarks();
       board.set(cur(), { last: lastBot ? lastBot.m : null });
       coach('neutral', 'Took that back', 'Try again.');
@@ -640,7 +714,7 @@
     function end() {
       const s = cur(), legal = C.moves(s);
       let result = null;
-      if (!legal.length) result = C.inCheck(s) ? (s.turn === G.me ? 'Stockfish wins by checkmate' : 'You win by checkmate') : 'Draw by stalemate';
+      if (!legal.length) result = C.inCheck(s) ? (G.mode === 'friend' ? `${side(s.turn === 'w' ? 'b' : 'w')} wins by checkmate` : s.turn === G.me ? 'Stockfish wins by checkmate' : 'You win by checkmate') : 'Draw by stalemate';
       else if (G.keys.filter(k => k === G.keys[G.keys.length - 1]).length >= 3) result = 'Draw by repetition';
       else if (G.half[G.half.length - 1] >= 100) result = 'Draw by the 50-move rule';
       else {
@@ -650,7 +724,7 @@
       if (!result) return false;
       G.over = true; G.busy = false; G.result = result;
       if (window.SFX) setTimeout(() => SFX.done(), 350);
-      coach(result.startsWith('You') ? 'good' : result.startsWith('Draw') ? 'hint' : 'bad', result, '');
+      coach(result.startsWith('You') || G.mode === 'friend' && !result.startsWith('Draw') ? 'good' : result.startsWith('Draw') ? 'hint' : 'bad', result, '');
       summary();
       deepReview();
       renderMoves();
@@ -675,10 +749,17 @@
     }
     function summary() {
       const rows = gradeRows();
-      const n = openingName(G.hist), you = perf('me'), sf = perf('bot');
-      // your opponent is Stockfish at the Elo you set; Stockfish's opponent is you, at your game rating
-      if (you) you.rating = ratingFromAcc(you.rawAcc, G.elo);
-      if (sf) sf.rating = ratingFromAcc(sf.rawAcc, you ? you.rating : G.elo);
+      const n = openingName(G.hist), you = perf('me'), sf = perf('bot'), friend = G.mode === 'friend';
+      if (friend) {
+        // two people: each side's opponent is the other side's own game rating
+        if (you && sf) { let rw = ratingFromAcc(you.rawAcc, 1500), rb = ratingFromAcc(sf.rawAcc, rw); rw = ratingFromAcc(you.rawAcc, rb); rb = ratingFromAcc(sf.rawAcc, rw); you.rating = rw; sf.rating = rb; }
+        else { if (you) you.rating = ratingFromAcc(you.rawAcc, 1500); if (sf) sf.rating = ratingFromAcc(sf.rawAcc, 1500); }
+      } else {
+        // your opponent is Stockfish at the Elo you set; Stockfish's opponent is you, at your game rating
+        if (you) you.rating = ratingFromAcc(you.rawAcc, G.elo);
+        if (sf) sf.rating = ratingFromAcc(sf.rawAcc, you ? you.rating : G.elo);
+      }
+      const A = friend ? 'White' : 'You', B = friend ? 'Black' : 'Stockfish';
       const card = (who, p, extra) => `<div class="perf"><span class="perf-who">${who}</span>${p ? `<span class="perf-num">${p.rating}</span><span class="perf-sub">game rating, ${p.acc}% accuracy${extra}</span>` : '<span class="perf-sub">Not enough moves to rate yet</span>'}</div>`;
       const depth = hq() ? 18 : 16;
       $('.summary').hidden = false;
@@ -687,9 +768,9 @@
         ${G.deepError ? `<p class="deep-note bad">Deep analysis stopped (${esc(G.deepError)}). These results are from the in-game analysis.</p>`
           : G.deepDone ? `<p class="deep-note">Deep analysis complete: ${G.deepChanged ? `${G.deepChanged} grade${G.deepChanged === 1 ? '' : 's'} changed from the in-game check (marked with a dot in the move list)` : 'it agreed with every in-game grade'}.</p>`
           : `<div class="deep"><span>Deep analysis starting…</span><div class="deep-bar"><i></i></div></div>`}
-        <div class="perfs">${card('You', you, '')}${card('Stockfish', sf, `, set to ${G.elo}`)}</div>
+        <div class="perfs">${card(A, you, '')}${card(B, sf, friend ? '' : `, set to ${G.elo}`)}</div>
         <p class="perf-note">${G.deepDone ? `Every position checked by Stockfish at depth ${depth}${hq() ? ' with the full engine' : ''}.` : 'Preliminary: these update when the deep analysis finishes.'} Game ratings are estimates from how accurate each side was.</p>
-        ${rows ? `<table class="grades"><thead><tr><th></th><th>You</th><th>Stockfish</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+        ${rows ? `<table class="grades"><thead><tr><th></th><th>${A}</th><th>${B}</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
         <div class="summary-actions">
           <button type="button" class="btn" data-act="review">${ICON.review}Review game</button>
           <button type="button" class="btn ghost" data-act="pgn">${ICON.download}Download PGN</button>
@@ -712,10 +793,10 @@
       $('.review-pos').textContent = `${R} / ${G.log.length}`;
       if (!e) coach('neutral', 'Game review', 'Step through the game with the arrows. Mistakes show the better move as an arrow.');
       else {
-        const g = e.rgrade, who = e.by === 'me' ? 'You' : 'Stockfish';
+        const g = e.rgrade, who = G.mode === 'friend' ? (e.by === 'me' ? 'White' : 'Black') : e.by === 'me' ? 'You' : 'Stockfish';
         const bm = e.best ? C.fromUci(prevPos, e.best) : null, bestSan = bm ? C.san(prevPos, bm) : null;
         const tone = !g ? 'neutral' : ['Great', 'Best', 'Excellent', 'Good', 'Book'].includes(g) ? 'good' : g === 'Inaccuracy' ? 'hint' : 'bad';
-        const text = e.by === 'me' ? (e.reasonText || '') : (bestSan && bestSan !== e.san && g && !['Best', 'Excellent'].includes(g) ? `Stockfish preferred ${bestSan}.` : '');
+        const text = e.by === 'me' || G.mode === 'friend' ? (e.reasonText || '') : (bestSan && bestSan !== e.san && g && !['Best', 'Excellent'].includes(g) ? `Stockfish preferred ${bestSan}.` : '');
         coach(tone, `${who}: ${num(R - 1, e.san)}${g ? ` (${g})` : ''}`, text);
       }
       root.querySelectorAll('.game-list [data-ply]').forEach(x => x.classList.toggle('at', +x.dataset.ply === R));
@@ -724,10 +805,10 @@
     /* ---------- PGN download ---------- */
     function pgn() {
       const d = new Date(), date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-      const res = G.over ? (G.result || '').includes('You win') ? (G.me === 'w' ? '1-0' : '0-1') : (G.result || '').includes('Stockfish wins') ? (G.me === 'w' ? '0-1' : '1-0') : (G.result || '').startsWith('Draw') ? '1/2-1/2' : '*' : '*';
+      const res = G.mode === 'friend' ? ((G.result || '').startsWith('White wins') ? '1-0' : (G.result || '').startsWith('Black wins') ? '0-1' : (G.result || '').startsWith('Draw') ? '1/2-1/2' : '*') : G.over ? (G.result || '').includes('You win') ? (G.me === 'w' ? '1-0' : '0-1') : (G.result || '').includes('Stockfish wins') ? (G.me === 'w' ? '0-1' : '1-0') : (G.result || '').startsWith('Draw') ? '1/2-1/2' : '*' : '*';
       const n = openingName(G.hist);
-      const tags = [['Event', 'TheoryBookChess practice'], ['Site', location.origin + location.pathname], ['Date', date],
-        ['White', G.me === 'w' ? 'You' : `Stockfish ${G.elo}`], ['Black', G.me === 'b' ? 'You' : `Stockfish ${G.elo}`], ['Result', res]];
+      const tags = [['Event', G.mode === 'friend' ? 'TheoryBookChess: game with a friend' : 'TheoryBookChess practice'], ['Site', location.origin + location.pathname], ['Date', date],
+        ['White', G.mode === 'friend' ? 'Player 1' : G.me === 'w' ? 'You' : `Stockfish ${G.elo}`], ['Black', G.mode === 'friend' ? 'Player 2' : G.me === 'b' ? 'You' : `Stockfish ${G.elo}`], ['Result', res]];
       if (n) tags.push(['ECO', n.eco], ['Opening', n.name]);
       let body = '';
       G.log.forEach((x, i) => { body += (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + x.san + ' '; });

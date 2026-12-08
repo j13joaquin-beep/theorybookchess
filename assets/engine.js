@@ -168,6 +168,25 @@
     const cs = ['K', 'Q', 'k', 'q'].filter(k => s.cs[k]).join('') || '-';
     return `${rows.join('/')} ${s.turn} ${cs} ${s.ep >= 0 ? name(s.ep) : '-'} ${halfmove} ${fullmove}`;
   }
+  /* A position from FEN (pieces get stable ids so the board can animate them). */
+  function fromFen(f) {
+    const [rows, turn, cs, ep] = f.trim().split(/\s+/);
+    const s = { b: Array(64).fill(null), turn: turn === 'b' ? 'b' : 'w', cs: { K: 0, Q: 0, k: 0, q: 0 }, ep: -1 };
+    const n = {};
+    rows.split('/').forEach((row, r) => {
+      let c = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { c += +ch; continue; }
+        const col = ch === ch.toUpperCase() ? 'w' : 'b', t = ch.toLowerCase(), k = col + t;
+        n[k] = (n[k] || 0) + 1;
+        s.b[r * 8 + c] = { t, c: col, id: k + 'f' + n[k] };
+        c++;
+      }
+    });
+    for (const k of (cs || '-')) if (k in s.cs) s.cs[k] = 1;
+    if (ep && ep !== '-') s.ep = index(ep);
+    return s;
+  }
   function key(s) {
     const str = fen(s).split(' ').slice(0, 2).join(' ');
     let h = 0x811c9dc5;
@@ -181,6 +200,6 @@
   }
   const uci = m => name(m.from) + name(m.to) + (m.promo || '');
 
-  root.Chess = { start, moves, play, san, find, inCheck, name, index, fen, key, fromUci, uci, attacked };
+  root.Chess = { start, moves, play, san, find, inCheck, name, index, fen, fromFen, key, fromUci, uci, attacked };
   if (typeof module !== 'undefined') module.exports = root.Chess;
 })(typeof window !== 'undefined' ? window : globalThis);

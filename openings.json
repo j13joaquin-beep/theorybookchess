@@ -4496,5 +4496,1564 @@
     ]
    }
   ]
+ },
+ {
+  "slug": "four-knights-game",
+  "name": "Four Knights Game",
+  "eco": "C47",
+  "side": "w",
+  "group": "white",
+  "level": "Beginner",
+  "summary": "Both sides bring out both knights before anything else. Simple, healthy development that teaches the basics of open games.",
+  "ideas": [
+   "Develop knights before bishops.",
+   "Pin Black's c6 knight with Bb5, or open the center with d4.",
+   "Castle early and use the f- and e-files."
+  ],
+  "lines": [
+   {
+    "name": "Spanish Four Knights",
+    "moves": [
+     [
+      "e4",
+      "Take the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "e5",
+      "Black mirrors."
+     ],
+     [
+      "Nf3",
+      "Develop and hit e5.",
+      "Develop a knight toward the center that attacks e5."
+     ],
+     [
+      "Nc6",
+      "Black defends e5."
+     ],
+     [
+      "Nc3",
+      "The Four Knights: both knights out first.",
+      "Develop your other knight.",
+      {
+       "Bc4": "That's the Italian Game. The Four Knights brings out the queenside knight first."
+      }
+     ],
+     [
+      "Nf6",
+      "Black does the same."
+     ],
+     [
+      "Bb5",
+      "Pin the c6 knight, which defends e5.",
+      "Develop your bishop to pin the c6 knight."
+     ],
+     [
+      "Bb4",
+      "Black copies the idea."
+     ],
+     [
+      "O-O",
+      "Castle before the center opens.",
+      "Get your king safe."
+     ],
+     [
+      "O-O",
+      "Black castles too."
+     ],
+     [
+      "d3",
+      "Support e4 and open the dark-squared bishop.",
+      "Make a small pawn move that supports e4."
+     ],
+     [
+      "d6",
+      "Black does the same."
+     ],
+     [
+      "Bg5",
+      "Pin the f6 knight against the queen.",
+      "Develop your dark-squared bishop with a pin."
+     ],
+     [
+      "Bxc3",
+      "Black gives up the bishop pair to damage White's pawns."
+     ],
+     [
+      "bxc3",
+      "Recapture toward the center.",
+      "Take back with a pawn."
+     ]
+    ]
+   },
+   {
+    "name": "Scotch Four Knights",
+    "moves": [
+     [
+      "e4",
+      "Take the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "e5",
+      "Black mirrors."
+     ],
+     [
+      "Nf3",
+      "Develop and hit e5.",
+      "Develop a knight that attacks e5."
+     ],
+     [
+      "Nc6",
+      "Black defends."
+     ],
+     [
+      "Nc3",
+      "Both knights first.",
+      "Develop your other knight."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "d4",
+      "Open the center right away.",
+      "Strike in the center with your d-pawn."
+     ],
+     [
+      "exd4",
+      "Black takes."
+     ],
+     [
+      "Nxd4",
+      "Recapture with the knight, which now sits in the center.",
+      "Take back on d4."
+     ],
+     [
+      "Bb4",
+      "Black pins the c3 knight, hitting e4."
+     ],
+     [
+      "Nxc6",
+      "Trade first so Black must recapture away from the center.",
+      "Trade knights on c6."
+     ],
+     [
+      "bxc6",
+      "Black recaptures toward the center."
+     ],
+     [
+      "Bd3",
+      "Defend e4 and aim at the kingside.",
+      "Develop your bishop so it guards e4."
+     ],
+     [
+      "d5",
+      "Black strikes back in the center."
+     ],
+     [
+      "exd5",
+      "Trade the center pawn.",
+      "Take on d5."
+     ],
+     [
+      "cxd5",
+      "Black recaptures."
+     ],
+     [
+      "O-O",
+      "Castle.",
+      "Get your king safe."
+     ],
+     [
+      "O-O",
+      "Black castles."
+     ],
+     [
+      "Bg5",
+      "Pin the f6 knight.",
+      "Develop your last minor piece with a pin."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "two-knights-defense",
+  "name": "Two Knights Defense",
+  "eco": "C55",
+  "side": "b",
+  "group": "e4",
+  "level": "Beginner",
+  "summary": "Black answers the Italian with an immediate counterattack on e4 instead of copying White's bishop move.",
+  "ideas": [
+   "Hit e4 at once with ...Nf6.",
+   "If White attacks f7 with Ng5, counter with ...d5 and ...Na5.",
+   "Trade activity for a pawn when needed: Black's pieces get very active."
+  ],
+  "lines": [
+   {
+    "name": "Ng5 main line",
+    "moves": [
+     [
+      "e4",
+      "White takes the center."
+     ],
+     [
+      "e5",
+      "Meet the center with a pawn.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "Nf3",
+      "White hits e5."
+     ],
+     [
+      "Nc6",
+      "Defend e5.",
+      "Develop the knight that defends e5."
+     ],
+     [
+      "Bc4",
+      "White aims at f7."
+     ],
+     [
+      "Nf6",
+      "The Two Knights: counterattack e4 at once.",
+      "Develop your other knight so it attacks e4.",
+      {
+       "Bc5": "That's the Giuoco Piano. The Two Knights attacks e4 with ...Nf6."
+      }
+     ],
+     [
+      "Ng5",
+      "White attacks f7 twice."
+     ],
+     [
+      "d5",
+      "Block the bishop's line to f7.",
+      "Cut off the bishop's attack on f7 with a pawn."
+     ],
+     [
+      "exd5",
+      "White takes."
+     ],
+     [
+      "Na5",
+      "Hit the bishop instead of recapturing; Black gives a pawn for time.",
+      "Attack the c4 bishop with your knight.",
+      {
+       "Nxd5": "That allows Nxf7 or d4 tricks. The main line chases the bishop with ...Na5."
+      }
+     ],
+     [
+      "Bb5+",
+      "White checks."
+     ],
+     [
+      "c6",
+      "Block with a pawn and gain time.",
+      "Block the check with a pawn."
+     ],
+     [
+      "dxc6",
+      "White takes."
+     ],
+     [
+      "bxc6",
+      "Recapture; Black's pieces will come out fast.",
+      "Take back toward the center."
+     ],
+     [
+      "Be2",
+      "White retreats."
+     ],
+     [
+      "h6",
+      "Kick the g5 knight.",
+      "Attack the g5 knight with a pawn."
+     ],
+     [
+      "Nf3",
+      "White retreats."
+     ],
+     [
+      "e4",
+      "Gain more time by hitting the knight again.",
+      "Push your e-pawn to attack the knight again."
+     ]
+    ]
+   },
+   {
+    "name": "Against 4.d4",
+    "moves": [
+     [
+      "e4",
+      "White takes the center."
+     ],
+     [
+      "e5",
+      "Meet the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "Nf3",
+      "White hits e5."
+     ],
+     [
+      "Nc6",
+      "Defend e5.",
+      "Develop the knight that defends e5."
+     ],
+     [
+      "Bc4",
+      "White aims at f7."
+     ],
+     [
+      "Nf6",
+      "Counterattack e4.",
+      "Develop your other knight toward e4."
+     ],
+     [
+      "d4",
+      "White opens the center."
+     ],
+     [
+      "exd4",
+      "Take the pawn.",
+      "Capture in the center."
+     ],
+     [
+      "O-O",
+      "White castles, offering e4."
+     ],
+     [
+      "Nxe4",
+      "Grab the pawn.",
+      "Take the e4 pawn with your knight."
+     ],
+     [
+      "Re1",
+      "White pins the knight."
+     ],
+     [
+      "d5",
+      "Return the pawn to complete development.",
+      "Defend your knight with a central pawn."
+     ],
+     [
+      "Bxd5",
+      "White wins the pawn back."
+     ],
+     [
+      "Qxd5",
+      "Recapture with the queen.",
+      "Take back with your queen."
+     ],
+     [
+      "Nc3",
+      "White attacks the queen."
+     ],
+     [
+      "Qa5",
+      "Keep the queen out of tactics, still guarding e5 squares.",
+      "Move your queen to a safe square on the fifth rank."
+     ],
+     [
+      "Nxe4",
+      "White wins the knight back."
+     ],
+     [
+      "Be6",
+      "Develop with a solid structure.",
+      "Develop your light-squared bishop."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "queens-gambit-accepted",
+  "name": "Queen's Gambit Accepted",
+  "eco": "D20",
+  "side": "b",
+  "group": "d4",
+  "level": "Intermediate",
+  "summary": "Black takes the c4 pawn, gives it back later, and uses the time to free the position with ...c5.",
+  "ideas": [
+   "Take on c4, but don't try to keep the pawn.",
+   "Strike White's center with ...c5.",
+   "Develop calmly: ...Nf6, ...e6, ...a6 and ...Nc6."
+  ],
+  "lines": [
+   {
+    "name": "Classical",
+    "moves": [
+     [
+      "d4",
+      "White takes the center."
+     ],
+     [
+      "d5",
+      "Meet it.",
+      "Push your queen's pawn two squares."
+     ],
+     [
+      "c4",
+      "The Queen's Gambit."
+     ],
+     [
+      "dxc4",
+      "Accept: take the pawn.",
+      "Capture on c4.",
+      {
+       "e6": "That's the Queen's Gambit Declined. Accepting means taking on c4."
+      }
+     ],
+     [
+      "Nf3",
+      "White stops ...e5."
+     ],
+     [
+      "Nf6",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "e3",
+      "White prepares to take back on c4."
+     ],
+     [
+      "e6",
+      "Open the bishop and support ...c5.",
+      "Make a pawn move that frees your dark-squared bishop."
+     ],
+     [
+      "Bxc4",
+      "White regains the pawn."
+     ],
+     [
+      "c5",
+      "Strike at d4.",
+      "Challenge White's center with your c-pawn."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "a6",
+      "Prepare ...b5 and keep the bishop off b5.",
+      "Make a queenside pawn move that prepares ...b5."
+     ],
+     [
+      "a4",
+      "White stops ...b5."
+     ],
+     [
+      "Nc6",
+      "Develop and pressure d4.",
+      "Develop your other knight toward d4."
+     ],
+     [
+      "Qe2",
+      "White prepares Rd1."
+     ],
+     [
+      "cxd4",
+      "Release the tension.",
+      "Trade on d4."
+     ],
+     [
+      "Rd1",
+      "White pins along the d-file."
+     ],
+     [
+      "Be7",
+      "Develop and get ready to castle.",
+      "Develop your dark-squared bishop."
+     ],
+     [
+      "exd4",
+      "White recaptures."
+     ],
+     [
+      "O-O",
+      "Castle against White's isolated pawn.",
+      "Get your king safe."
+     ]
+    ]
+   },
+   {
+    "name": "Against 3.e4",
+    "moves": [
+     [
+      "d4",
+      "White takes the center."
+     ],
+     [
+      "d5",
+      "Meet it.",
+      "Push your queen's pawn two squares."
+     ],
+     [
+      "c4",
+      "The Queen's Gambit."
+     ],
+     [
+      "dxc4",
+      "Accept.",
+      "Capture on c4."
+     ],
+     [
+      "e4",
+      "White grabs the whole center."
+     ],
+     [
+      "e5",
+      "Hit back at once.",
+      "Strike White's center with your king's pawn."
+     ],
+     [
+      "Nf3",
+      "White attacks e5."
+     ],
+     [
+      "exd4",
+      "Take.",
+      "Capture on d4."
+     ],
+     [
+      "Bxc4",
+      "White regains the pawn."
+     ],
+     [
+      "Bb4+",
+      "Develop with check.",
+      "Give a check with your dark-squared bishop."
+     ],
+     [
+      "Nbd2",
+      "White blocks."
+     ],
+     [
+      "Nc6",
+      "Defend d4.",
+      "Develop the knight that guards d4."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "Nf6",
+      "Develop and hit e4.",
+      "Develop your other knight toward e4."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "sicilian-alapin",
+  "name": "Sicilian Defense: Alapin",
+  "eco": "B22",
+  "side": "w",
+  "group": "white",
+  "level": "Intermediate",
+  "summary": "White meets the Sicilian with 2.c3, preparing d4 so that a pawn, not a knight, recaptures in the center.",
+  "ideas": [
+   "Play c3 and d4 to build a full pawn center.",
+   "Against ...Nf6, gain space with e5.",
+   "Develop quickly; the position often becomes an isolated d-pawn game."
+  ],
+  "lines": [
+   {
+    "name": "2...Nf6",
+    "moves": [
+     [
+      "e4",
+      "Take the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "c5",
+      "The Sicilian."
+     ],
+     [
+      "c3",
+      "The Alapin: prepare d4.",
+      "Prepare d4 with a small pawn move.",
+      {
+       "Nf3": "That leads to the Open Sicilian. The Alapin plays c3 first."
+      }
+     ],
+     [
+      "Nf6",
+      "Black hits e4."
+     ],
+     [
+      "e5",
+      "Gain space and kick the knight.",
+      "Push your e-pawn to attack the knight."
+     ],
+     [
+      "Nd5",
+      "The knight goes to the center."
+     ],
+     [
+      "d4",
+      "Build the center.",
+      "Push your d-pawn two squares."
+     ],
+     [
+      "cxd4",
+      "Black trades."
+     ],
+     [
+      "Nf3",
+      "Develop before recapturing.",
+      "Develop your kingside knight."
+     ],
+     [
+      "Nc6",
+      "Black develops."
+     ],
+     [
+      "cxd4",
+      "Recapture with a pawn: White has a full center.",
+      "Take back on d4 with a pawn."
+     ],
+     [
+      "d6",
+      "Black attacks e5."
+     ],
+     [
+      "Bc4",
+      "Hit the d5 knight.",
+      "Develop your bishop to attack the d5 knight."
+     ],
+     [
+      "Nb6",
+      "Black retreats with tempo."
+     ],
+     [
+      "Bb5",
+      "Pin the c6 knight and keep e5 protected.",
+      "Move your bishop to pin the c6 knight."
+     ]
+    ]
+   },
+   {
+    "name": "2...d5",
+    "moves": [
+     [
+      "e4",
+      "Take the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "c5",
+      "The Sicilian."
+     ],
+     [
+      "c3",
+      "Prepare d4.",
+      "Prepare d4 with your c-pawn."
+     ],
+     [
+      "d5",
+      "Black hits the center."
+     ],
+     [
+      "exd5",
+      "Take.",
+      "Capture on d5."
+     ],
+     [
+      "Qxd5",
+      "Black recaptures with the queen."
+     ],
+     [
+      "d4",
+      "Take the center while the c-pawn keeps Black's queen out of b4.",
+      "Push your d-pawn two squares."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "Nf3",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "Bg4",
+      "Black pins."
+     ],
+     [
+      "Be2",
+      "Break the pin.",
+      "Develop your light-squared bishop to break the pin."
+     ],
+     [
+      "e6",
+      "Black opens the bishop."
+     ],
+     [
+      "O-O",
+      "Castle.",
+      "Get your king safe."
+     ],
+     [
+      "Nc6",
+      "Black develops."
+     ],
+     [
+      "Be3",
+      "Support d4.",
+      "Develop your dark-squared bishop so it guards d4."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "kings-indian-attack",
+  "name": "King's Indian Attack",
+  "eco": "A07",
+  "side": "w",
+  "group": "white",
+  "level": "Intermediate",
+  "summary": "A system for White: fianchetto, castle, then push e4 and e5 and attack on the kingside. Works against almost any Black setup.",
+  "ideas": [
+   "Same setup every game: Nf3, g3, Bg2, O-O, d3, Nbd2, e4.",
+   "Push e5 to cramp Black and attack the king.",
+   "Bring the d2 knight to f1 and h2 or g4."
+  ],
+  "lines": [
+   {
+    "name": "Against a French setup",
+    "moves": [
+     [
+      "Nf3",
+      "Flexible development.",
+      "Develop your kingside knight first."
+     ],
+     [
+      "d5",
+      "Black takes the center."
+     ],
+     [
+      "g3",
+      "Prepare the fianchetto.",
+      "Prepare to fianchetto your light-squared bishop."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "Bg2",
+      "The bishop on the long diagonal.",
+      "Fianchetto your bishop."
+     ],
+     [
+      "e6",
+      "A French-style setup."
+     ],
+     [
+      "O-O",
+      "Castle early.",
+      "Get your king safe."
+     ],
+     [
+      "Be7",
+      "Black develops."
+     ],
+     [
+      "d3",
+      "Prepare e4.",
+      "Make a small center pawn move that prepares e4."
+     ],
+     [
+      "O-O",
+      "Black castles."
+     ],
+     [
+      "Nbd2",
+      "Support e4.",
+      "Develop your queenside knight so it supports e4."
+     ],
+     [
+      "c5",
+      "Black gains queenside space."
+     ],
+     [
+      "e4",
+      "The key break.",
+      "Push your e-pawn two squares."
+     ],
+     [
+      "Nc6",
+      "Black develops."
+     ],
+     [
+      "Re1",
+      "Support e4 and prepare e5.",
+      "Put a rook behind your e-pawn."
+     ],
+     [
+      "b5",
+      "Black races on the queenside."
+     ],
+     [
+      "e5",
+      "Cramp Black and kick the knight.",
+      "Push your e-pawn again to attack the f6 knight."
+     ],
+     [
+      "Nd7",
+      "Black retreats."
+     ],
+     [
+      "Nf1",
+      "Head for the kingside: Nf1, h4 and N1h2.",
+      "Reroute your d2 knight toward the kingside."
+     ]
+    ]
+   },
+   {
+    "name": "Against a Sicilian setup",
+    "moves": [
+     [
+      "e4",
+      "Take the center.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "c5",
+      "The Sicilian."
+     ],
+     [
+      "Nf3",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "e6",
+      "Black prepares ...d5."
+     ],
+     [
+      "d3",
+      "The King's Indian Attack setup.",
+      "Make a small pawn move that keeps e4 solid."
+     ],
+     [
+      "Nc6",
+      "Black develops."
+     ],
+     [
+      "g3",
+      "Prepare the fianchetto.",
+      "Prepare to fianchetto."
+     ],
+     [
+      "d5",
+      "Black hits e4."
+     ],
+     [
+      "Nbd2",
+      "Support e4.",
+      "Develop your queenside knight to support e4."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "Bg2",
+      "Fianchetto.",
+      "Fianchetto your bishop."
+     ],
+     [
+      "Be7",
+      "Black develops."
+     ],
+     [
+      "O-O",
+      "Castle.",
+      "Get your king safe."
+     ],
+     [
+      "O-O",
+      "Black castles."
+     ],
+     [
+      "Re1",
+      "Get ready for e5.",
+      "Put a rook on the e-file."
+     ],
+     [
+      "b5",
+      "Black expands."
+     ],
+     [
+      "e5",
+      "Gain space on the kingside.",
+      "Push your e-pawn to kick the knight."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "semi-slav-defense",
+  "name": "Semi-Slav Defense",
+  "eco": "D45",
+  "side": "b",
+  "group": "d4",
+  "level": "Advanced",
+  "summary": "Black combines the Slav's ...c6 with the Queen's Gambit's ...e6, a rock-solid triangle that can turn very sharp.",
+  "ideas": [
+   "Build the d5-c6-e6 triangle.",
+   "In the Meran, take on c4 and expand with ...b5.",
+   "Free the position with ...c5 or ...e5 at the right moment."
+  ],
+  "lines": [
+   {
+    "name": "Meran",
+    "moves": [
+     [
+      "d4",
+      "White takes the center."
+     ],
+     [
+      "d5",
+      "Meet it.",
+      "Push your queen's pawn two squares."
+     ],
+     [
+      "c4",
+      "The Queen's Gambit."
+     ],
+     [
+      "c6",
+      "Support d5 with the c-pawn.",
+      "Defend d5 with your c-pawn."
+     ],
+     [
+      "Nf3",
+      "White develops."
+     ],
+     [
+      "Nf6",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "Nc3",
+      "White develops."
+     ],
+     [
+      "e6",
+      "The Semi-Slav triangle.",
+      "Add a second pawn behind d5.",
+      {
+       "dxc4": "That's the main Slav. The Semi-Slav plays ...e6 first."
+      }
+     ],
+     [
+      "e3",
+      "White supports d4."
+     ],
+     [
+      "Nbd7",
+      "Develop, keeping ...e5 and ...c5 ideas.",
+      "Develop your queenside knight behind your pawns."
+     ],
+     [
+      "Bd3",
+      "White develops."
+     ],
+     [
+      "dxc4",
+      "The Meran: take now, when White's bishop must move twice.",
+      "Capture on c4."
+     ],
+     [
+      "Bxc4",
+      "White recaptures."
+     ],
+     [
+      "b5",
+      "Gain queenside space with tempo.",
+      "Attack the bishop with your b-pawn."
+     ],
+     [
+      "Bd3",
+      "White retreats."
+     ],
+     [
+      "Bb7",
+      "Fianchetto behind the pawns.",
+      "Develop your light-squared bishop on the long diagonal."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "a6",
+      "Prepare ...c5.",
+      "Support your b-pawn so you can play ...c5."
+     ],
+     [
+      "e4",
+      "White takes the center."
+     ],
+     [
+      "c5",
+      "Strike back.",
+      "Hit White's center with your c-pawn."
+     ]
+    ]
+   },
+   {
+    "name": "Moscow",
+    "moves": [
+     [
+      "d4",
+      "White takes the center."
+     ],
+     [
+      "d5",
+      "Meet it.",
+      "Push your queen's pawn two squares."
+     ],
+     [
+      "c4",
+      "The Queen's Gambit."
+     ],
+     [
+      "c6",
+      "Support d5.",
+      "Defend d5 with your c-pawn."
+     ],
+     [
+      "Nf3",
+      "White develops."
+     ],
+     [
+      "Nf6",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "Nc3",
+      "White develops."
+     ],
+     [
+      "e6",
+      "The triangle.",
+      "Add a second pawn behind d5."
+     ],
+     [
+      "Bg5",
+      "White pins the knight."
+     ],
+     [
+      "h6",
+      "Ask the bishop at once.",
+      "Put the question to the bishop with a pawn."
+     ],
+     [
+      "Bxf6",
+      "White gives up the bishop pair."
+     ],
+     [
+      "Qxf6",
+      "Recapture: Black has the two bishops.",
+      "Take back with your queen."
+     ],
+     [
+      "e3",
+      "White develops."
+     ],
+     [
+      "Nd7",
+      "Develop.",
+      "Develop your queenside knight."
+     ],
+     [
+      "Bd3",
+      "White develops."
+     ],
+     [
+      "dxc4",
+      "Gain time on the bishop.",
+      "Capture on c4."
+     ],
+     [
+      "Bxc4",
+      "White recaptures."
+     ],
+     [
+      "g6",
+      "Prepare to fianchetto.",
+      "Prepare to fianchetto your dark-squared bishop."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "Bg7",
+      "The bishop pair will tell later.",
+      "Fianchetto your bishop."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "reti-opening",
+  "name": "Réti Opening",
+  "eco": "A09",
+  "side": "w",
+  "group": "white",
+  "level": "Advanced",
+  "summary": "White controls the center from the sides with Nf3, c4 and a double fianchetto, attacking Black's center rather than occupying it.",
+  "ideas": [
+   "Hit d5 with c4 instead of occupying the center.",
+   "Fianchetto both bishops.",
+   "Strike with d4 or e4 only when Black's center is a target."
+  ],
+  "lines": [
+   {
+    "name": "Against ...e6",
+    "moves": [
+     [
+      "Nf3",
+      "Control e5 and d4.",
+      "Develop your kingside knight first."
+     ],
+     [
+      "d5",
+      "Black takes the center."
+     ],
+     [
+      "c4",
+      "The Réti: hit d5 from the side.",
+      "Attack d5 with your c-pawn.",
+      {
+       "d4": "That's a Queen's Pawn Game. The Réti hits d5 with c4."
+      }
+     ],
+     [
+      "e6",
+      "Black supports d5."
+     ],
+     [
+      "g3",
+      "Prepare the fianchetto.",
+      "Prepare to fianchetto your light-squared bishop."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "Bg2",
+      "Fianchetto.",
+      "Fianchetto your bishop."
+     ],
+     [
+      "Be7",
+      "Black develops."
+     ],
+     [
+      "O-O",
+      "Castle.",
+      "Get your king safe."
+     ],
+     [
+      "O-O",
+      "Black castles."
+     ],
+     [
+      "b3",
+      "The second fianchetto.",
+      "Prepare to fianchetto your other bishop."
+     ],
+     [
+      "c5",
+      "Black grabs space."
+     ],
+     [
+      "Bb2",
+      "Both bishops now rake the center.",
+      "Fianchetto your dark-squared bishop."
+     ],
+     [
+      "Nc6",
+      "Black develops."
+     ],
+     [
+      "e3",
+      "Keep control of d4.",
+      "Make a small pawn move that covers d4."
+     ],
+     [
+      "b6",
+      "Black prepares ...Bb7."
+     ],
+     [
+      "Nc3",
+      "Pressure d5.",
+      "Develop your queenside knight toward d5."
+     ]
+    ]
+   },
+   {
+    "name": "Against ...c6",
+    "moves": [
+     [
+      "Nf3",
+      "Control e5 and d4.",
+      "Develop your kingside knight first."
+     ],
+     [
+      "d5",
+      "Black takes the center."
+     ],
+     [
+      "c4",
+      "Hit d5.",
+      "Attack d5 with your c-pawn."
+     ],
+     [
+      "c6",
+      "A Slav-style setup."
+     ],
+     [
+      "b3",
+      "Fianchetto on the queenside first.",
+      "Prepare to fianchetto your dark-squared bishop."
+     ],
+     [
+      "Nf6",
+      "Black develops."
+     ],
+     [
+      "g3",
+      "And on the kingside.",
+      "Prepare your other fianchetto."
+     ],
+     [
+      "Bf5",
+      "Black develops the bishop outside the pawn chain."
+     ],
+     [
+      "Bg2",
+      "Fianchetto.",
+      "Fianchetto your light-squared bishop."
+     ],
+     [
+      "e6",
+      "Black builds a solid center."
+     ],
+     [
+      "O-O",
+      "Castle.",
+      "Get your king safe."
+     ],
+     [
+      "Nbd7",
+      "Black develops."
+     ],
+     [
+      "Bb2",
+      "Complete the double fianchetto.",
+      "Fianchetto your other bishop."
+     ],
+     [
+      "h6",
+      "Black keeps a retreat for the f5 bishop."
+     ],
+     [
+      "d3",
+      "Prepare Nbd2 and a later e4.",
+      "Make a small pawn move that prepares e4."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "marshall-attack",
+  "name": "Marshall Attack",
+  "eco": "C89",
+  "side": "b",
+  "group": "e4",
+  "level": "Master",
+  "summary": "In the closed Ruy Lopez, Black sacrifices the e5 pawn with ...d5 for a fierce, long-lasting attack on White's king.",
+  "ideas": [
+   "Give the e-pawn with ...d5 to open lines.",
+   "Bring the queen to h3 and the rooks to the e-file.",
+   "Against the anti-Marshall a4, play solidly with ...b4 or ...Bb7."
+  ],
+  "lines": [
+   {
+    "name": "Main line",
+    "moves": [
+     [
+      "e4",
+      "White takes the center."
+     ],
+     [
+      "e5",
+      "Meet it.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "Nf3",
+      "White hits e5."
+     ],
+     [
+      "Nc6",
+      "Defend.",
+      "Develop the knight that defends e5."
+     ],
+     [
+      "Bb5",
+      "The Ruy Lopez."
+     ],
+     [
+      "a6",
+      "Ask the bishop.",
+      "Put the question to the bishop with a pawn."
+     ],
+     [
+      "Ba4",
+      "White keeps the pin."
+     ],
+     [
+      "Nf6",
+      "Develop and hit e4.",
+      "Develop your kingside knight."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "Be7",
+      "Develop.",
+      "Develop your dark-squared bishop."
+     ],
+     [
+      "Re1",
+      "White guards e4."
+     ],
+     [
+      "b5",
+      "Push the bishop away.",
+      "Attack the bishop with your b-pawn."
+     ],
+     [
+      "Bb3",
+      "White retreats."
+     ],
+     [
+      "O-O",
+      "Castle first.",
+      "Get your king safe."
+     ],
+     [
+      "c3",
+      "White prepares d4."
+     ],
+     [
+      "d5",
+      "The Marshall: give the e5 pawn for an attack.",
+      "Strike in the center with your d-pawn, giving up e5.",
+      {
+       "d6": "That's the Closed Ruy Lopez. The Marshall strikes with ...d5."
+      }
+     ],
+     [
+      "exd5",
+      "White takes."
+     ],
+     [
+      "Nxd5",
+      "Recapture.",
+      "Take back with your knight."
+     ],
+     [
+      "Nxe5",
+      "White grabs the pawn."
+     ],
+     [
+      "Nxe5",
+      "Trade.",
+      "Trade knights on e5."
+     ],
+     [
+      "Rxe5",
+      "White recaptures."
+     ],
+     [
+      "c6",
+      "Support d5 and free the queen's path.",
+      "Support your d5 knight with a pawn."
+     ],
+     [
+      "d4",
+      "White builds the center."
+     ],
+     [
+      "Bd6",
+      "Develop with tempo on the rook.",
+      "Develop your bishop with an attack on the rook."
+     ],
+     [
+      "Re1",
+      "White retreats."
+     ],
+     [
+      "Qh4",
+      "Aim at h2.",
+      "Bring your queen toward White's king."
+     ],
+     [
+      "g3",
+      "White blocks."
+     ],
+     [
+      "Qh3",
+      "The queen sits next to White's king.",
+      "Put your queen on the h-file next to White's king."
+     ],
+     [
+      "Be3",
+      "White develops."
+     ],
+     [
+      "Bg4",
+      "Bring in the last bishop.",
+      "Develop your light-squared bishop with a threat."
+     ],
+     [
+      "Qd3",
+      "White defends."
+     ],
+     [
+      "Rae8",
+      "All pieces join the attack.",
+      "Bring your rook to the e-file."
+     ]
+    ]
+   },
+   {
+    "name": "Anti-Marshall 8.a4",
+    "moves": [
+     [
+      "e4",
+      "White takes the center."
+     ],
+     [
+      "e5",
+      "Meet it.",
+      "Push your king's pawn two squares."
+     ],
+     [
+      "Nf3",
+      "White hits e5."
+     ],
+     [
+      "Nc6",
+      "Defend.",
+      "Develop the knight that defends e5."
+     ],
+     [
+      "Bb5",
+      "The Ruy Lopez."
+     ],
+     [
+      "a6",
+      "Ask the bishop.",
+      "Put the question to the bishop."
+     ],
+     [
+      "Ba4",
+      "White keeps the pin."
+     ],
+     [
+      "Nf6",
+      "Develop.",
+      "Develop your kingside knight."
+     ],
+     [
+      "O-O",
+      "White castles."
+     ],
+     [
+      "Be7",
+      "Develop.",
+      "Develop your dark-squared bishop."
+     ],
+     [
+      "Re1",
+      "White guards e4."
+     ],
+     [
+      "b5",
+      "Push the bishop away.",
+      "Attack the bishop with your b-pawn."
+     ],
+     [
+      "Bb3",
+      "White retreats."
+     ],
+     [
+      "O-O",
+      "Castle, offering the Marshall.",
+      "Get your king safe."
+     ],
+     [
+      "a4",
+      "The anti-Marshall: White avoids ...d5 lines."
+     ],
+     [
+      "b4",
+      "Keep the queenside closed.",
+      "Push your b-pawn past the a-pawn."
+     ],
+     [
+      "d3",
+      "White plays quietly."
+     ],
+     [
+      "d6",
+      "Solid center.",
+      "Support e5 with your d-pawn."
+     ],
+     [
+      "a5",
+      "White fixes the queenside."
+     ],
+     [
+      "Be6",
+      "Trade off White's best bishop.",
+      "Develop your light-squared bishop to challenge the b3 bishop."
+     ]
+    ]
+   }
+  ]
  }
 ]
