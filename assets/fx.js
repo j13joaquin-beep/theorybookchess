@@ -3,7 +3,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const TAU = Math.PI * 2;
-  let fade = 1, cv, ctx, W = 0, H = 0, dpr = 1, scene = null, raf = 0, last = 0, t = 0, name = '';
+  let fade = 1, cv, ctx, tcv, tctx, W = 0, H = 0, dpr = 1, scene = null, raf = 0, last = 0, t = 0, name = '';
 
   function sprite(r, color) {
     const c = document.createElement('canvas'), s = Math.ceil(r * 2);
@@ -12,6 +12,95 @@
     gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, s, s);
     return c;
+  }
+
+
+  /* Rain that lands on the chessboard: each drop makes a little crown splash, then leaves a bead of
+     water on the square that slowly shrinks away. Drawn on the top layer, never blocks clicks. */
+  function boardRain(rate, tint) {
+    const hits = [], beads = [];
+    let acc = 0;
+    const drop = (g, x, y, r, a) => {
+      g.globalAlpha = a;
+      const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.35, `rgba(${tint},.55)`); gr.addColorStop(1, `rgba(${tint},.25)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(20, 40, 70, .35)'; g.lineWidth = .7; g.stroke();
+    };
+    return (dt, g) => {
+      const boards = [...document.querySelectorAll('.board')].map(e => e.getBoundingClientRect()).filter(r => r.width > 60 && r.bottom > 0 && r.top < H);
+      if (boards.length) {
+        acc += dt * rate;
+        while (acc >= 1) {
+          acc--;
+          const r = boards[Math.random() * boards.length | 0], x = rnd(r.left + 4, r.right - 4), y = rnd(r.top + 4, r.bottom - 4);
+          hits.push({ x, y, life: 0, bits: Array.from({ length: 5 + (Math.random() * 4 | 0) }, () => { const an = rnd(0, TAU); const v = rnd(22, 60); return { vx: Math.cos(an) * v, vy: Math.sin(an) * v * .5 - rnd(40, 80) }; }) });
+          if (Math.random() < .55) beads.push({ x: x + rnd(-3, 3), y: y + rnd(-3, 3), r: rnd(1.8, 4.2), life: 0, span: rnd(2.5, 5) });
+        }
+      }
+      if (beads.length > 70) beads.splice(0, beads.length - 70);
+      for (let i = beads.length - 1; i >= 0; i--) {
+        const b = beads[i]; b.life += dt;
+        if (b.life > b.span) { beads.splice(i, 1); continue; }
+        const k = 1 - b.life / b.span;
+        drop(g, b.x, b.y, b.r * (.55 + .45 * k), .85 * Math.min(1, k * 2));
+      }
+      for (let i = hits.length - 1; i >= 0; i--) {
+        const h = hits[i]; h.life += dt;
+        if (h.life > .55) { hits.splice(i, 1); continue; }
+        const k = h.life / .55;
+        g.globalAlpha = .7 * (1 - k); g.strokeStyle = `rgba(${tint},1)`; g.lineWidth = 1.3;
+        g.beginPath(); g.ellipse(h.x, h.y, 3 + k * 14, (3 + k * 14) * .45, 0, 0, TAU); g.stroke();
+        for (const b of h.bits) {
+          const tt = h.life, bx = h.x + b.vx * tt, by = h.y + b.vy * tt + 260 * tt * tt;
+          if (by > h.y + 2) continue;
+          drop(g, bx, by, 1.4, .9 * (1 - k));
+        }
+      }
+      g.globalAlpha = 1;
+    };
+  }
+  /* Splashes where rain hits the floor: a crown of droplets thrown up and out, a bounce, and rings. */
+  function floorSplash(tint) {
+    const bits = [], rings = [];
+    return {
+      hit(x, y, s) {
+        rings.push({ x, y, life: 0, s });
+        const n = 4 + (Math.random() * 4 | 0);
+        for (let k = 0; k < n; k++) { const an = -Math.PI / 2 + rnd(-1.15, 1.15); const v = rnd(90, 230) * s; bits.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 0, r: rnd(1, 2.2) * s }); }
+        if (Math.random() < .35) bits.push({ x, y, vx: rnd(-10, 10), vy: -rnd(160, 260) * s, life: 0, r: 2.4 * s });   // the bounce-back droplet
+      },
+      draw(dt, floor) {
+        for (let i = bits.length - 1; i >= 0; i--) {
+          const b = bits[i]; b.life += dt; b.vy += 720 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y > floor + 1 || b.life > 1) { if (b.vy > 0 && b.r > 1.6 && Math.random() < .5) rings.push({ x: b.x, y: floor, life: .3, s: .5 }); bits.splice(i, 1); continue; }
+          ctx.globalAlpha = .85; ctx.fillStyle = `rgba(${tint},1)`; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * .8, b.r * 1.2, Math.atan2(b.vy, b.vx) + Math.PI / 2, 0, TAU); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(b.x - b.r * .25, b.y - b.r * .3, b.r * .35, 0, TAU); ctx.fill();
+        }
+        ctx.strokeStyle = `rgba(${tint},1)`; ctx.lineWidth = 1.3;
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i]; r.life += dt / .9; if (r.life >= 1) { rings.splice(i, 1); continue; }
+          const R = (4 + r.life * 30) * r.s;
+          ctx.globalAlpha = .65 * (1 - r.life); ctx.beginPath(); ctx.ellipse(r.x, r.y, R, R * .26, 0, 0, TAU); ctx.stroke();
+          if (r.life < .6) { ctx.globalAlpha = .4 * (1 - r.life / .6); ctx.beginPath(); ctx.ellipse(r.x, r.y, R * .55, R * .14, 0, 0, TAU); ctx.stroke(); }
+        }
+        ctx.globalAlpha = 1;
+      }
+    };
+  }
+  /* A bank of soft clouds drifting across the top of the screen. */
+  function cloudBank(colors, count, reach) {
+    const puffs = colors.map(([c, a]) => sprite(200, `rgba(${c},${a})`));
+    const cl = Array.from({ length: count }, (_, i) => ({ layer: i % colors.length, x: rnd(-300, W + 100), y: rnd(-90, H * reach), s: rnd(.9, 2.2), v: rnd(5, 18) }));
+    cl.sort((a, b) => a.layer - b.layer);
+    return (dt, lit) => {
+      for (const c of cl) {
+        c.x += c.v * dt; if (c.x > W + 320) { c.x = -420; c.y = rnd(-90, H * reach); }
+        const sz = 200 * c.s; ctx.globalAlpha = 1; ctx.drawImage(puffs[c.layer], c.x - sz, c.y - sz, sz * 2, sz * 2);
+        if (lit) lit(c, sz);
+      }
+      ctx.globalAlpha = 1;
+    };
   }
 
   const SCENES = {
@@ -81,45 +170,6 @@
           ctx.beginPath(); ctx.moveTo(-l.s, 0); ctx.quadraticCurveTo(0, -l.s * .7, l.s, 0); ctx.quadraticCurveTo(0, l.s * .7, -l.s, 0); ctx.fill();
           ctx.strokeStyle = 'rgba(30,43,31,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-l.s, 0); ctx.lineTo(l.s, 0); ctx.stroke();
           ctx.restore();
-        }
-        ctx.globalAlpha = 1;
-      };
-    },
-    /* ink drops blooming in water */
-    ink() {
-      const blooms = []; let next = 0;
-      return dt => {
-        next -= dt;
-        if (next <= 0) { blooms.push({ x: rnd(0, W), y: rnd(0, H), R: rnd(60, 180), life: 0, span: rnd(7, 11), rings: 2 + (Math.random() * 3 | 0), ph: rnd(0, TAU) }); next = rnd(1.2, 2.4); }
-        for (let i = blooms.length - 1; i >= 0; i--) {
-          const b = blooms[i]; b.life += dt / b.span;
-          if (b.life >= 1) { blooms.splice(i, 1); continue; }
-          const e = 1 - Math.pow(1 - b.life, 3), r = b.R * e, fade = 1 - b.life;
-          ctx.fillStyle = `rgba(17,17,17,${.05 * fade})`;
-          ctx.beginPath();
-          for (let k = 0; k <= 48; k++) { const an = k / 48 * TAU, rr = r * (1 + .08 * Math.sin(an * 5 + b.ph + t * .3)); k ? ctx.lineTo(b.x + Math.cos(an) * rr, b.y + Math.sin(an) * rr) : ctx.moveTo(b.x + rr, b.y); }
-          ctx.fill();
-          ctx.strokeStyle = `rgba(17,17,17,${.16 * fade})`; ctx.lineWidth = 1;
-          for (let k = 1; k <= b.rings; k++) { ctx.beginPath(); ctx.arc(b.x, b.y, r * k / b.rings, 0, TAU); ctx.stroke(); }
-          ctx.fillStyle = `rgba(17,17,17,${.5 * fade})`; ctx.beginPath(); ctx.arc(b.x, b.y, 2.5, 0, TAU); ctx.fill();
-        }
-      };
-    },
-    /* slow Bauhaus shapes */
-    cobalt() {
-      const cols = ['#E23B2E', '#2747C9', '#F4C430', '#111111'];
-      const sh = Array.from({ length: 11 }, (_, i) => ({ k: i % 4, x: rnd(0, W), y: rnd(0, H), s: rnd(40, 120), vx: rnd(-10, 10), vy: rnd(-8, 8), rot: rnd(0, TAU), vr: rnd(-.12, .12), c: cols[(i * 7) % 4], a: rnd(.08, .16) }));
-      return dt => {
-        for (const p of sh) {
-          p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-          const m = p.s * 1.2;
-          if (p.x < -m) p.x = W + m; if (p.x > W + m) p.x = -m; if (p.y < -m) p.y = H + m; if (p.y > H + m) p.y = -m;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.beginPath();
-          if (p.k === 0) ctx.arc(0, 0, p.s / 2, 0, TAU);
-          else if (p.k === 1) { ctx.moveTo(0, -p.s / 2); ctx.lineTo(p.s / 2, p.s / 2); ctx.lineTo(-p.s / 2, p.s / 2); ctx.closePath(); }
-          else if (p.k === 2) ctx.rect(-p.s / 2, -p.s / 2, p.s, p.s);
-          else ctx.arc(0, 0, p.s / 2, 0, Math.PI);
-          ctx.fill(); ctx.restore();
         }
         ctx.globalAlpha = 1;
       };
@@ -244,52 +294,51 @@
         ctx.globalAlpha = 1;
       };
     },
-    /* a steady downpour: long bright streaks, and drops that splash and ring on the floor */
+    /* a steady blue downpour under heavy clouds: drop-shaped rain, crown splashes on the floor,
+       and drops that land and bead up on the chessboard itself */
     rain() {
-      const mk = init => ({ x: rnd(-W * .25, W), y: init ? rnd(-H, H) : rnd(-120, -10), v: rnd(700, 1050), l: rnd(18, 38), a: rnd(.3, .65), z: rnd(.5, 1) });
-      const drops = Array.from({ length: Math.round(W * H / 3800) }, () => mk(true));
-      const bits = [], rings = [];
-      return dt => {
-        const floor = H - 6;
-        ctx.lineCap = 'round';
+      const tint = '118, 182, 245';
+      const clouds = cloudBank([['58, 74, 102', .6], ['92, 112, 148', .5], ['140, 162, 196', .32]], 18, .2);
+      const fs = floorSplash('150, 205, 255');
+      const mk = init => ({ x: rnd(-W * .2, W), y: init ? rnd(-H, H) : rnd(-120, -10), v: rnd(620, 900), z: rnd(.45, 1), l: rnd(16, 30) });
+      const drops = Array.from({ length: Math.round(W * H / 4200) }, () => mk(true));
+      const fn = dt => {
+        const floor = H - 8, wind = .12;
+        const pud = ctx.createLinearGradient(0, H - 70, 0, H); pud.addColorStop(0, 'rgba(118, 182, 245, 0)'); pud.addColorStop(1, 'rgba(118, 182, 245, .16)');
+        ctx.globalAlpha = 1; ctx.fillStyle = pud; ctx.fillRect(0, H - 70, W, 70);
+        clouds(dt);
         for (const d of drops) {
-          d.y += d.v * d.z * dt; d.x += d.v * d.z * .16 * dt;
-          if (d.y >= floor) {
-            if (Math.random() < .7) {
-              rings.push({ x: d.x, y: floor - rnd(0, 4), life: 0, s: d.z });
-              for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) bits.push({ x: d.x, y: floor, vx: rnd(-70, 70) * d.z, vy: -rnd(90, 210) * d.z, life: 0 });
-            }
-            Object.assign(d, mk(false));
-          }
-          ctx.globalAlpha = Math.min(1, d.a * d.z * 1.25); ctx.strokeStyle = '#C8E0F2'; ctx.lineWidth = 1.4 * d.z;
-          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * .16 * d.z, d.y - d.l * d.z); ctx.stroke();
+          d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
+          if (d.y >= floor) { if (Math.random() < .8) fs.hit(d.x, floor - rnd(0, 5), d.z); Object.assign(d, mk(false)); }
+          const L = d.l * d.z, r = 1.5 + d.z * 1.4;
+          const g = ctx.createLinearGradient(d.x, d.y - L, d.x, d.y);
+          g.addColorStop(0, `rgba(${tint},0)`); g.addColorStop(1, `rgba(${tint},${.35 + .4 * d.z})`);
+          ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = r * .9; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(d.x - L * wind, d.y - L); ctx.lineTo(d.x, d.y); ctx.stroke();
+          // the drop itself: a rounded head with a bright glint
+          ctx.globalAlpha = .55 + .4 * d.z; ctx.fillStyle = `rgb(${tint})`;
+          ctx.beginPath(); ctx.ellipse(d.x, d.y, r * .8, r * 1.15, -wind, 0, TAU); ctx.fill();
+          ctx.globalAlpha = .9 * d.z; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(d.x - r * .25, d.y - r * .35, r * .3, 0, TAU); ctx.fill();
         }
-        ctx.fillStyle = '#DCEBF6';
-        for (let i = bits.length - 1; i >= 0; i--) {
-          const b = bits[i]; b.life += dt; b.vy += 600 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-          if (b.y > floor + 2 || b.life > .8) { bits.splice(i, 1); continue; }
-          ctx.globalAlpha = .75 * (1 - b.life / .8); ctx.beginPath(); ctx.arc(b.x, b.y, 1.3, 0, TAU); ctx.fill();
-        }
-        ctx.strokeStyle = '#A9C8DE'; ctx.lineWidth = 1.2;
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const r = rings[i]; r.life += dt / .9; if (r.life >= 1) { rings.splice(i, 1); continue; }
-          const R = (5 + r.life * 26) * r.s;
-          ctx.globalAlpha = .6 * (1 - r.life); ctx.beginPath(); ctx.ellipse(r.x, r.y, R, R * .28, 0, 0, TAU); ctx.stroke();
-          if (r.life < .5) { ctx.globalAlpha = .35 * (1 - r.life * 2); ctx.beginPath(); ctx.ellipse(r.x, r.y, R * .5, R * .14, 0, 0, TAU); ctx.stroke(); }
-        }
-        const g = ctx.createLinearGradient(0, H - 40, 0, H); g.addColorStop(0, 'rgba(169, 200, 222, 0)'); g.addColorStop(1, 'rgba(169, 200, 222, .12)');
-        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, H - 40, W, 40);
+        fs.draw(dt, floor);
+        ctx.globalAlpha = 1;
       };
+      fn.top = boardRain(7, tint);
+      return fn;
     },
-    /* a thunderstorm: a dark rolling cloud bank, wind-driven rain, and forked lightning that
-       flickers, lights the clouds from inside and briefly brightens the whole room */
+    /* a thunderstorm: towering cloud banks lit from inside, forked lightning, wind-driven rain,
+       wet trees bending in the gusts, and drops landing on the board */
     thunder() {
-      const puffDark = sprite(200, 'rgba(52, 60, 84, .6)'), puffMid = sprite(200, 'rgba(92, 104, 138, .42)'), lit = sprite(260, 'rgba(190, 205, 255, .55)');
-      const clouds = [];
-      for (let layer = 0; layer < 3; layer++) for (let k = 0; k < 12 + layer * 4; k++)
-        clouds.push({ layer, x: rnd(-300, W + 100), y: rnd(-80, H * (.16 + layer * .07)), s: rnd(.9, 2.1) - layer * .15, v: 5 + layer * 6 + rnd(0, 5) });
-      const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(850, 1250), l: rnd(18, 34), a: rnd(.18, .42) });
-      const drops = Array.from({ length: Math.round(W * H / 4200) }, () => mkDrop(true));
+      const lit = sprite(260, 'rgba(190, 205, 255, .6)');
+      const clouds = cloudBank([['44, 50, 70', .8], ['78, 88, 118', .66], ['124, 136, 170', .48]], 28, .3);
+      const fs = floorSplash('175, 195, 230');
+      const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(850, 1250), l: rnd(18, 34), a: rnd(.2, .45) });
+      const drops = Array.from({ length: Math.round(W * H / 4000) }, () => mkDrop(true));
+      // trees: a few recursive silhouettes along the bottom, plus grass
+      const grow = (len, depth) => ({ len, ang: depth ? rnd(-.55, .55) : 0, ph: rnd(0, TAU), kids: depth < 5 ? Array.from({ length: depth < 2 ? 2 : 2 + (Math.random() < .4 ? 1 : 0) }, () => grow(len * rnd(.62, .8), depth + 1)) : [], depth });
+      const trees = Array.from({ length: Math.max(3, Math.round(W / 260)) }, (_, i) => ({ x: (i + rnd(.15, .85)) * W / Math.max(3, Math.round(W / 260)), h: rnd(.24, .36) * H, root: null, lean: rnd(-.05, .05) }));
+      trees.forEach(tr => { tr.root = grow(tr.h * .42, 0); });
+      const grass = Array.from({ length: Math.round(W / 6) }, () => ({ x: rnd(0, W), h: rnd(10, 34), ph: rnd(0, TAU) }));
       let bolts = [], flash = 0, sheet = null, next = rnd(1.5, 4), flick = [];
       const fork = (x, y, len, spread) => {
         const pts = [[x, y]], branches = [];
@@ -300,83 +349,129 @@
         }
         return { pts, branches };
       };
-      const strike = () => {
-        const x = rnd(W * .1, W * .95), b = fork(x, rnd(-10, H * .12), 14 + (Math.random() * 14 | 0), 34);
-        bolts.push({ ...b, life: 0, x }); flash = 1; flick = [.07, .16, .26].filter(() => Math.random() < .7);
-      };
+      const strike = () => { const x = rnd(W * .1, W * .95); bolts.push({ ...fork(x, rnd(-10, H * .12), 14 + (Math.random() * 14 | 0), 34), life: 0, x }); flash = 1; flick = [.07, .16, .26].filter(() => Math.random() < .7); };
       const path = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
-      return dt => {
-        next -= dt;
-        if (next <= 0) {
-          if (Math.random() < .3) sheet = { x: rnd(0, W), y: rnd(0, H * .25), life: 0 }; else strike();
-          next = rnd(2.5, 6.5);
+      const branch = (b, x, y, ang, wind, f) => {
+        const sway = Math.sin(t * (1.5 + b.depth * .35) + b.ph) * (.03 + b.depth * .025) * (1 + wind) + wind * .05 * (b.depth + 1);
+        const a = ang + b.ang + sway, x2 = x + Math.sin(a) * b.len, y2 = y - Math.cos(a) * b.len;
+        ctx.lineWidth = Math.max(1, 7 - b.depth * 1.35); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        if (!b.kids.length) {
+          ctx.fillStyle = '#1C3026'; ctx.globalAlpha = .95;
+          for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x2 + Math.sin(b.ph + k * 2) * 8, y2 + Math.cos(b.ph + k) * 6, 11 + k * 4, 0, TAU); ctx.fill(); }
+          ctx.globalAlpha = .35 + f * .5; ctx.fillStyle = '#5E7F8E'; ctx.beginPath(); ctx.arc(x2 - 5, y2 - 8, 2.2, 0, TAU); ctx.fill();
+          if (f > .05) { ctx.globalAlpha = f * .6; ctx.fillStyle = '#9FB4D8'; ctx.beginPath(); ctx.arc(x2 - 4, y2 - 6, 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x2 + 6, y2 - 2, 1.4, 0, TAU); ctx.fill(); }
+          ctx.globalAlpha = 1;
         }
-        // sky darkens toward the top
+        for (const k of b.kids) branch(k, x2, y2, a, wind, f);
+      };
+      const fn = dt => {
+        next -= dt;
+        if (next <= 0) { if (Math.random() < .3) sheet = { x: rnd(0, W), life: 0 }; else strike(); next = rnd(2.5, 6); }
         const sky = ctx.createLinearGradient(0, 0, 0, H * .6);
-        sky.addColorStop(0, 'rgba(8, 10, 18, .55)'); sky.addColorStop(1, 'rgba(8, 10, 18, 0)');
+        sky.addColorStop(0, 'rgba(6, 8, 14, .6)'); sky.addColorStop(1, 'rgba(6, 8, 14, 0)');
         ctx.globalAlpha = 1; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * .6);
-        // the room lights up with each flash
         let f = flash;
-        for (const at of flick) { const b = bolts[bolts.length - 1]; if (b && Math.abs(b.life - at) < .035) f = Math.max(f, .8); }
+        const lastB = bolts[bolts.length - 1];
+        for (const at of flick) if (lastB && Math.abs(lastB.life - at) < .035) f = Math.max(f, .8);
         if (f > 0) { ctx.globalAlpha = f * .28; ctx.fillStyle = '#D8E2FF'; ctx.fillRect(0, 0, W, H); }
         flash = Math.max(0, flash - dt * 2.4);
-        // clouds, lit from inside near the lightning
-        const glowX = bolts.length ? bolts[bolts.length - 1].x : sheet ? sheet.x : -999;
+        const glowX = lastB ? lastB.x : sheet ? sheet.x : -999;
         const glowA = Math.max(f, sheet ? Math.max(0, 1 - sheet.life / .7) * (.6 + .4 * Math.sin(sheet.life * 60)) : 0);
-        for (const c of clouds) {
-          c.x += c.v * dt; if (c.x > W + 300) { c.x = -400; c.y = rnd(-80, H * (.16 + c.layer * .07)); }
-          const sz = 200 * c.s;
-          ctx.globalAlpha = .95; ctx.drawImage(c.layer === 2 ? puffMid : puffDark, c.x - sz, c.y - sz, sz * 2, sz * 2);
-          if (glowA > .02) {
-            const d = Math.abs(c.x - glowX);
-            if (d < 420) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glowA * (1 - d / 420) * .55; ctx.drawImage(lit, c.x - sz * 1.1, c.y - sz * 1.1, sz * 2.2, sz * 2.2); ctx.globalCompositeOperation = 'source-over'; }
-          }
-        }
+        clouds(dt, (c, sz) => {
+          if (glowA < .02) return;
+          const d = Math.abs(c.x - glowX);
+          if (d < 460) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glowA * (1 - d / 460) * .6; ctx.drawImage(lit, c.x - sz * 1.1, c.y - sz * 1.1, sz * 2.2, sz * 2.2); ctx.globalCompositeOperation = 'source-over'; }
+        });
         if (sheet) { sheet.life += dt; if (sheet.life > .7) sheet = null; }
-        // wind-driven rain
-        const wind = .22 + Math.sin(t * .4) * .08;
-        ctx.strokeStyle = '#AFC0DE'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
-        for (const d of drops) {
-          d.y += d.v * dt; d.x += d.v * wind * dt; if (d.y > H) Object.assign(d, mkDrop(false));
-          ctx.globalAlpha = d.a + f * .3; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * wind, d.y - d.l); ctx.stroke();
-        }
-        // the bolts: a wide blue glow, then a white-hot core
         for (let i = bolts.length - 1; i >= 0; i--) {
           const b = bolts[i]; b.life += dt;
           let a = b.life < .06 ? 1 : Math.max(0, 1 - (b.life - .06) / .5);
           for (const at of flick) if (Math.abs(b.life - at) < .035) a = 1;
           if (b.life > .6) { bolts.splice(i, 1); continue; }
-          ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter';
-          ctx.strokeStyle = 'rgb(120, 150, 255)';
+          ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgb(120, 150, 255)';
           ctx.globalAlpha = .14 * a; ctx.lineWidth = 16; path(b.pts);
           ctx.globalAlpha = .28 * a; ctx.lineWidth = 7; path(b.pts); b.branches.forEach(p => { ctx.lineWidth = 4; path(p); });
           ctx.strokeStyle = '#FFFBEA'; ctx.globalAlpha = a; ctx.lineWidth = 2.6; path(b.pts);
           ctx.globalAlpha = .8 * a; ctx.lineWidth = 1.2; b.branches.forEach(path);
           ctx.globalCompositeOperation = 'source-over';
         }
+        const wind = .22 + Math.sin(t * .4) * .08 + Math.max(0, Math.sin(t * .17)) * .25;
+        ctx.strokeStyle = '#AFC0DE'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        const floor = H - 6;
+        for (const d of drops) {
+          d.y += d.v * dt; d.x += d.v * wind * dt;
+          if (d.y > floor) { if (Math.random() < .45) fs.hit(d.x, floor - rnd(0, 4), .8); Object.assign(d, mkDrop(false)); }
+          ctx.globalAlpha = d.a + f * .3; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * wind, d.y - d.l); ctx.stroke();
+        }
+        // wet trees and grass bending in the wind
+        ctx.strokeStyle = '#1A2A22'; ctx.lineCap = 'round';
+        for (const tr of trees) branch(tr.root, tr.x, H + 2, tr.lean, wind * 2.2, f);
+        ctx.fillStyle = '#16241D'; ctx.globalAlpha = 1; ctx.fillRect(0, H - 8, W, 8); ctx.strokeStyle = '#22382C';
+        ctx.lineWidth = 1.6;
+        for (const g of grass) { const bend = (Math.sin(t * 2.1 + g.ph) * .25 + wind * 1.4) * g.h; ctx.beginPath(); ctx.moveTo(g.x, H - 4); ctx.quadraticCurveTo(g.x + bend * .3, H - g.h * .6, g.x + bend, H - g.h); ctx.stroke(); }
+        fs.draw(dt, floor);
         ctx.globalAlpha = 1;
       };
+      fn.top = boardRain(5, '175, 195, 230');
+      return fn;
     },
-    /* brushed steel: a slow sheen sweeping across, and sparks showering from a grinder */
+    /* a workshop wall: riveted, rust-streaked steel plates, a slow sheen, and grinder sparks
+       showering down every second or two */
     metal() {
-      const glint = sprite(8, 'rgba(255, 190, 110, .95)');
-      const sparks = []; let burst = rnd(1, 3), sx = W * .85, sy = H * .12;
+      const glint = sprite(8, 'rgba(255, 190, 110, .95)'), ember = sprite(40, 'rgba(255, 120, 40, .35)');
+      const P = W < 860 ? 150 : 230;
+      const plates = [];
+      for (let y = 0; y < H + P; y += P) for (let x = ((y / P) % 2) * -P / 2; x < W + P; x += P) plates.push({ x, y, rust: Math.random() < .45 ? { u: rnd(.15, .85), w: rnd(.08, .2), h: rnd(.3, .8) } : null });
+      const sparks = []; let burst = rnd(.3, .9);
+      const rivet = (x, y) => {
+        ctx.globalAlpha = .55; ctx.fillStyle = '#0B0908'; ctx.beginPath(); ctx.arc(x + 1, y + 1.5, 4.2, 0, TAU); ctx.fill();
+        const g = ctx.createRadialGradient(x - 1.4, y - 1.6, .4, x, y, 4.2); g.addColorStop(0, '#D8D2C6'); g.addColorStop(.5, '#7A7268'); g.addColorStop(1, '#2E2924');
+        ctx.globalAlpha = .7; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+      };
+      // the plates never move, so draw them once into an offscreen canvas
+      const off = document.createElement('canvas'); off.width = W * dpr; off.height = H * dpr;
+      const real = ctx; ctx = off.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      {
+        ctx.lineWidth = 2;
+        for (const p of plates) {
+          if (p.rust) {
+            // rust weeping down from a rivet: thin uneven streaks that fade out
+            const rx = p.x + (p.rust.u < .5 ? 14 : P - 14), top = p.y + 18;
+            for (let k = 0; k < 9; k++) {
+              const x = rx + rnd(-7, 7), len = P * p.rust.h * rnd(.35, 1), g = ctx.createLinearGradient(0, top, 0, top + len);
+              g.addColorStop(0, `rgba(${rnd(130, 170) | 0}, ${rnd(55, 80) | 0}, 22, ${rnd(.25, .5)})`); g.addColorStop(1, 'rgba(150, 70, 25, 0)');
+              ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = rnd(1, 3.2); ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + rnd(-4, 4), top + len / 2, x + rnd(-3, 3), top + len); ctx.stroke();
+            }
+            ctx.lineWidth = 2;
+          }
+          ctx.globalAlpha = .5; ctx.strokeStyle = '#0A0807'; ctx.strokeRect(p.x + 1, p.y + 1, P - 2, P - 2);
+          ctx.globalAlpha = .12; ctx.strokeStyle = '#E8DCC8'; ctx.beginPath(); ctx.moveTo(p.x + 3, p.y + P - 2); ctx.lineTo(p.x + 3, p.y + 3); ctx.lineTo(p.x + P - 2, p.y + 3); ctx.stroke();
+          for (const [u, v] of [[14, 14], [P - 14, 14], [14, P - 14], [P - 14, P - 14]]) rivet(p.x + u, p.y + v);
+        }
+      }
+      ctx = real;
       return dt => {
-        const p = (t * .07) % 1.6 - .3, x0 = p * (W + H);
-        const g = ctx.createLinearGradient(x0 - 220, 0, x0 + 220, H * .35);
-        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(220, 230, 240, .07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = 'rgba(200, 210, 220, .035)'; ctx.lineWidth = 1;
-        for (let y = 0; y < H; y += 3) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
+        ctx.globalAlpha = 1; ctx.drawImage(off, 0, 0, W, H);
+        const q = (t * .06) % 1.6 - .3, x0 = q * (W + H);
+        const sh = ctx.createLinearGradient(x0 - 260, 0, x0 + 260, H * .4);
+        sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(240, 225, 200, .06)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
         burst -= dt;
-        if (burst <= 0) { sx = rnd(W * .55, W * .97); sy = rnd(H * .05, H * .35); burst = rnd(2.5, 5.5); for (let k = 0; k < 34; k++) { const an = rnd(-2.6, -.4); const v = rnd(140, 420); sparks.push({ x: sx, y: sy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 0, span: rnd(.6, 1.4) }); } }
+        if (burst <= 0) {
+          const sx = rnd(W * .05, W * .97), sy = rnd(H * .04, H * .45), n = 26 + (Math.random() * 30 | 0), dir = Math.random() < .5 ? -1 : 1;
+          for (let k = 0; k < n; k++) { const an = -Math.PI / 2 + dir * rnd(.2, 1.4); const v = rnd(160, 480); sparks.push({ x: sx, y: sy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 0, span: rnd(.7, 1.6), bounced: 0 }); }
+          sparks.push({ ember: true, x: sx, y: sy, life: 0, span: .5 });
+          burst = rnd(.6, 1.8);
+        }
         ctx.globalCompositeOperation = 'lighter';
         for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i]; s.life += dt; if (s.life > s.span || s.y > H + 10) { sparks.splice(i, 1); continue; }
-          const px = s.x, py = s.y; s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-          if (s.y > H - 4 && s.vy > 0) { s.vy *= -.35; s.vx *= .6; s.y = H - 4; }
+          const s = sparks[i]; s.life += dt;
+          if (s.life > s.span) { sparks.splice(i, 1); continue; }
+          if (s.ember) { ctx.globalAlpha = 1 - s.life / s.span; ctx.drawImage(ember, s.x - 40, s.y - 40); continue; }
+          const px = s.x, py = s.y; s.vy += 560 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+          if (s.y > H - 4 && s.vy > 0 && s.bounced < 2) { s.vy *= -.32; s.vx *= .55; s.y = H - 4; s.bounced++; }
           const a = 1 - s.life / s.span;
-          ctx.globalAlpha = a; ctx.strokeStyle = `rgba(255, ${170 + 60 * a | 0}, 90, ${a})`; ctx.lineWidth = 1.4;
+          ctx.globalAlpha = a; ctx.strokeStyle = `rgba(255, ${150 + 90 * a | 0}, ${60 + 60 * a | 0}, ${a})`; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(s.x, s.y); ctx.stroke();
           ctx.drawImage(glint, s.x - 4, s.y - 4);
         }
@@ -429,7 +524,17 @@
     if (name) scene = SCENES[name]();
     if (reduced) frame(0);
   }
-  function frame(dt) { ctx.clearRect(0, 0, W, H); fade = Math.min(1, fade + dt / 1.2); cv.style.opacity = reduced ? 1 : fade; if (scene) scene(dt); }
+  function frame(dt) {
+    ctx.clearRect(0, 0, W, H); fade = Math.min(1, fade + dt / 1.2); cv.style.opacity = reduced ? 1 : fade;
+    if (scene) scene(dt);
+    // a second, see-through layer above the page, for weather that lands on the board itself
+    if (scene && scene.top) {
+      if (!tcv) { tcv = document.createElement('canvas'); tcv.className = 'fx fx-top'; tcv.setAttribute('aria-hidden', 'true'); document.body.appendChild(tcv); tctx = tcv.getContext('2d'); }
+      if (tcv.width !== W * dpr || tcv.height !== H * dpr) { tcv.width = W * dpr; tcv.height = H * dpr; tctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      tcv.hidden = false; tcv.style.opacity = cv.style.opacity;
+      tctx.clearRect(0, 0, W, H); scene.top(dt, tctx);
+    } else if (tcv) tcv.hidden = true;
+  }
   function loop(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
     frame(dt);

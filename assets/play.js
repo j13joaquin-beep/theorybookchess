@@ -119,17 +119,17 @@
      UCI_Elo alone plays far below its number in the middle (UCI_Elo 1900 played like about 1150) and above
      it at the top, and even its lowest setting is too strong for beginners, so low levels also make
      occasional human-style mistakes (a lesser move from the top five, now and then any legal move). */
-  const BOT_TABLE = [[1150, 1950], [1545, 2380], [2735, 2810], [3300, 3140]];   // [plays like, UCI_Elo]
+  const BOT_TABLE = [[1151, 1958], [1597, 2412], [2220, 2725], [2627, 2843], [3298, 3141]];   // [plays like, UCI_Elo], 168 test games
   function botSetting(elo) {
     let uci;
-    if (elo <= 900) uci = 1320;
-    else if (elo < 1150) uci = 1320 + (elo - 900) / 250 * (1950 - 1320);
+    if (elo <= 700) uci = 1320;
+    else if (elo < 1151) uci = 1320 + (elo - 700) / 451 * (1958 - 1320);
     else {
       let i = 0; while (i < BOT_TABLE.length - 2 && elo > BOT_TABLE[i + 1][0]) i++;
       const [e0, u0] = BOT_TABLE[i], [e1, u1] = BOT_TABLE[i + 1];
       uci = u0 + (elo - e0) / (e1 - e0) * (u1 - u0);
     }
-    return { uci: Math.round(Math.max(1320, Math.min(3190, uci))), mistake: Math.max(0, Math.min(.3, (950 - elo) / 450 * .2)) };
+    return { uci: Math.round(Math.max(1320, Math.min(3190, uci))), mistake: Math.max(0, Math.min(.25, (800 - elo) / 400 * .2)) };
   }
   const wpAt = elo => { const k = .0012 + levelT(elo) * .0043; return cp => 1 / (1 + Math.exp(-k * Math.max(-2000, Math.min(2000, cp)))); };
   /* Game rating from accuracy and the opponent's rating, like Chess.com's: fitted to six Chess.com

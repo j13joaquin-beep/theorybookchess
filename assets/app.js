@@ -15,7 +15,7 @@
   const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const THEMES = [
     ['midnight', 'Midnight'], ['walnut', 'Walnut'], ['tournament', 'Garden'],
-    ['ink', 'Ink'], ['cobalt', 'Bauhaus'], ['blossom', 'Blossom'],
+    ['blossom', 'Blossom'],
     ['tide', 'Tide'], ['aurora', 'Aurora'], ['frost', 'Frost'], ['lantern', 'Lantern'], ['rain', 'Rain'], ['thunder', 'Thunder'], ['metal', 'Metal']
   ];
   const SETS = [['geo', 'Geometric'], ['classic', 'Classic'], ['line', 'Line'], ['metal', 'Metal']];
