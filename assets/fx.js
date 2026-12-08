@@ -20,12 +20,13 @@
   function boardRain(rate, tint) {
     const hits = [], beads = [];
     let acc = 0;
+    const SPAN = .75;
     const drop = (g, x, y, r, a) => {
       g.globalAlpha = a;
       const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-      gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.35, `rgba(${tint},.55)`); gr.addColorStop(1, `rgba(${tint},.25)`);
+      gr.addColorStop(0, 'rgba(255,255,255,.98)'); gr.addColorStop(.35, `rgba(${tint},.75)`); gr.addColorStop(1, `rgba(${tint},.4)`);
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(20, 40, 70, .35)'; g.lineWidth = .7; g.stroke();
+      g.strokeStyle = 'rgba(15, 35, 70, .45)'; g.lineWidth = .8; g.stroke();
     };
     return (dt, g) => {
       const boards = [...document.querySelectorAll('.board')].map(e => e.getBoundingClientRect()).filter(r => r.width > 60 && r.bottom > 0 && r.top < H);
@@ -33,28 +34,37 @@
         acc += dt * rate;
         while (acc >= 1) {
           acc--;
-          const r = boards[Math.random() * boards.length | 0], x = rnd(r.left + 4, r.right - 4), y = rnd(r.top + 4, r.bottom - 4);
-          hits.push({ x, y, life: 0, bits: Array.from({ length: 5 + (Math.random() * 4 | 0) }, () => { const an = rnd(0, TAU); const v = rnd(22, 60); return { vx: Math.cos(an) * v, vy: Math.sin(an) * v * .5 - rnd(40, 80) }; }) });
-          if (Math.random() < .55) beads.push({ x: x + rnd(-3, 3), y: y + rnd(-3, 3), r: rnd(1.8, 4.2), life: 0, span: rnd(2.5, 5) });
+          const r = boards[Math.random() * boards.length | 0], x = rnd(r.left + 6, r.right - 6), y = rnd(r.top + 6, r.bottom - 6), s = rnd(.8, 1.35);
+          hits.push({ x, y, s, life: 0, bits: Array.from({ length: 8 + (Math.random() * 6 | 0) }, () => { const an = rnd(0, TAU); const v = rnd(40, 105) * s; return { vx: Math.cos(an) * v, vy: Math.sin(an) * v * .55 - rnd(70, 140) * s, r: rnd(1.6, 2.8) * s }; }) });
+          if (Math.random() < .6) beads.push({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), r: rnd(2.6, 5.2), life: 0, span: rnd(2.5, 5) });
         }
       }
-      if (beads.length > 70) beads.splice(0, beads.length - 70);
+      if (beads.length > 80) beads.splice(0, beads.length - 80);
       for (let i = beads.length - 1; i >= 0; i--) {
         const b = beads[i]; b.life += dt;
         if (b.life > b.span) { beads.splice(i, 1); continue; }
         const k = 1 - b.life / b.span;
-        drop(g, b.x, b.y, b.r * (.55 + .45 * k), .85 * Math.min(1, k * 2));
+        drop(g, b.x, b.y, b.r * (.55 + .45 * k), .9 * Math.min(1, k * 2));
       }
       for (let i = hits.length - 1; i >= 0; i--) {
         const h = hits[i]; h.life += dt;
-        if (h.life > .55) { hits.splice(i, 1); continue; }
-        const k = h.life / .55;
-        g.globalAlpha = .7 * (1 - k); g.strokeStyle = `rgba(${tint},1)`; g.lineWidth = 1.3;
-        g.beginPath(); g.ellipse(h.x, h.y, 3 + k * 14, (3 + k * 14) * .45, 0, 0, TAU); g.stroke();
+        if (h.life > SPAN) { hits.splice(i, 1); continue; }
+        const k = h.life / SPAN, e = 1 - Math.pow(1 - k, 3);
+        // the impact: a bright burst, then a crown and a wake ring spreading over the square
+        if (h.life < .09) { g.globalAlpha = .85 * (1 - h.life / .09); g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(h.x, h.y, 5 * h.s, 2.6 * h.s, 0, 0, TAU); g.fill(); }
+        const R = (4 + e * 26) * h.s;
+        g.globalAlpha = .55 * (1 - k); g.strokeStyle = 'rgb(18, 48, 96)'; g.lineWidth = 3.6 * (1 - k * .6);
+        g.beginPath(); g.ellipse(h.x, h.y + .8, R, R * .42, 0, 0, TAU); g.stroke();
+        g.globalAlpha = .95 * (1 - k); g.strokeStyle = `rgb(${tint})`; g.lineWidth = 2.4 * (1 - k * .6);
+        g.beginPath(); g.ellipse(h.x, h.y, R, R * .42, 0, 0, TAU); g.stroke();
+        g.globalAlpha = .7 * (1 - k); g.strokeStyle = '#FFFFFF'; g.lineWidth = 1;
+        g.beginPath(); g.ellipse(h.x, h.y - .8, R * .96, R * .4, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+        if (k > .15) { const R2 = (e - .15) * 18 * h.s; g.globalAlpha = .55 * (1 - k); g.strokeStyle = `rgb(${tint})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(h.x, h.y, R2, R2 * .42, 0, 0, TAU); g.stroke(); }
+        // droplets thrown up in a crown and falling back
         for (const b of h.bits) {
-          const tt = h.life, bx = h.x + b.vx * tt, by = h.y + b.vy * tt + 260 * tt * tt;
-          if (by > h.y + 2) continue;
-          drop(g, bx, by, 1.4, .9 * (1 - k));
+          const tt = h.life, bx = h.x + b.vx * tt, by = h.y + b.vy * tt + 330 * tt * tt;
+          if (by > h.y + 3) continue;
+          drop(g, bx, by, b.r * (1 - k * .4), 1 - k * .7);
         }
       }
       g.globalAlpha = 1;
