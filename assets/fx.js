@@ -88,6 +88,17 @@
       }
     };
   }
+  /* One falling raindrop: a fading streak behind a rounded blue head with a bright glint. */
+  function rainDrop(x, y, L, z, wind, tint) {
+    const r = 1.5 + z * 1.4;
+    const g = ctx.createLinearGradient(x, y - L, x, y);
+    g.addColorStop(0, `rgba(${tint},0)`); g.addColorStop(1, `rgba(${tint},${.35 + .4 * z})`);
+    ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = r * .9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - L * wind, y - L); ctx.lineTo(x, y); ctx.stroke();
+    ctx.globalAlpha = .55 + .4 * z; ctx.fillStyle = `rgb(${tint})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r * .8, r * 1.15, -wind, 0, TAU); ctx.fill();
+    ctx.globalAlpha = .9 * z; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x - r * .25, y - r * .35, r * .3, 0, TAU); ctx.fill();
+  }
   /* A bank of soft clouds drifting across the top of the screen. */
   function cloudBank(colors, count, reach) {
     const puffs = colors.map(([c, a]) => sprite(200, `rgba(${c},${a})`));
@@ -310,15 +321,7 @@
         for (const d of drops) {
           d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
           if (d.y >= floor) { if (Math.random() < .8) fs.hit(d.x, floor - rnd(0, 5), d.z); Object.assign(d, mk(false)); }
-          const L = d.l * d.z, r = 1.5 + d.z * 1.4;
-          const g = ctx.createLinearGradient(d.x, d.y - L, d.x, d.y);
-          g.addColorStop(0, `rgba(${tint},0)`); g.addColorStop(1, `rgba(${tint},${.35 + .4 * d.z})`);
-          ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = r * .9; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(d.x - L * wind, d.y - L); ctx.lineTo(d.x, d.y); ctx.stroke();
-          // the drop itself: a rounded head with a bright glint
-          ctx.globalAlpha = .55 + .4 * d.z; ctx.fillStyle = `rgb(${tint})`;
-          ctx.beginPath(); ctx.ellipse(d.x, d.y, r * .8, r * 1.15, -wind, 0, TAU); ctx.fill();
-          ctx.globalAlpha = .9 * d.z; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(d.x - r * .25, d.y - r * .35, r * .3, 0, TAU); ctx.fill();
+          rainDrop(d.x, d.y, d.l * d.z, d.z, wind, tint);
         }
         fs.draw(dt, floor);
         ctx.globalAlpha = 1;
@@ -331,8 +334,9 @@
     thunder() {
       const lit = sprite(260, 'rgba(190, 205, 255, .6)');
       const clouds = cloudBank([['44, 50, 70', .8], ['78, 88, 118', .66], ['124, 136, 170', .48]], 28, .3);
-      const fs = floorSplash('175, 195, 230');
-      const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(850, 1250), l: rnd(18, 34), a: rnd(.2, .45) });
+      const tint = '118, 182, 245';
+      const fs = floorSplash('150, 205, 255');
+      const mkDrop = init => ({ x: rnd(-W * .3, W), y: init ? rnd(-H, H) : rnd(-60, 0), v: rnd(760, 1050), l: rnd(18, 32), z: rnd(.45, 1) });
       const drops = Array.from({ length: Math.round(W * H / 4000) }, () => mkDrop(true));
       // trees: a few recursive silhouettes along the bottom, plus grass
       const grow = (len, depth) => ({ len, ang: depth ? rnd(-.55, .55) : 0, ph: rnd(0, TAU), kids: depth < 5 ? Array.from({ length: depth < 2 ? 2 : 2 + (Math.random() < .4 ? 1 : 0) }, () => grow(len * rnd(.62, .8), depth + 1)) : [], depth });
@@ -396,12 +400,11 @@
           ctx.globalCompositeOperation = 'source-over';
         }
         const wind = .22 + Math.sin(t * .4) * .08 + Math.max(0, Math.sin(t * .17)) * .25;
-        ctx.strokeStyle = '#AFC0DE'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
         const floor = H - 6;
         for (const d of drops) {
-          d.y += d.v * dt; d.x += d.v * wind * dt;
-          if (d.y > floor) { if (Math.random() < .45) fs.hit(d.x, floor - rnd(0, 4), .8); Object.assign(d, mkDrop(false)); }
-          ctx.globalAlpha = d.a + f * .3; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * wind, d.y - d.l); ctx.stroke();
+          d.y += d.v * d.z * dt; d.x += d.v * d.z * wind * dt;
+          if (d.y > floor) { if (Math.random() < .7) fs.hit(d.x, floor - rnd(0, 4), d.z); Object.assign(d, mkDrop(false)); }
+          rainDrop(d.x, d.y, d.l * d.z, d.z, wind, tint);
         }
         // wet trees and grass bending in the wind
         ctx.strokeStyle = '#1A2A22'; ctx.lineCap = 'round';
@@ -412,7 +415,7 @@
         fs.draw(dt, floor);
         ctx.globalAlpha = 1;
       };
-      fn.top = boardRain(5, '175, 195, 230');
+      fn.top = boardRain(14, tint);
       return fn;
     },
     /* a workshop wall: riveted, rust-streaked steel plates, a slow sheen, and grinder sparks
